@@ -3,7 +3,7 @@
 header{padding:calc(20px + env(safe-area-inset-top)) 20px 12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.5px}.sub,.mut{color:#55645D;font-size:13px}
 main{flex:1;display:flex;flex-direction:column;gap:12px;padding:4px 20px 110px}
-nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid #E3E6E1;padding:6px 8px calc(8px + env(safe-area-inset-bottom))}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:auto;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:#fff;border-top:1px solid #E3E6E1;padding:6px 8px calc(8px + env(safe-area-inset-bottom))}
 nav button{border:0;background:none;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:500 11px 'Plus Jakarta Sans',system-ui,sans-serif;color:#55645D;padding:0}
 .card{background:#fff;border:1px solid #E3E6E1;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
 .btn{font:700 15px 'Plus Jakarta Sans',system-ui,sans-serif;min-height:52px;border-radius:16px;border:1px solid #E3E6E1;background:#fff;color:#12372A;padding:0 18px;width:100%}
@@ -17,3 +17,16 @@ input,select{border:0;background:transparent;padding:2px 0;font:700 16px 'Plus J
 .welcome h1{font-size:36px;line-height:1.15}
 #msg{position:fixed;left:16px;right:16px;bottom:100px;max-width:448px;margin:auto;background:#12372A;color:#fff;border:1px solid #9ACD32;border-radius:14px;padding:12px;text-align:center;display:none}
 .err{color:#A11D1D;font-weight:700;font-size:13px}
+textarea{border:0;background:transparent;font:700 16px 'Plus Jakarta Sans',system-ui,sans-serif;color:#12372A;width:100%;resize:vertical}
+.big2{font-size:22px}.tik{flex-direction:row;align-items:center;gap:10px;font-size:14px;min-height:52px;color:#12372A}.tik input{width:22px;min-height:22px;accent-color:#12372A}
+.secim{display:grid;grid-template-columns:1fr 1fr;gap:8px}.secim.cipler{display:flex;flex-wrap:wrap}
+.secim button small{display:block;font-weight:500;font-size:11px;margin-top:3px}.secim button.on{background:#12372A;color:#fff;border-color:#12372A}
+.rota{display:flex;flex-direction:column}.rota>div{display:flex;flex-direction:column;align-items:flex-start;gap:5px;border-left:2px solid #12372A;margin-left:6px;padding:0 0 14px 16px;position:relative}
+.rota>div::before{content:'';position:absolute;left:-7px;top:3px;width:8px;height:8px;border-radius:50%;background:#fff;border:2px solid #12372A}.rota>div.bitti::before{background:#12372A}.rota>div:last-child{border-color:transparent;padding-bottom:0}.rota>div>.two,.rota>div>label,.rota>div>.btn{align-self:stretch}
+.sohbet{display:flex;flex-direction:column;gap:8px}.sohbet>div{max-width:82%;padding:10px 12px;border-radius:14px;overflow-wrap:anywhere}.sohbet .ben{align-self:flex-end;background:#12372A;color:#fff}.sohbet .o{align-self:flex-start;background:#fff;border:1px solid #E3E6E1}.sohbet small{display:block;opacity:.7;font-size:10px;margin-top:3px}
+.ikon{border:0;background:none;color:inherit;font-size:26px;min-width:44px;min-height:44px}
+.liste button{display:flex;justify-content:space-between;width:100%;min-height:54px;align-items:center;border:0;border-bottom:1px solid #E3E6E1;background:none;font:700 15px 'Plus Jakarta Sans',system-ui,sans-serif;color:#12372A;padding:0 2px}
+a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.alt{position:sticky;bottom:calc(68px + env(safe-area-inset-bottom));box-shadow:0 6px 24px #12372a26}
+#harita{position:fixed;inset:0;z-index:2000;background:#F4F4F0;display:none;flex-direction:column;max-width:480px;margin:auto}#harita .hm{flex:1;position:relative}#harita .igne{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-34px 0 0 -14px;background:#12372A;border:4px solid #9ACD32;border-radius:50% 50% 50% 0;transform:rotate(-45deg);z-index:1000;pointer-events:none}
+#harita .ust,#harita .dip{padding:10px 16px;display:flex;flex-direction:column;gap:8px;background:#F4F4F0}#harita .dip{padding-bottom:calc(14px + env(safe-area-inset-bottom))}

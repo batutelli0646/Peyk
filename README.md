@@ -1,3 +1,5 @@
 # Peyk
 
-Üç uygulama: `musteri/`, `kurye/`, `yonetici/`. Veritabanı kurulumu: `kurulum.sql`.
+Üç uygulama: `musteri/`, `kurye/`, `yonetici/`.
+
+Veritabanı: önce `kurulum.sql`, sonra `guncelleme-2.sql`.

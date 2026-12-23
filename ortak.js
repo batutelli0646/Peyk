@@ -2,10 +2,15 @@ const sb=supabase.createClient('https://grnzhacpmmrorotxroie.supabase.co','sb_pu
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tl=n=>'₺'+Math.round(n).toLocaleString('tr-TR');
-const S={tab:APP.tab,draft:{},me:null,oturum:null,ilce:[],ayar:null,profil:[],siparis:[],kod:{},kayit:false,hata:''};
-const val=(k,d='')=>S.draft[k]??d;
+const BOS={profil:[],siparis:[],durak:[],kod:{},mesaj:[],isletme:[],indirim:[]};
+const S={tab:APP.tab,alt:'',draft:{},me:null,oturum:null,ilce:[],ayar:null,kayit:false,hata:'',...BOS};
+const al=k=>k.split('.').reduce((o,p)=>o?.[p],S.draft);
+const koy=(k,v)=>{const p=k.split('.'),son=p.pop();let o=S.draft;for(const x of p)o=o[x]??={};o[son]=v};
+const val=(k,d='')=>al(k)??d;
 const field=(k,l,d='',x='')=>`<label>${l}<input data-k="${k}" value="${esc(val(k,d))}" ${x}></label>`;
-const pick=(k,l,d)=>`<label>${l}<select data-k="${k}">${S.ilce.map(i=>`<option ${val(k,d)===i.ad?'selected':''}>${i.ad}</option>`).join('')}</select></label>`;
+const pick=(k,l,d='')=>`<label>${l}<select data-k="${k}"><option value="">İlçe seç</option>${S.ilce.map(i=>`<option ${val(k,d)===i.ad?'selected':''}>${i.ad}</option>`).join('')}</select></label>`;
+const sec=(k,l,liste,d)=>`<label>${l}<select data-k="${k}">${liste.map(([v,t])=>`<option value="${v}" ${String(val(k,d))===String(v)?'selected':''}>${t}</option>`).join('')}</select></label>`;
+const onay=(k,l)=>`<label class="tik"><input type="checkbox" data-k="${k}" ${val(k,false)?'checked':''}>${l}</label>`;
 const btn=(a,t,p,id='')=>`<button class="btn ${p?'p':''}" data-a="${a}" data-id="${id}">${t}</button>`;
 const chip=(t,w)=>`<span class="chip ${w?'w':''}">${t}</span>`;
 const row=(a,b)=>`<div class="row"><span class="mut">${a}</span><b style="text-align:right">${b}</b></div>`;
@@ -14,8 +19,15 @@ const bos=t=>`<div class="card mut">${t}</div>`;
 const DURUM={bekliyor:'Atama bekliyor',teklif:'Kuryeye teklif edildi',kabul:'Kurye alıma gidiyor',alindi:'Paket yolda',teslim:'Teslim edildi',iptal:'İptal'};
 const logo=(c,a,s)=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><path d="M18 8h38a30 30 0 0 1 0 60H40V46h16a8 8 0 0 0 0-16H18z" fill="${c}"/><path d="M18 30L40 46v46L18 76z" fill="${a}"/></svg>`;
 const head=(t,s)=>`<header><div><h1>${t}</h1><span class="sub">${s}</span></div>${logo(APP.logo[0],APP.logo[1],38)}</header>`;
-const kart=(o,x='')=>`<div class="card"><div class="row"><b>#${o.id} · ${esc(o.alim)} → ${esc(o.teslim)}</b><b>${tl(o.ucret)}</b></div><div class="mut">${esc(o.gonderen)}${o.teslim_adres?' · '+esc(o.teslim_adres):''}</div><div class="row">${chip(DURUM[o.durum],o.durum==='bekliyor')}<span class="mut">${esc(o.kurye_ad||'')}</span></div>${x}</div>`;
-const I={home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',plus:'M12 5v14M5 12h14',map:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15',list:'M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6',wallet:'M3 7h18v13H3zM3 7V4h13v3M16 13.5h.1'};
+const TUR={standart:'1-2 saat',oncelikli:'Öncelikli 60 dk',aynigun:'Aynı gün',ileri:'İleri tarihli'};
+const zaman=t=>t?new Date(t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'}):'';
+const duraklar=o=>S.durak.filter(d=>d.siparis_id===o.id).sort((a,b)=>a.sira-b.sira);
+const tamAdres=d=>[d.adres,d.bina&&'Bina '+d.bina,d.kat&&'Kat '+d.kat,d.daire&&'Daire '+d.daire,d.ilce].filter(Boolean).join(', ');
+const rota=(o,ek)=>`<div class="rota">${duraklar(o).map(d=>`<div class="${d.bitis?'bitti':''}"><b>${esc(tamAdres(d))}</b>${d.ad?`<span class="mut">${esc(d.ad)}</span>`:''}${d.talimat?`<span class="mut">Not: ${esc(d.talimat)}</span>`:''}${d.bitis?`<span class="chip">${d.sira?'Teslim':'Alındı'}: ${zaman(d.bitis)}</span>`:d.varis?`<span class="chip w">Kurye adreste: ${zaman(d.varis)}</span>`:''}${ek?ek(d,o):''}</div>`).join('')}</div>`;
+const ozet=o=>[TUR[o.tur],o.arac==='araba'?'Araba':'Motor',o.agirlik+' kg',o.icerik,o.yukleme&&'Yükleme/boşaltma',o.planli&&'Randevu '+zaman(o.planli)].filter(Boolean).map(esc).join(' · ');
+const kart=(o,x='')=>`<div class="card"><div class="row"><b class="big2">${tl(o.ucret)}</b><span class="mut">No. ${o.id}</span></div><div class="row">${chip(o.durum==='teslim'&&o.teslim_zamani?'Teslim: '+zaman(o.teslim_zamani):DURUM[o.durum],o.durum==='bekliyor')}<span class="mut">${esc(o.kurye_ad||'')}</span></div>${rota(o)}<span class="mut">${ozet(o)}</span>${x}</div>`;
+const I={home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',plus:'M12 5v14M5 12h14',map:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15',list:'M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6',wallet:'M3 7h18v13H3zM3 7V4h13v3M16 13.5h.1',box:'M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10',chat:'M4 4h16v12H9l-5 4z',ayar:'M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4'};
+const geri=t=>`<header><button class="ikon" data-a="geri" aria-label="Geri">←</button><h1 style="flex:1">${t}</h1></header>`;
 const nav=()=>`<nav>${APP.nav.map(([k,i,t])=>`<button data-tab="${k}" style="${k===S.tab?`color:${APP.renk};font-weight:800`:''}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${I[i]}"/></svg>${t}</button>`).join('')}</nav>`;
 function toast(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>m.style.display='none',3000)}
 const HATA={'Invalid login credentials':'E-posta veya şifre yanlış','User already registered':'Bu e-posta zaten kayıtlı, giriş yap','Email not confirmed':'E-posta onayı açık kalmış: Supabase ayarını kapat'};
@@ -32,21 +44,22 @@ function draw(zorla){
   else if(!S.me)h=`<div class="welcome">${S.hata?`<div class="err">${esc(S.hata)}</div>`:'<span>Yükleniyor…</span>'}${btn('cikis','Çıkış yap')}</div>`;
   else{const kapi=APP.kapi&&APP.kapi();h=kapi?`<div class="welcome">${kapi}${btn('yenile','Yeniden kontrol et',1)}${btn('cikis','Çıkış yap')}</div>`:APP.ekran()+nav()}
   if(h===son)return;
-  const e=document.activeElement;if(!zorla&&e&&/INPUT|SELECT/.test(e.tagName))return;
+  const e=document.activeElement;if(!zorla&&e&&/INPUT|SELECT|TEXTAREA/.test(e.tagName)&&e.type!=='checkbox')return;
   son=h;$('app').innerHTML=h;
 }
 let yukluyor=false;
 async function yukle(){
   if(!S.oturum||yukluyor)return;yukluyor=true;
   try{
-    const r=await Promise.all([sb.from('profil').select('*'),sb.from('siparis').select('*').order('id'),sb.from('teslim_kod').select('*'),sb.from('ilce').select('*').order('ad'),sb.from('ayar').select('*')]);
+    const t=[['profil'],['siparis','id'],['durak','sira'],['durak_kod'],['ilce','ad'],['ayar'],['mesaj','id'],['isletme'],['indirim','kod']];
+    const r=await Promise.all(t.map(([n,o])=>{const q=sb.from(n).select('*');return o?q.order(o):q}));
     const hata=r.find(x=>x.error);if(hata)throw hata.error;
     if(!S.oturum)return;
-    const[p,s,k,i,a]=r.map(x=>x.data);
-    S.profil=p;S.siparis=s;S.ilce=i;S.ayar=a[0];S.kod=Object.fromEntries(k.map(x=>[x.siparis_id,x.kod]));
+    const[p,s,d,k,i,a,m,is,ind]=r.map(x=>x.data);
+    Object.assign(S,{profil:p,siparis:s,durak:d,ilce:i,ayar:a[0],mesaj:m,isletme:is,indirim:ind,kod:Object.fromEntries(k.map(x=>[x.durak_id,x.kod]))});
     const onceki=S.me;S.me=p.find(x=>x.id===S.oturum.user.id)||null;S.hata=S.me?'':'Profil bulunamadı: kurulum metni kayıttan önce çalıştırılmalı.';
     if(onceki&&APP.yeni)APP.yeni();
-  }catch(e){S.hata='Sunucuya ulaşılamadı: '+cevir(e);if(S.me)toast(S.hata)}
+  }catch(e){S.hata=/does not exist|schema cache|Could not find/i.test(e.message)?'Veritabanı güncellemesi bekleniyor: guncelleme-2.sql çalıştırılmalı.':'Sunucuya ulaşılamadı: '+cevir(e);if(S.me)toast(S.hata)}
   finally{yukluyor=false;draw()}
 }
 async function cagir(ad,p,ok){const{data,error}=await sb.rpc(ad,p);if(error){toast(cevir(error));return{error}}if(ok)toast(ok);await yukle();draw(true);return{data}}
@@ -54,7 +67,7 @@ async function cagir(ad,p,ok){const{data,error}=await sb.rpc(ad,p);if(error){toa
 let mesgul=false;
 document.addEventListener('click',async ev=>{
   const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.tab){S.tab=d.tab;draw(true);scrollTo(0,0);return}
+  if(d.tab){S.tab=d.tab;S.alt='';draw(true);scrollTo(0,0);return}
   if(!d.a||mesgul)return;mesgul=true;b.disabled=true;
   try{
     if(d.a==='mod'){S.kayit=!S.kayit;S.hata=''}
@@ -67,14 +80,18 @@ document.addEventListener('click',async ev=>{
       if(!data.session){S.hata='E-posta onayı açık: Supabase’de "Confirm email" ayarını kapatıp giriş yap.';S.kayit=false;return}
       S.oturum=data.session;S.hata='';S.draft={};draw(true);await yukle();
     }
-    else if(d.a==='cikis'){await sb.auth.signOut();Object.assign(S,{oturum:null,me:null,siparis:[],profil:[],kod:{},draft:{},tab:APP.tab,hata:''})}
+    else if(d.a==='cikis'){await sb.auth.signOut();Object.assign(S,{oturum:null,me:null,draft:{},tab:APP.tab,alt:'',hata:''},BOS)}
     else if(d.a==='yenile')await yukle();
+    else if(d.a==='alt'){S.alt=d.id;draw(true);scrollTo(0,0)}
+    else if(d.a==='geri'){S.alt='';draw(true);scrollTo(0,0)}
+    else if(d.a==='mesaj'){const m=String(val('mesaj')).trim();if(m){const r=await cagir('mesaj_gonder',{p_metin:m,p_kime:d.id||null});if(!r.error){delete S.draft.mesaj;draw(true)}}}
     else await APP.islem(d.a,d.id);
   }catch(e){toast(cevir(e))}
   finally{mesgul=false;b.disabled=false;draw(true)}
 });
-document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k)S.draft[k]=e.target.value});
-document.addEventListener('change',e=>{if(e.target.tagName==='SELECT'){S.draft[e.target.dataset.k]=e.target.value;draw(true)}});
+document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k&&e.target.type!=='checkbox'){koy(k,e.target.value);APP.degisti&&APP.degisti()}});
+document.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;if(e.target.type==='checkbox'||e.target.tagName==='SELECT'){koy(k,e.target.type==='checkbox'?e.target.checked:e.target.value);draw(true);APP.degisti&&APP.degisti()}});
 (async()=>{draw();const{data}=await sb.auth.getSession();S.oturum=data.session;draw(true);await yukle()})();
 setInterval(()=>{if(!document.hidden)yukle()},4000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)yukle()});
+const sohbet=(kim,kime)=>`<div class="sohbet">${S.mesaj.filter(m=>m.kullanici===kim).map(m=>`<div class="${m.destekten!==!!kime?'o':'ben'}">${esc(m.metin)}<small>${zaman(m.olusturma)}</small></div>`).join('')||'<span class="mut">Henüz mesaj yok.</span>'}</div>${field('mesaj','Mesajın')}${btn('mesaj','Gönder',1,kime||'')}`;

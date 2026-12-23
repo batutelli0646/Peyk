@@ -11,24 +11,16 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Peyk">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="../ortak.css">
-<style>body{--step:#12372A}.btn.p{background:#12372A;color:#fff;border-color:#12372A}</style>
+<style>body{--step:#12372A}.ucu{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.btn.p{background:#12372A;color:#fff;border-color:#12372A}</style>
 </head>
 <body>
 <div id="app"></div><div id="msg" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-const APP={ad:'musteri',tab:'gonder',renk:'#12372A',logo:['#12372A','#9ACD32'],hos:['#12372A','#9ACD32'],slogan:'Paketin yola çıksın.',nav:[['gonder','plus','Gönder'],['takip','map','Takip'],['gecmis','list','Geçmiş'],['profil','user','Profil']],
-ekran(){const benim=S.siparis.filter(o=>o.musteri===S.me.id),acik=benim.filter(o=>!['teslim','iptal'].includes(o.durum));
-if(S.tab==='gonder'){const f=val('alim','Kadıköy'),t=val('teslim','Üsküdar');return head('Nereye gönderelim?','İstanbul içi')+`<main><div class="two">${pick('alim','Alım ilçesi','Kadıköy')}${pick('teslim','Teslim ilçesi','Üsküdar')}</div>${field('a1','Alım adresi')}${field('a2','Teslim adresi')}${field('alici','Alıcı telefonu','','inputmode="tel"')}${field('not','Kurye notu')}<div class="card"><div class="row"><span class="mut">Yaklaşık ücret</span><span class="big">${tl(fiyat(f,t))}</span></div>${row('Ödeme','Doğrudan kuryeye')}</div>${btn('cagir','Kurye çağır',1)}</main>`}
-if(S.tab==='takip')return head('Takip','Canlı durum')+`<main>${acik.length?acik.slice().reverse().map(o=>{const n={bekliyor:1,teklif:1,kabul:2,alindi:3}[o.durum];return `<div class="card">${steps(n)}<b style="font-size:17px">${n===1?'Kurye aranıyor':DURUM[o.durum]}</b>${row('Güzergâh',esc(o.alim)+' → '+esc(o.teslim))}${o.kurye_ad&&n>1?row('Kurye',esc(o.kurye_ad)):''}${row('Ücret',tl(o.ucret))}<div class="row"><span class="mut">Teslimat kodu<br>(alıcıya ilet)</span><span class="big" style="letter-spacing:5px">${S.kod[o.id]||''}</span></div>${n===1?btn('iptal','İptal et',0,o.id):''}</div>`}).join(''):bos('Yolda gönderin yok.')}</main>`;
-if(S.tab==='gecmis')return head('Gönderilerim','Tüm kayıtlar')+`<main>${benim.length?benim.slice().reverse().map(o=>kart(o)).join(''):bos('Henüz gönderi yok.')}</main>`;
-return head('Profil','Müşteri hesabı')+`<main><div class="card"><b style="font-size:18px">${esc(S.me.ad)}</b>${row('Gönderi sayısı',benim.length)}</div>${btn('cikis','Çıkış yap')}</main>`},
-async islem(a,id){
-if(a==='cagir'){if(!val('a2').trim())return toast('Teslim adresini yaz');const r=await cagir('yeni_siparis',{p_gonderen:S.me.ad,p_alim:val('alim','Kadıköy'),p_teslim:val('teslim','Üsküdar'),p_alim_adres:val('a1'),p_teslim_adres:val('a2'),p_tel:val('alici'),p_not:val('not')},'Gönderi oluşturuldu');if(!r.error){S.draft={};S.tab='takip'}}
-if(a==='iptal')await cagir('iptal_et',{p_id:+id},'İptal edildi')}};
-function fiyat(a,b){const p=S.ilce.find(i=>i.ad===a),q=S.ilce.find(i=>i.ad===b),r=Math.PI/180;const km=Math.max(2,Math.hypot((q.lon-p.lon)*Math.cos((+p.lat+ +q.lat)/2*r),q.lat-p.lat)*r*8600);return Math.round((S.ayar.acilis+S.ayar.km*km)/5)*5}
-</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="harita.js"></script>
+<script src="app.js"></script>
 <script src="../ortak.js"></script>
 <script>
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
