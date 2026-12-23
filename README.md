@@ -1,3 +1,3 @@
 # Peyk
 
-Deneme sürümü. Üç uygulama: `musteri/`, `kurye/`, `yonetici/`.
+Üç uygulama: `musteri/`, `kurye/`, `yonetici/`. Veritabanı kurulumu: `kurulum.sql`.

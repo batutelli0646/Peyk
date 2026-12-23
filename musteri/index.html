@@ -10,84 +10,26 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Peyk">
-<meta name="claude:search" content="Peyk kurye müşteri uygulamasının deneme sürümü: gönderi oluştur, fiyatı gör, takip et. Açık zeminli, koyu yeşil ve limon renkli. Konum ve kurye temsilidir.">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box}html,body{margin:0;height:100%}body{background:#F4F4F0;color:#12372A;font:14px 'Plus Jakarta Sans',system-ui,sans-serif}
-#app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
-header{padding:calc(20px + env(safe-area-inset-top)) 20px 12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
-h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.5px}.sub,.mut{color:#55645D;font-size:13px}
-main{flex:1;display:flex;flex-direction:column;gap:12px;padding:4px 20px 110px}
-nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid #E3E6E1;padding:6px 8px calc(8px + env(safe-area-inset-bottom))}
-nav button{border:0;background:none;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:500 11px 'Plus Jakarta Sans',system-ui,sans-serif;color:#55645D;padding:0}
-.card{background:#fff;border:1px solid #E3E6E1;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
-.btn{font:700 15px 'Plus Jakarta Sans',system-ui,sans-serif;min-height:52px;border-radius:16px;border:1px solid #E3E6E1;background:#fff;color:#12372A;padding:0 18px;width:100%}
-.row{display:flex;justify-content:space-between;gap:10px;align-items:center}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-label{display:flex;flex-direction:column;background:#fff;border:1px solid #E3E6E1;border-radius:16px;padding:8px 14px;font-size:11px;font-weight:700;color:#55645D;min-width:0}
-input,select{border:0;background:transparent;padding:2px 0;font:700 16px 'Plus Jakarta Sans',system-ui,sans-serif;color:#12372A;width:100%;min-height:30px}
-.chip{font-size:12px;font-weight:700;border-radius:99px;padding:5px 10px;background:#E6EFE9;white-space:nowrap}.chip.w{background:#FFF1D6;color:#8A4B00}
-.big{font-size:32px;font-weight:800}.map{border-radius:20px;overflow:hidden;height:250px;flex-shrink:0}.map svg{display:block;width:100%;height:100%}
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.steps span{height:6px;border-radius:9px;background:#E3E6E1}.steps span.on{background:var(--step)}
-.welcome{min-height:100vh;min-height:100dvh;padding:calc(40px + env(safe-area-inset-top)) 28px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px}
-.welcome h1{font-size:36px;line-height:1.15}
-#msg{position:fixed;left:16px;right:16px;bottom:100px;max-width:448px;margin:auto;background:#12372A;color:#fff;border:1px solid #9ACD32;border-radius:14px;padding:12px;text-align:center;display:none}
-</style>
+<link rel="stylesheet" href="../ortak.css">
+<style>body{--step:#12372A}.btn.p{background:#12372A;color:#fff;border-color:#12372A}</style>
 </head>
 <body>
 <div id="app"></div><div id="msg" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const $=i=>document.getElementById(i);
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const tl=n=>'₺'+Math.round(n).toLocaleString('tr-TR');
-const D={'Kadıköy':[40.99,29.03],'Üsküdar':[41.025,29.02],'Ataşehir':[40.983,29.127],'Beşiktaş':[41.043,29.007],'Şişli':[41.06,28.987],'Levent':[41.082,29.013],'Maslak':[41.112,29.02],'Beyoğlu':[41.033,28.977],'Fatih':[41.016,28.95],'Bakırköy':[40.98,28.872],'Sarıyer':[41.167,29.05],'Maltepe':[40.935,29.13],'Kartal':[40.89,29.19],'Ümraniye':[41.02,29.12]};
-function km(a,b){const p=D[a],q=D[b],r=Math.PI/180;return Math.max(2,Math.hypot((q[1]-p[1])*r*Math.cos((p[0]+q[0])/2*r),(q[0]-p[0])*r)*8600)}
-const price=(a,b)=>Math.round((120+14*km(a,b))/5)*5;
-let S;function load(key,fresh){S=fresh();try{const x=JSON.parse(localStorage.getItem(key));if(x&&x.v===1)S=Object.assign(S,x)}catch(e){}load.key=key}
-const save=()=>{try{localStorage.setItem(load.key,JSON.stringify(S))}catch(e){}};
-const val=(k,d='')=>S.draft[k]??d;
-const field=(k,l,d='',x='')=>`<label>${l}<input data-k="${k}" value="${esc(val(k,d))}" ${x}></label>`;
-const pick=(k,l,d)=>`<label>${l}<select data-k="${k}">${Object.keys(D).map(n=>`<option ${val(k,d)===n?'selected':''}>${n}</option>`).join('')}</select></label>`;
-const btn=(a,t,p,id='')=>`<button class="btn ${p?'p':''}" data-a="${a}" data-id="${id}">${t}</button>`;
-const chip=(t,w)=>`<span class="chip ${w?'w':''}">${t}</span>`;
-const row=(a,b)=>`<div class="row"><span class="mut">${a}</span><b style="text-align:right">${b}</b></div>`;
-const steps=n=>`<div class="steps">${[0,1,2,3].map(i=>`<span class="${i<n?'on':''}"></span>`).join('')}</div>`;
-const logo=(c,a,s)=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><path d="M18 8h38a30 30 0 0 1 0 60H40V46h16a8 8 0 0 0 0-16H18z" fill="${c}"/><path d="M18 30L40 46v46L18 76z" fill="${a}"/></svg>`;
-function map(route,dark,pos){let g='';for(let x=-40;x<440;x+=52)for(let y=-40;y<320;y+=44)g+=`<rect x="${x}" y="${y}" width="42" height="34" rx="4" fill="${dark?'#153026':'#E3E5EA'}"/>`;
-const pts=[[60,200],[105,160],[190,148],[185,92],[280,70],[310,40]];let r='';
-if(route){r=`<polyline points="${pts.join(' ')}" fill="none" stroke="${dark?'#9ACD32':'#12372A'}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="60" cy="200" r="10" fill="#fff" stroke="#12372A" stroke-width="5"/><circle cx="310" cy="40" r="12" fill="#9ACD32" stroke="#12372A" stroke-width="4"/>`}
-if(pos!=null){const p=pts[Math.min(pts.length-1,Math.floor(pos))];r+=`<circle cx="${p[0]}" cy="${p[1]}" r="15" fill="#12372A" stroke="#9ACD32" stroke-width="5"/>`}
-return `<div class="map" role="img" aria-label="Temsili harita"><svg viewBox="0 0 390 250" preserveAspectRatio="xMidYMid slice"><rect width="390" height="250" fill="${dark?'#0D2119':'#EDEEF1'}"/><g transform="rotate(-11 195 125)">${g}</g><path d="M340 -5C300 60 380 120 330 170S345 230 320 260H395V-5z" fill="${dark?'#0A2A33':'#C9DCF5'}"/>${r}</svg></div>`}
-const I={home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',plus:'M12 5v14M5 12h14',map:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15',list:'M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6',wallet:'M3 7h18v13H3zM3 7V4h13v3M16 13.5h.1',doc:'M6 3h9l4 4v14H6zM9 13h7M9 17h7'};
-const nav=(items,on,col)=>`<nav>${items.map(([k,i,t])=>`<button data-tab="${k}" style="${k===on?`color:${col};font-weight:800`:''}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${I[i]}"/></svg>${t}</button>`).join('')}</nav>`;
-function toast(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>m.style.display='none',2500)}
-function start(draw,act){document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-if(d.tab){S.tab=d.tab;draw();scrollTo(0,0)}else if(d.a){if(d.a==='reset'){if(!start.arm){start.arm=1;b.textContent='Silmek için tekrar dokun';setTimeout(()=>{start.arm=0;draw()},3000);return}start.arm=0;localStorage.removeItem(load.key);location.reload();return}if(act(d.a,d.id)!==false){draw()}}save()});
-document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){S.draft[k]=e.target.value;save()}});
-document.addEventListener('change',e=>{if(e.target.tagName==='SELECT'){draw()}});draw()}
-
-document.head.insertAdjacentHTML('beforeend','<style>body{--step:#12372A}.btn.p{background:#12372A;color:#fff;border-color:#12372A}</style>');
-load('peyk.musteri',()=>({v:1,in:false,tab:'gonder',quote:false,orders:[],next:1001,draft:{},name:''}));
-const stage=o=>o.cancel?-1:Math.min(4,1+Math.floor((Date.now()-o.at)/20000));
-const NAMES={'-1':'İptal',1:'Kurye aranıyor',2:'Kurye alıma gidiyor',3:'Paket yolda',4:'Teslim edildi'};
-const head=(t,s)=>`<header><div><h1>${t}</h1><span class="sub">${s}</span></div>${logo('#12372A','#9ACD32',38)}</header>`;
-function draw(){const a=$('app');
-if(!S.in){a.innerHTML=`<div class="welcome"><h1 style="font-size:30px">peyk</h1><div style="flex:1;display:flex;align-items:center;justify-content:center">${logo('#12372A','#9ACD32',220)}</div><h1>Paketin yola çıksın.</h1><span class="mut">Adresi gir, fiyatı gör, kuryeni takip et.</span>${field('name','Adın veya firman')}${btn('enter','Başla',1)}</div>`;return}
-let h='';const live=S.orders.filter(o=>stage(o)>0&&stage(o)<4).pop();
-if(S.tab==='gonder'){const f=val('from','Kadıköy'),t=val('to','Üsküdar');
-h=S.quote?head('Fiyat onayı',`${f} → ${t}`)+`<main>${map(1)}<div class="card">${row('Mesafe',km(f,t).toFixed(1).replace('.',',')+' km')}${row('Ödeme','Doğrudan kuryeye')}<div class="row"><b>Toplam</b><span class="big">${tl(price(f,t))}</span></div></div>${btn('call','Kurye çağır',1)}${btn('back','Geri')}</main>`
-:head('Nereye gönderelim?','İstanbul içi')+`<main><div class="two">${pick('from','Alım ilçesi','Kadıköy')}${pick('to','Teslim ilçesi','Üsküdar')}</div>${field('a1','Alım adresi')}${field('a2','Teslim adresi')}${field('phone','Alıcı telefonu','','inputmode="tel"')}${field('note','Kurye notu')}${btn('quote','Fiyatı gör',1)}</main>`}
-if(S.tab==='takip')h=head('Canlı takip','Temsili konum · deneme')+`<main>${live?map(1,0,stage(live)>1?stage(live):null)+`<div class="card">${steps(stage(live))}<b style="font-size:17px">${NAMES[stage(live)]}</b>${row('Güzergâh',live.from+' → '+live.to)}${stage(live)>1?row('Kurye','Emre K. · Motosiklet (örnek)'):''}<div class="row"><span class="mut">Teslimat kodu</span><span class="big" style="letter-spacing:5px">${live.code}</span></div></div>${stage(live)<3?btn('cancel','Gönderiyi iptal et',0,live.id):''}`:`<div class="card mut">Yolda gönderin yok.</div>${btn('new','Gönderi oluştur',1)}`}</main>`;
-if(S.tab==='gecmis')h=head('Gönderilerim','Tüm kayıtlar')+`<main>${S.orders.length?S.orders.slice().reverse().map(o=>`<div class="card"><div class="row"><b>${o.from} → ${o.to}</b><b>${tl(o.price)}</b></div><div class="row"><span class="mut">#${o.id} · ${new Date(o.at).toLocaleDateString('tr-TR')}</span>${chip(NAMES[stage(o)],stage(o)<4)}</div></div>`).join(''):'<div class="card mut">Henüz gönderi yok.</div>'}</main>`;
-if(S.tab==='profil')h=head('Profil','Müşteri hesabı')+`<main><div class="card"><b style="font-size:18px">${esc(S.name)}</b>${row('Gönderi sayısı',S.orders.length)}</div>${btn('out','Çıkış yap')}${btn('reset','Deneme verilerini sil')}</main>`;
-a.innerHTML=h+nav([['gonder','plus','Gönder'],['takip','map','Takip'],['gecmis','list','Geçmiş'],['profil','user','Profil']],S.tab,'#12372A')}
-start(draw,(a,id)=>{if(a==='enter'){const n=val('name').trim();if(!n){toast('Adını yaz');return false}S.name=n;S.in=true}
-if(a==='quote'){if(val('from','Kadıköy')&&!val('a2').trim()){toast('Teslim adresini yaz');return false}S.quote=true}
-if(a==='back')S.quote=false;
-if(a==='call'){const f=val('from','Kadıköy'),t=val('to','Üsküdar');S.orders.push({id:S.next++,from:f,to:t,price:price(f,t),at:Date.now(),code:String(1000+Math.floor(Math.random()*9000))});S.quote=false;S.draft={};S.tab='takip';toast('Kurye aranıyor')}
-if(a==='cancel')S.orders.find(o=>o.id==id).cancel=1;
-if(a==='new')S.tab='gonder';if(a==='out')S.in=false});
-setInterval(()=>{if(S.in&&S.tab==='takip')draw()},5000);
+const APP={ad:'musteri',tab:'gonder',renk:'#12372A',logo:['#12372A','#9ACD32'],hos:['#12372A','#9ACD32'],slogan:'Paketin yola çıksın.',nav:[['gonder','plus','Gönder'],['takip','map','Takip'],['gecmis','list','Geçmiş'],['profil','user','Profil']],
+ekran(){const benim=S.siparis.filter(o=>o.musteri===S.me.id),acik=benim.filter(o=>!['teslim','iptal'].includes(o.durum));
+if(S.tab==='gonder'){const f=val('alim','Kadıköy'),t=val('teslim','Üsküdar');return head('Nereye gönderelim?','İstanbul içi')+`<main><div class="two">${pick('alim','Alım ilçesi','Kadıköy')}${pick('teslim','Teslim ilçesi','Üsküdar')}</div>${field('a1','Alım adresi')}${field('a2','Teslim adresi')}${field('alici','Alıcı telefonu','','inputmode="tel"')}${field('not','Kurye notu')}<div class="card"><div class="row"><span class="mut">Yaklaşık ücret</span><span class="big">${tl(fiyat(f,t))}</span></div>${row('Ödeme','Doğrudan kuryeye')}</div>${btn('cagir','Kurye çağır',1)}</main>`}
+if(S.tab==='takip')return head('Takip','Canlı durum')+`<main>${acik.length?acik.slice().reverse().map(o=>{const n={bekliyor:1,teklif:1,kabul:2,alindi:3}[o.durum];return `<div class="card">${steps(n)}<b style="font-size:17px">${n===1?'Kurye aranıyor':DURUM[o.durum]}</b>${row('Güzergâh',esc(o.alim)+' → '+esc(o.teslim))}${o.kurye_ad&&n>1?row('Kurye',esc(o.kurye_ad)):''}${row('Ücret',tl(o.ucret))}<div class="row"><span class="mut">Teslimat kodu<br>(alıcıya ilet)</span><span class="big" style="letter-spacing:5px">${S.kod[o.id]||''}</span></div>${n===1?btn('iptal','İptal et',0,o.id):''}</div>`}).join(''):bos('Yolda gönderin yok.')}</main>`;
+if(S.tab==='gecmis')return head('Gönderilerim','Tüm kayıtlar')+`<main>${benim.length?benim.slice().reverse().map(o=>kart(o)).join(''):bos('Henüz gönderi yok.')}</main>`;
+return head('Profil','Müşteri hesabı')+`<main><div class="card"><b style="font-size:18px">${esc(S.me.ad)}</b>${row('Gönderi sayısı',benim.length)}</div>${btn('cikis','Çıkış yap')}</main>`},
+async islem(a,id){
+if(a==='cagir'){if(!val('a2').trim())return toast('Teslim adresini yaz');const r=await cagir('yeni_siparis',{p_gonderen:S.me.ad,p_alim:val('alim','Kadıköy'),p_teslim:val('teslim','Üsküdar'),p_alim_adres:val('a1'),p_teslim_adres:val('a2'),p_tel:val('alici'),p_not:val('not')},'Gönderi oluşturuldu');if(!r.error){S.draft={};S.tab='takip'}}
+if(a==='iptal')await cagir('iptal_et',{p_id:+id},'İptal edildi')}};
+function fiyat(a,b){const p=S.ilce.find(i=>i.ad===a),q=S.ilce.find(i=>i.ad===b),r=Math.PI/180;const km=Math.max(2,Math.hypot((q.lon-p.lon)*Math.cos((+p.lat+ +q.lat)/2*r),q.lat-p.lat)*r*8600);return Math.round((S.ayar.acilis+S.ayar.km*km)/5)*5}
 </script>
+<script src="../ortak.js"></script>
 <script>
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 (()=>{let cur;const chk=()=>fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/peyk-musteri-v\d+/);if(!m)return;if(cur&&cur!==m[0])location.reload();cur=m[0]}).catch(()=>{});chk();document.addEventListener('visibilitychange',()=>document.hidden||chk());setInterval(chk,120000)})();

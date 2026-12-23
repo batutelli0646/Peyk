@@ -1,0 +1,19 @@
+*{box-sizing:border-box}html,body{margin:0;height:100%}body{background:#F4F4F0;color:#12372A;font:14px 'Plus Jakarta Sans',system-ui,sans-serif}
+#app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+header{padding:calc(20px + env(safe-area-inset-top)) 20px 12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.5px}.sub,.mut{color:#55645D;font-size:13px}
+main{flex:1;display:flex;flex-direction:column;gap:12px;padding:4px 20px 110px}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid #E3E6E1;padding:6px 8px calc(8px + env(safe-area-inset-bottom))}
+nav button{border:0;background:none;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:500 11px 'Plus Jakarta Sans',system-ui,sans-serif;color:#55645D;padding:0}
+.card{background:#fff;border:1px solid #E3E6E1;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.btn{font:700 15px 'Plus Jakarta Sans',system-ui,sans-serif;min-height:52px;border-radius:16px;border:1px solid #E3E6E1;background:#fff;color:#12372A;padding:0 18px;width:100%}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:flex;flex-direction:column;background:#fff;border:1px solid #E3E6E1;border-radius:16px;padding:8px 14px;font-size:11px;font-weight:700;color:#55645D;min-width:0}
+input,select{border:0;background:transparent;padding:2px 0;font:700 16px 'Plus Jakarta Sans',system-ui,sans-serif;color:#12372A;width:100%;min-height:30px}
+.chip{font-size:12px;font-weight:700;border-radius:99px;padding:5px 10px;background:#E6EFE9;white-space:nowrap}.chip.w{background:#FFF1D6;color:#8A4B00}
+.big{font-size:32px;font-weight:800}.map{border-radius:20px;overflow:hidden;height:250px;flex-shrink:0}.map svg{display:block;width:100%;height:100%}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.steps span{height:6px;border-radius:9px;background:#E3E6E1}.steps span.on{background:var(--step)}
+.welcome{min-height:100vh;min-height:100dvh;padding:calc(40px + env(safe-area-inset-top)) 28px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px}
+.welcome h1{font-size:36px;line-height:1.15}
+#msg{position:fixed;left:16px;right:16px;bottom:100px;max-width:448px;margin:auto;background:#12372A;color:#fff;border:1px solid #9ACD32;border-radius:14px;padding:12px;text-align:center;display:none}
+.err{color:#A11D1D;font-weight:700;font-size:13px}
