@@ -1,0 +1,22 @@
+name: Veritabanı güncelle
+on:
+  push:
+    branches: [main]
+    paths: ['guncelleme-*.sql', 'veritabani-guncelle.sh', '.github/workflows/veritabani.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: veritabani
+jobs:
+  guncelle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash veritabani-guncelle.sh
+        env:
+          PGHOST: ''   # Supabase "Session pooler" adresi (gizli değil)
+          PGPORT: '5432'
+          PGUSER: postgres.grnzhacpmmrorotxroie
+          PGDATABASE: postgres
+          PGSSLMODE: require
+          PGPASSWORD: ${{ secrets.SUPABASE_SIFRE }}
