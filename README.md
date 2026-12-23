@@ -2,4 +2,4 @@
 
 Üç uygulama: `musteri/`, `kurye/`, `yonetici/`.
 
-Veritabanı: önce `kurulum.sql`, sonra `guncelleme-2.sql`.
+Veritabanı: önce `kurulum.sql`, sonra sırayla `guncelleme-2.sql`, `guncelleme-3.sql`. Mahalle listesi: `mahalle.json` (PTT verisi, @virastack/address paketinden).

@@ -8,7 +8,11 @@ const al=k=>k.split('.').reduce((o,p)=>o?.[p],S.draft);
 const koy=(k,v)=>{const p=k.split('.'),son=p.pop();let o=S.draft;for(const x of p)o=o[x]??={};o[son]=v};
 const val=(k,d='')=>al(k)??d;
 const field=(k,l,d='',x='')=>`<label>${l}<input data-k="${k}" value="${esc(val(k,d))}" ${x}></label>`;
-const pick=(k,l,d='')=>`<label>${l}<select data-k="${k}"><option value="">İlçe seç</option>${S.ilce.map(i=>`<option ${val(k,d)===i.ad?'selected':''}>${i.ad}</option>`).join('')}</select></label>`;
+const pick=(k,l,d='')=>`<label>${l}<select data-k="${k}"><option value="">İlçe seç</option>${S.ilce.filter(i=>!['Levent','Maslak'].includes(i.ad)).map(i=>`<option ${val(k,d)===i.ad?'selected':''}>${i.ad}</option>`).join('')}</select></label>`;
+const MAH={};
+fetch('../mahalle.json').then(r=>r.json()).then(j=>{for(const k in j)MAH[k]=j[k].split('|');if(S.me)draw(true)}).catch(()=>{});
+const pickMah=(k,ilce)=>`<label>Mahalle<select data-k="${k}"><option value="">${ilce?'Mahalle seç':'Önce ilçe seç'}</option>${(MAH[ilce]||[]).map(m=>`<option ${val(k)===m?'selected':''}>${esc(m)}</option>`).join('')}</select></label>`;
+const mahEkle=(mahalle,adres)=>mahalle?mahalle+' Mah., '+String(adres||'').trim():String(adres||'').trim();
 const sec=(k,l,liste,d)=>`<label>${l}<select data-k="${k}">${liste.map(([v,t])=>`<option value="${v}" ${String(val(k,d))===String(v)?'selected':''}>${t}</option>`).join('')}</select></label>`;
 const onay=(k,l)=>`<label class="tik"><input type="checkbox" data-k="${k}" ${val(k,false)?'checked':''}>${l}</label>`;
 const btn=(a,t,p,id='')=>`<button class="btn ${p?'p':''}" data-a="${a}" data-id="${id}">${t}</button>`;
@@ -22,7 +26,7 @@ const head=(t,s)=>`<header><div><h1>${t}</h1><span class="sub">${s}</span></div>
 const TUR={standart:'1-2 saat',oncelikli:'Öncelikli 60 dk',aynigun:'Aynı gün',ileri:'İleri tarihli'};
 const zaman=t=>t?new Date(t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'}):'';
 const duraklar=o=>S.durak.filter(d=>d.siparis_id===o.id).sort((a,b)=>a.sira-b.sira);
-const tamAdres=d=>[d.adres,d.bina&&'Bina '+d.bina,d.kat&&'Kat '+d.kat,d.daire&&'Daire '+d.daire,d.ilce].filter(Boolean).join(', ');
+const tamAdres=d=>[d.adres,d.bina&&'No '+d.bina,d.kat&&'Kat '+d.kat,d.daire&&'Daire '+d.daire,d.ilce].filter(Boolean).join(', ');
 const rota=(o,ek)=>`<div class="rota">${duraklar(o).map(d=>`<div class="${d.bitis?'bitti':''}"><b>${esc(tamAdres(d))}</b>${d.ad?`<span class="mut">${esc(d.ad)}</span>`:''}${d.talimat?`<span class="mut">Not: ${esc(d.talimat)}</span>`:''}${d.bitis?`<span class="chip">${d.sira?'Teslim':'Alındı'}: ${zaman(d.bitis)}</span>`:d.varis?`<span class="chip w">Kurye adreste: ${zaman(d.varis)}</span>`:''}${ek?ek(d,o):''}</div>`).join('')}</div>`;
 const ozet=o=>[TUR[o.tur],o.arac==='araba'?'Araba':'Motor',o.agirlik+' kg',o.icerik,o.yukleme&&'Yükleme/boşaltma',o.planli&&'Randevu '+zaman(o.planli)].filter(Boolean).map(esc).join(' · ');
 const kart=(o,x='')=>`<div class="card"><div class="row"><b class="big2">${tl(o.ucret)}</b><span class="mut">No. ${o.id}</span></div><div class="row">${chip(o.durum==='teslim'&&o.teslim_zamani?'Teslim: '+zaman(o.teslim_zamani):DURUM[o.durum],o.durum==='bekliyor')}<span class="mut">${esc(o.kurye_ad||'')}</span></div>${rota(o)}<span class="mut">${ozet(o)}</span>${x}</div>`;
@@ -90,7 +94,7 @@ document.addEventListener('click',async ev=>{
   finally{mesgul=false;b.disabled=false;draw(true)}
 });
 document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k&&e.target.type!=='checkbox'){koy(k,e.target.value);APP.degisti&&APP.degisti()}});
-document.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;if(e.target.type==='checkbox'||e.target.tagName==='SELECT'){koy(k,e.target.type==='checkbox'?e.target.checked:e.target.value);draw(true);APP.degisti&&APP.degisti()}});
+document.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;if(e.target.type==='checkbox'||e.target.tagName==='SELECT'){koy(k,e.target.type==='checkbox'?e.target.checked:e.target.value);if(k.endsWith('.ilce'))for(const x of['mahalle','lat','lon'])koy(k.slice(0,-4)+x,'');draw(true);APP.degisti&&APP.degisti()}});
 (async()=>{draw();const{data}=await sb.auth.getSession();S.oturum=data.session;draw(true);await yukle()})();
 setInterval(()=>{if(!document.hidden)yukle()},4000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)yukle()});
