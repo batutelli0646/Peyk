@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Peyk Kurye</title>
+<meta name="theme-color" content="#9ACD32">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Peyk Kurye">
+<meta name="claude:search" content="Peyk kurye uygulamasının deneme sürümü: örnek iş teklifi al, kabul et, teslimat koduyla tamamla, kazancı gör. Limon ve koyu yeşil renkli.">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%}body{background:#F4F4F0;color:#12372A;font:14px 'Plus Jakarta Sans',system-ui,sans-serif}
+#app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+header{padding:calc(20px + env(safe-area-inset-top)) 20px 12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.5px}.sub,.mut{color:#55645D;font-size:13px}
+main{flex:1;display:flex;flex-direction:column;gap:12px;padding:4px 20px 110px}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid #E3E6E1;padding:6px 8px calc(8px + env(safe-area-inset-bottom))}
+nav button{border:0;background:none;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:500 11px 'Plus Jakarta Sans',system-ui,sans-serif;color:#55645D;padding:0}
+.card{background:#fff;border:1px solid #E3E6E1;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.btn{font:700 15px 'Plus Jakarta Sans',system-ui,sans-serif;min-height:52px;border-radius:16px;border:1px solid #E3E6E1;background:#fff;color:#12372A;padding:0 18px;width:100%}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:flex;flex-direction:column;background:#fff;border:1px solid #E3E6E1;border-radius:16px;padding:8px 14px;font-size:11px;font-weight:700;color:#55645D;min-width:0}
+input,select{border:0;background:transparent;padding:2px 0;font:700 16px 'Plus Jakarta Sans',system-ui,sans-serif;color:#12372A;width:100%;min-height:30px}
+.chip{font-size:12px;font-weight:700;border-radius:99px;padding:5px 10px;background:#E6EFE9;white-space:nowrap}.chip.w{background:#FFF1D6;color:#8A4B00}
+.big{font-size:32px;font-weight:800}.map{border-radius:20px;overflow:hidden;height:250px;flex-shrink:0}.map svg{display:block;width:100%;height:100%}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.steps span{height:6px;border-radius:9px;background:#E3E6E1}.steps span.on{background:var(--step)}
+.welcome{min-height:100vh;min-height:100dvh;padding:calc(40px + env(safe-area-inset-top)) 28px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px}
+.welcome h1{font-size:36px;line-height:1.15}
+#msg{position:fixed;left:16px;right:16px;bottom:100px;max-width:448px;margin:auto;background:#12372A;color:#fff;border:1px solid #9ACD32;border-radius:14px;padding:12px;text-align:center;display:none}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="msg" role="status"></div>
+<script>
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tl=n=>'₺'+Math.round(n).toLocaleString('tr-TR');
+const D={'Kadıköy':[40.99,29.03],'Üsküdar':[41.025,29.02],'Ataşehir':[40.983,29.127],'Beşiktaş':[41.043,29.007],'Şişli':[41.06,28.987],'Levent':[41.082,29.013],'Maslak':[41.112,29.02],'Beyoğlu':[41.033,28.977],'Fatih':[41.016,28.95],'Bakırköy':[40.98,28.872],'Sarıyer':[41.167,29.05],'Maltepe':[40.935,29.13],'Kartal':[40.89,29.19],'Ümraniye':[41.02,29.12]};
+function km(a,b){const p=D[a],q=D[b],r=Math.PI/180;return Math.max(2,Math.hypot((q[1]-p[1])*r*Math.cos((p[0]+q[0])/2*r),(q[0]-p[0])*r)*8600)}
+const price=(a,b)=>Math.round((120+14*km(a,b))/5)*5;
+let S;function load(key,fresh){S=fresh();try{const x=JSON.parse(localStorage.getItem(key));if(x&&x.v===1)S=Object.assign(S,x)}catch(e){}load.key=key}
+const save=()=>{try{localStorage.setItem(load.key,JSON.stringify(S))}catch(e){}};
+const val=(k,d='')=>S.draft[k]??d;
+const field=(k,l,d='',x='')=>`<label>${l}<input data-k="${k}" value="${esc(val(k,d))}" ${x}></label>`;
+const pick=(k,l,d)=>`<label>${l}<select data-k="${k}">${Object.keys(D).map(n=>`<option ${val(k,d)===n?'selected':''}>${n}</option>`).join('')}</select></label>`;
+const btn=(a,t,p,id='')=>`<button class="btn ${p?'p':''}" data-a="${a}" data-id="${id}">${t}</button>`;
+const chip=(t,w)=>`<span class="chip ${w?'w':''}">${t}</span>`;
+const row=(a,b)=>`<div class="row"><span class="mut">${a}</span><b style="text-align:right">${b}</b></div>`;
+const steps=n=>`<div class="steps">${[0,1,2,3].map(i=>`<span class="${i<n?'on':''}"></span>`).join('')}</div>`;
+const logo=(c,a,s)=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><path d="M18 8h38a30 30 0 0 1 0 60H40V46h16a8 8 0 0 0 0-16H18z" fill="${c}"/><path d="M18 30L40 46v46L18 76z" fill="${a}"/></svg>`;
+function map(route,dark,pos){let g='';for(let x=-40;x<440;x+=52)for(let y=-40;y<320;y+=44)g+=`<rect x="${x}" y="${y}" width="42" height="34" rx="4" fill="${dark?'#153026':'#E3E5EA'}"/>`;
+const pts=[[60,200],[105,160],[190,148],[185,92],[280,70],[310,40]];let r='';
+if(route){r=`<polyline points="${pts.join(' ')}" fill="none" stroke="${dark?'#9ACD32':'#12372A'}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="60" cy="200" r="10" fill="#fff" stroke="#12372A" stroke-width="5"/><circle cx="310" cy="40" r="12" fill="#9ACD32" stroke="#12372A" stroke-width="4"/>`}
+if(pos!=null){const p=pts[Math.min(pts.length-1,Math.floor(pos))];r+=`<circle cx="${p[0]}" cy="${p[1]}" r="15" fill="#12372A" stroke="#9ACD32" stroke-width="5"/>`}
+return `<div class="map" role="img" aria-label="Temsili harita"><svg viewBox="0 0 390 250" preserveAspectRatio="xMidYMid slice"><rect width="390" height="250" fill="${dark?'#0D2119':'#EDEEF1'}"/><g transform="rotate(-11 195 125)">${g}</g><path d="M340 -5C300 60 380 120 330 170S345 230 320 260H395V-5z" fill="${dark?'#0A2A33':'#C9DCF5'}"/>${r}</svg></div>`}
+const I={home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',plus:'M12 5v14M5 12h14',map:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15',list:'M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6',wallet:'M3 7h18v13H3zM3 7V4h13v3M16 13.5h.1',doc:'M6 3h9l4 4v14H6zM9 13h7M9 17h7'};
+const nav=(items,on,col)=>`<nav>${items.map(([k,i,t])=>`<button data-tab="${k}" style="${k===on?`color:${col};font-weight:800`:''}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${I[i]}"/></svg>${t}</button>`).join('')}</nav>`;
+function toast(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>m.style.display='none',2500)}
+function start(draw,act){document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.tab){S.tab=d.tab;draw();scrollTo(0,0)}else if(d.a){if(d.a==='reset'){if(!start.arm){start.arm=1;b.textContent='Silmek için tekrar dokun';setTimeout(()=>{start.arm=0;draw()},3000);return}start.arm=0;localStorage.removeItem(load.key);location.reload();return}if(act(d.a,d.id)!==false){draw()}}save()});
+document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){S.draft[k]=e.target.value;save()}});
+document.addEventListener('change',e=>{if(e.target.tagName==='SELECT'){draw()}});draw()}
+
+document.head.insertAdjacentHTML('beforeend','<style>body{--step:#9ACD32}.btn.p{background:#9ACD32;color:#12372A;border-color:#9ACD32}header{background:#9ACD32;margin-bottom:8px}header .sub{color:#12372A}</style>');
+load('peyk.kurye',()=>({v:1,in:false,tab:'ana',on:true,job:null,done:[],wait:Date.now()+4000,draft:{},name:''}));
+const OFFERS=[['Moda Çiçek','Kadıköy','Üsküdar'],['Levent Hukuk','Levent','Şişli'],['Ata Medikal','Ataşehir','Kadıköy'],['Nar Butik','Şişli','Sarıyer'],['Bireysel','Beşiktaş','Maslak']];
+const head=(t,s)=>`<header><div><h1>${t}</h1><span class="sub">${s}</span></div>${logo('#12372A','#fff',38)}</header>`;
+const total=k=>S.done.reduce((t,o)=>t+o[k],0);
+function draw(){const a=$('app');
+if(!S.in){a.innerHTML=`<div class="welcome" style="background:#9ACD32"><div class="row"><h1 style="font-size:30px">peyk</h1><b class="chip" style="background:#12372A;color:#9ACD32">KURYE</b></div><div style="flex:1;display:flex;align-items:center;justify-content:center">${logo('#12372A','#fff',220)}</div><h1>Kendi işinin kuryesi ol.</h1><span>Saatini sen belirle, teklifi gör, istersen kabul et.</span>${field('name','Adın')}<button class="btn" style="background:#12372A;color:#fff;border-color:#12372A" data-a="enter">Başla</button></div>`;return}
+let h='';const j=S.job;
+if(S.tab==='ana'){
+if(!j)h=head('Merhaba '+esc(S.name),S.on?'Müsaitsin':'Moladasın')+`<main>${map(0,0,2)}<div class="two"><div class="card"><span class="mut">Toplam kazanç</span><b style="font-size:22px">${tl(total('price'))}</b></div><div class="card"><span class="mut">Teslimat</span><b style="font-size:22px">${S.done.length}</b></div></div><div class="card mut">${S.on?'Teklif bekleniyor… (deneme: birazdan örnek bir iş gelir)':'Teklif almak için müsait ol.'}</div>${btn('toggle',S.on?'Molaya geç':'Müsait ol',!S.on)}</main>`;
+else{const info=`<div class="card">${row('Gönderen',j.who)}${row('Güzergâh',j.from+' → '+j.to)}${row('Kurye ücreti',tl(j.price))}${row('Komisyon',tl(j.com))}</div>`;
+const n={offer:0,go:1,pick:2,drop:3}[j.st];
+h=head(['Yeni iş teklifi','Alıma git','Paketi teslim al','Teslimat kodu'][n],['Kabul etmek zorunda değilsin','Gönderici seni bekliyor','Paketi kontrol et','Kodu alıcıdan iste'][n])+`<main>${n<2?map(1,n===0,n?1:null):''}${n?steps(n):''}${info}`+
+(n===0?`<div class="two">${btn('skip','Geç')}${btn('accept','Kabul et',1)}</div>`:n===1?btn('arrive','Alım noktasına vardım',1):n===2?btn('take','Teslim aldım',1):`<div class="card mut">Deneme: alıcının kodu ${j.code}</div>${field('code','Teslimat kodu','','inputmode="numeric" maxlength="4"')}${btn('finish','Teslimatı tamamla',1)}`)+'</main>'}}
+if(S.tab==='isler')h=head('İşlerim','Teslimatlar')+`<main>${S.done.length?S.done.slice().reverse().map(o=>`<div class="card"><div class="row"><b>${o.from} → ${o.to}</b><b>${tl(o.price)}</b></div><div class="row"><span class="mut">${o.who} · ${new Date(o.at).toLocaleDateString('tr-TR')}</span>${chip('Teslim edildi')}</div></div>`).join(''):'<div class="card mut">Henüz teslimat yok.</div>'}</main>`;
+if(S.tab==='kazanc')h=head('Kazancın','Tüm teslimatlar')+`<main><div class="card" style="background:#12372A;color:#fff"><span>Toplam</span><span class="big">${tl(total('price'))}</span><b style="color:#9ACD32">${S.done.length} teslimat</b></div><div class="card">${row('Ödenecek komisyon',tl(total('com')-(S.paid||0)))}${row('Ödenen komisyon',tl(S.paid||0))}</div>${btn('pay','Komisyonu ödendi işaretle',1)}</main>`;
+if(S.tab==='profil')h=head('Profil','Kurye hesabı')+`<main><div class="card"><b style="font-size:18px">${esc(S.name)}</b>${row('Araç','Motosiklet')}</div><div class="card"><b>Belgelerim</b>${['Vergi levhası','Ehliyet','P1 kurye belgesi','SRC Kurye','Trafik sigortası'].map(d=>`<div class="row"><span>${d}</span>${chip((S.docs||{})[d]?'Yüklendi':'Eksik',!(S.docs||{})[d])}</div>${(S.docs||{})[d]?'':btn('doc','Yüklendi işaretle',0,d)}`).join('')}</div>${btn('out','Çıkış yap')}${btn('reset','Deneme verilerini sil')}</main>`;
+a.innerHTML=h+nav([['ana','home','Ana sayfa'],['isler','list','İşler'],['kazanc','wallet','Kazanç'],['profil','user','Profil']],S.tab,'#3F6212')}
+start(draw,(a,id)=>{if(a==='enter'){const n=val('name').trim();if(!n){toast('Adını yaz');return false}S.name=n;S.in=true;S.wait=Date.now()+4000}
+if(a==='toggle'){S.on=!S.on;S.wait=Date.now()+4000}
+if(a==='skip'){S.job=null;S.wait=Date.now()+8000}
+if(a==='accept')S.job.st='go';if(a==='arrive')S.job.st='pick';if(a==='take')S.job.st='drop';
+if(a==='finish'){if(val('code')!==S.job.code){toast('Kod yanlış');return false}S.done.push({...S.job,at:Date.now()});S.job=null;S.draft={};S.wait=Date.now()+8000;toast('Teslim edildi')}
+if(a==='pay'){S.paid=total('com');toast('İşaretlendi')}
+if(a==='doc'){S.docs=S.docs||{};S.docs[id]=1}
+if(a==='out')S.in=false});
+setInterval(()=>{if(S.in&&S.on&&!S.job&&Date.now()>S.wait){const o=OFFERS[Math.floor(Math.random()*OFFERS.length)],p=price(o[1],o[2]);S.job={who:o[0],from:o[1],to:o[2],price:p,com:Math.round(p*.15),code:String(1000+Math.floor(Math.random()*9000)),st:'offer'};save();if(S.tab==='ana')draw();else toast('Yeni iş teklifi var')}},1000);
+</script>
+<script>
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+(()=>{let cur;const chk=()=>fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/peyk-kurye-v\d+/);if(!m)return;if(cur&&cur!==m[0])location.reload();cur=m[0]}).catch(()=>{});chk();document.addEventListener('visibilitychange',()=>document.hidden||chk());setInterval(chk,120000)})();
+</script>
+</body>
+</html>
