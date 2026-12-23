@@ -20,6 +20,7 @@ input,select{border:0;background:transparent;padding:2px 0;font:700 16px 'Plus J
 textarea{border:0;background:transparent;font:700 16px 'Plus Jakarta Sans',system-ui,sans-serif;color:#12372A;width:100%;resize:vertical}
 .big2{font-size:22px}.tik{flex-direction:row;align-items:center;gap:10px;font-size:14px;min-height:52px;color:#12372A}.tik input{width:22px;min-height:22px;accent-color:#12372A}
 .secim{display:grid;grid-template-columns:1fr 1fr;gap:8px}.secim.cipler{display:flex;flex-wrap:wrap}
+.secim button{min-height:64px;border:1px solid #E3E6E1;border-radius:16px;background:#fff;color:#12372A;font:800 13px 'Plus Jakarta Sans',system-ui,sans-serif;padding:8px 12px;text-align:left}
 .secim button small{display:block;font-weight:500;font-size:11px;margin-top:3px}.secim button.on{background:#12372A;color:#fff;border-color:#12372A}
 .rota{display:flex;flex-direction:column}.rota>div{display:flex;flex-direction:column;align-items:flex-start;gap:5px;border-left:2px solid #12372A;margin-left:6px;padding:0 0 14px 16px;position:relative}
 .rota>div::before{content:'';position:absolute;left:-7px;top:3px;width:8px;height:8px;border-radius:50%;background:#fff;border:2px solid #12372A}.rota>div.bitti::before{background:#12372A}.rota>div:last-child{border-color:transparent;padding-bottom:0}.rota>div>.two,.rota>div>label,.rota>div>.btn{align-self:stretch}
