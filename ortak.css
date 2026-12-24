@@ -48,3 +48,6 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
 .kayitli{display:flex;gap:8px;align-items:center}.kayitli .btn{flex:1;text-align:left}
 
 .card>summary,.soru>summary{cursor:pointer}.soru{border-top:1px solid #E3E6E1;padding-top:12px}.soru p{margin:8px 0 0}.card>.soru{margin-top:12px}
+/* tuşa basınca hafifçe küçülür */
+button,a.btn{transition:scale .18s ease-out}
+button:not(:disabled):active,a.btn:active{scale:.93;transition:none}

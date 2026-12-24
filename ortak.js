@@ -104,6 +104,8 @@ async function yukle(tam){
 }
 async function cagir(ad,p,ok){const{data,error}=await sb.rpc(ad,p);if(error){toast(cevir(error));return{error}}if(ok)toast(ok);await yukle(true);draw(true);return{data}}
 
+// iPhone'da basılma animasyonu (:active) ancak dokunma dinleyicisi varken çalışır
+document.addEventListener('touchstart',()=>{},{passive:true});
 let mesgul=false;
 document.addEventListener('click',async ev=>{
   const b=ev.target.closest('button');if(!b)return;const d=b.dataset;

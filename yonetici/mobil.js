@@ -11,6 +11,7 @@ const mgeri=(t,sag='')=>`<header><div><h1>${t}</h1></div>${sag||logo(APP.logo[0]
 
 // 1 · yapılacaklar
 function yapilacaklar(){const son={};for(const m of S.mesaj)son[m.kullanici]=m;const l=[];
+  for(const o of acilKuryesiz())l.push(['k','Acil iş: motorlu kurye yok','#'+o.id+' · '+ilceler(o)+' · '+tl(o.ucret),'alt','is:'+o.id,'Gör']);
   for(const o of S.siparis.filter(o=>o.durum==='bekliyor'&&gecikme(o)>15))l.push(['k',gecikme(o)+' dakikadır alınmadı','#'+o.id+' · '+ilceler(o)+' · '+tl(o.ucret),'alt','is:'+o.id,'Ata']);
   for(const m of Object.values(son).filter(m=>!m.destekten))l.push(['k','Destek mesajı',esc((S.profil.find(p=>p.id===m.kullanici)?.ad||'?')+': '+m.metin.slice(0,40)),'alt','s:'+m.kullanici,'Yanıtla']);
   for(const k of kuryeHepsi().filter(k=>!k.onay&&belgeTamam(k)))l.push(['s','Kurye başvurusu',esc(k.ad)+' · belgeler tamam','alt','k:'+k.id,'İncele']);
