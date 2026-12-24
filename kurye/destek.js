@@ -2,7 +2,7 @@
 const YAZI=[
 ['fatura','Nasıl fatura keserim?','Teslimat hizmetinin faturasını kendi şahıs şirketinden kesersin. Hangi belgeyi, kime ve ne zaman düzenleyeceğini muhasebecine sor.'],
 ['komisyon','Komisyon borcumu nasıl öderim?','Borcunu Profil › Cüzdan ekranında görürsün. Ödemeyi operasyonla anlaştığın yoldan yap; operasyon işleyince borç düşer.'],
-['iptal','Gönderi iptalleri','Paketi almadan önce Aktif ekranındaki “İşi bırak” ile bırakabilirsin; bu istatistiklerine yazılır. Paketi aldıysan destekten yaz.'],
+['iptal','Gönderi iptalleri','Paketi almadan önce Aktif ekranındaki “İşi bırak” ile bırakabilirsin; her bırakmada cari hesabına 100 ₺ ceza yazılır ve istatistiklerine işlenir. Paketi aldıysan destekten yaz.'],
 ['kapanmiyor','Gönderiyi sonlandıramıyorum','Alımda teslim edenin, teslimatta teslim alanın adı soyadı ve bir fotoğraf gerekir. Kamera açılmıyorsa tarayıcının kamera iznini kontrol et; olmazsa destekten yaz.'],
 ['konum','Konum ayarları','Telefon ayarlarından tarayıcı için konum iznini aç. Konumun yalnızca bu telefonda uzaklık hesaplamak için kullanılır, sunucuya gönderilmez.'],
 ['kural','Çalışma kuralları','Trafik kurallarına uy. Yasaklı ürün taşıma, şüphede destekten yaz. Paketi açma. Müşteri bilgisini yalnızca teslimat için kullan.']];

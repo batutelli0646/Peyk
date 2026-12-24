@@ -15,7 +15,9 @@ const SIMGE={bilgi:'bilgi',ayarlar:'ayar',kisisel:'user',adres:'map',vergi:'list
 const menu=l=>`<div class="liste">${l.map(([k,t])=>`<button data-a="alt" data-id="${k}">${ikon(SIMGE[k]||'list')}<span>${t}</span><span>›</span></button>`).join('')}</div>`;
 const kimNo=()=>'PK-'+String(parseInt(S.me.id.replace(/-/g,'').slice(0,8),16)%1000000).padStart(6,'0');
 const basHarf=()=>`<span class="bas-harf">${esc((S.me.ad||'?').trim().charAt(0).toLocaleUpperCase('tr'))}</span>`;
-const borc=()=>toplam(bitenler().filter(o=>!o.komisyon_odendi),o=>o.komisyon);
+const cezalar=()=>(S.birakma||[]).filter(b=>b.kurye===S.me.id&&b.ceza>0);
+// cari borç: ödenmemiş komisyon + iş bırakma cezaları
+const borc=()=>toplam(bitenler().filter(o=>!o.komisyon_odendi),o=>o.komisyon)+toplam(cezalar().filter(b=>!b.ceza_odendi),b=>b.ceza);
 
 function profilEkran(){const d=donem('bugun');return `<div class="ust"><h1>Profil</h1><button class="ikon" data-a="alt" data-id="ayarlar" aria-label="Ayarlar">⚙</button></div><main class="is">
 <div class="kim">${basHarf()}<div><b style="font-size:19px">${esc(S.me.ad)}</b><br><span class="mut">${S.me.arac==='araba'?'Arabalı':'Motorlu'} kurye · ${kimNo()}</span></div></div>
@@ -28,9 +30,12 @@ function istatistik(){const k=S.donem||'ay',d=donem(k),gun=Math.max(0,Math.floor
   <div class="card">${row('Peyk ile',gun+' gündür')}<span class="mut">Toplam gelir</span><span class="big">${tl(toplam(d.is,o=>o.ucret))}</span>${row('Komisyon','−'+tl(toplam(d.is,o=>o.komisyon)))}${row('Sana kalan',tl(toplam(d.is,o=>o.ucret-o.komisyon)))}</div>
   <div class="card"><b>Son 6 ay</b><div class="cubuklar">${aylar.map(a=>`<div title="${tl(a.v)}"><b style="height:${Math.round(a.v/en*100)}%"></b>${a.ad}</div>`).join('')}</div><span class="mut">En yüksek ay: ${tl(Math.max(...aylar.map(a=>a.v)))}</span></div>${sayaclar(d)}</main>`}
 
-function cuzdan(){let gun='';const l=bitenler().slice().sort((a,b)=>new Date(b.teslim_zamani)-new Date(a.teslim_zamani)).slice(0,60);
-  return geri('Cüzdan')+`<main><div class="card"><span class="mut">Ödenecek komisyon borcu</span><span class="big">${tl(borc())}</span><span class="mut">Ücreti müşteriden nakit alırsın. Komisyonu operasyona ödersin; ödemen işlenince borç düşer.</span></div>
-  ${l.map(o=>{const t=gunAdi(o.teslim_zamani||o.olusturma),b=t===gun?'':`<span class="gun">${t}</span>`;gun=t;return b+`<div class="card"><div class="row"><b>Gönderi #${o.id}</b><span class="arti">+${tl(o.ucret)}</span></div><div class="row"><span class="mut">Komisyon · ${o.komisyon_odendi?'ödendi':'ödenmedi'}</span><span class="eksi">−${tl(o.komisyon)}</span></div></div>`}).join('')||bos('Henüz hareket yok.')}</main>`}
+function cuzdan(){let gun='';
+  const l=bitenler().map(o=>({zaman:o.teslim_zamani||o.olusturma,o})).concat(cezalar().map(c=>({zaman:c.zaman,c}))).sort((a,b)=>new Date(b.zaman)-new Date(a.zaman)).slice(0,60);
+  const kart=({o,c})=>c?`<div class="card"><div class="row"><b>Gönderi #${c.siparis_id}</b><span class="eksi">−${tl(c.ceza)}</span></div><span class="mut">İş bırakma cezası · ${c.ceza_odendi?'ödendi':'ödenmedi'}</span></div>`
+    :`<div class="card"><div class="row"><b>Gönderi #${o.id}</b><span class="arti">+${tl(o.ucret)}</span></div><div class="row"><span class="mut">Komisyon · ${o.komisyon_odendi?'ödendi':'ödenmedi'}</span><span class="eksi">−${tl(o.komisyon)}</span></div></div>`;
+  return geri('Cüzdan')+`<main><div class="card"><span class="mut">Cari borcun</span><span class="big">${tl(borc())}</span><span class="mut">Komisyon ve iş bırakma cezaları burada toplanır. Ödemen işlenince borç düşer.</span></div>
+  ${l.map(x=>{const t=gunAdi(x.zaman),b=t===gun?'':`<span class="gun">${t}</span>`;gun=t;return b+kart(x)}).join('')||bos('Henüz hareket yok.')}</main>`}
 
 const kimlik=()=>geri('Kimlik')+`<main><div class="card kimlik"><b style="font-size:22px">peyk</b>${basHarf()}<b style="font-size:22px">${esc(S.me.ad)}</b><span class="mut">Kurye</span></div><div class="card">${row('Kimlik no',kimNo())}${row('Bölge','İstanbul')}${row('Telefon',esc(S.me.tel||'-'))}${row('Araç',S.me.arac==='araba'?'Araba':'Motor')}</div></main>`;
 
