@@ -41,7 +41,7 @@ const kimlik=()=>geri('Kimlik')+`<main><div class="card kimlik"><b style="font-s
 
 function ayarEkran(alt){const b=(S.bilgi||[]).find(x=>x.kullanici===S.me.id)||{},geri_=t=>geriAlt(t,'ayarlar');
   if(alt==='ayarlar')return geri('Ayarlar')+`<main>${menu([['kisisel','Kişisel bilgiler'],['adres','Adres bilgileri'],['vergi','Vergi bilgileri'],['iban','IBAN numarası'],['eposta','E-posta'],['sartlar','Şartlar ve KVKK'],['calisma','Çalışma şekli'],['belge','Belgelerim']])}<div class="card">${row('Şehir','İstanbul')}</div>${btn('cikis','Çıkış yap')}</main>`;
-  if(alt==='kisisel')return geri_('Kişisel bilgiler')+`<main>${field('p_ad','Ad soyad',S.me.ad)}${field('p_tel','Telefon',S.me.tel,'inputmode="tel"')}${btn('kaydet','Kaydet',1)}</main>`;
+  if(alt==='kisisel')return geri_('Kişisel bilgiler')+`<main>${field('p_ad','Ad soyad',S.me.ad)}${field('p_tel','Telefon',S.me.tel,'inputmode="tel"')}${btn('kaydet','Kaydet',1)}${btn('hesapsil',S.draft.silOnay?'Emin misin? Hesabın kapanır, tekrar dokun':'Hesabımı sil')}</main>`;
   if(alt==='adres')return geri_('Adres bilgileri')+`<main>${btn('adressec','Haritadan seç / konumumu bul')}${field('b.adres','Açık adresin',b.adres)}${btn('bilgikaydet','Kaydet',1)}</main>`;
   if(alt==='vergi')return geri_('Vergi bilgileri')+`<main>${field('b.vergi_no','Vergi veya T.C. kimlik no',b.vergi_no,'inputmode="numeric" maxlength="11"')}${field('b.vergi_dairesi','Vergi dairesi',b.vergi_dairesi)}${btn('bilgikaydet','Kaydet',1)}</main>`;
   if(alt==='iban')return geri_('IBAN numarası')+`<main>${field('b.iban','IBAN',b.iban,'placeholder="TR…" autocapitalize="characters" maxlength="32"')}${btn('bilgikaydet','Kaydet',1)}</main>`;

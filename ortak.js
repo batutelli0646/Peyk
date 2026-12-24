@@ -52,6 +52,7 @@ function draw(zorla){
   let h;
   if(!S.oturum)h=giris();
   else if(!S.me)h=`<div class="welcome">${S.hata?`<div class="err">${esc(S.hata)}</div>`:'<span>Yükleniyor…</span>'}${btn('cikis','Çıkış yap')}</div>`;
+  else if(S.me.silindi)h=`<div class="welcome"><h1>Hesabın silindi</h1><span>Bu hesapla işlem yapılamaz.</span>${btn('cikis','Çıkış yap')}</div>`;
   else if(!APP.tekGiris&&S.me.sartlar===null)h=sartKapisi();
   else{const kapi=APP.kapi&&APP.kapi();h=kapi?`<div class="welcome">${kapi}${btn('yenile','Yeniden kontrol et',1)}${btn('cikis','Çıkış yap')}</div>`:APP.ekran()+nav()}
   if(h===son)return;
@@ -61,23 +62,45 @@ function draw(zorla){
 let yukluyor=false;
 // sunucu tek seferde en çok 1000 satır verir: hepsi parça parça okunur
 async function hepsi(tablo,sirala){let l=[];for(let i=0;;i+=1000){const r=await sb.from(tablo).select('*').order(sirala).range(i,i+999);if(r.error)return r;l=l.concat(r.data);if(r.data.length<1000)return{data:l}}}
-async function yukle(){
+// Açılışta, kendi işleminden sonra ve 5 dakikada bir her şey; arada yalnız değişen kayıtlar okunur
+const CANLI=['profil','siparis','durak','mesaj'];
+let sonTam=0;
+async function degisenler(){
+  const r=await Promise.all(CANLI.map(n=>{const iz=S[n].reduce((t,x)=>x.degisti>t?x.degisti:t,'');
+    // 15 sn geriden okunur ki geç biten işlemler kaçmasın
+    return sb.from(n).select('*').gt('degisti',iz?new Date(Date.parse(iz)-15000).toISOString():'1970-01-01').order('id').range(0,999)}));
+  const hata=r.find(x=>x.error);if(hata)throw hata.error;
+  if(!S.oturum)return[];
+  return CANLI.filter((n,i)=>{const m=new Map(S[n].map(x=>[x.id,x]));let yeni=false;
+    for(const x of r[i].data)if(m.get(x.id)?.degisti!==x.degisti){m.set(x.id,x);yeni=true}
+    if(yeni)S[n]=[...m.values()].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);return yeni});
+}
+async function yukle(tam){
   if(!S.oturum||yukluyor)return;yukluyor=true;
   try{
-    const t=[['profil','id'],['siparis','id'],['durak','id'],['ilce','ad'],['ayar','id'],['mesaj','id'],['isletme','kullanici'],['indirim','kod']];
-    const r=await Promise.all(t.map(([n,o])=>hepsi(n,o)));
-    const hata=r.find(x=>x.error);if(hata)throw hata.error;
-    if(!S.oturum)return;
-    const[p,s,d,i,a,m,is,ind]=r.map(x=>x.data);
-    if(APP.ek)await APP.ek();
-    if(window.aboneMi)await aboneMi();
-    Object.assign(S,{profil:p,siparis:s,durak:d,ilce:i,ayar:a[0],mesaj:m,isletme:is,indirim:ind});
-    const onceki=S.me;S.me=p.find(x=>x.id===S.oturum.user.id)||null;S.hata=S.me?'':'Profil bulunamadı: kurulum metni kayıttan önce çalıştırılmalı.';
-    if(onceki&&APP.yeni)APP.yeni();
+    let degisen=null;
+    if(!tam&&S.me&&Date.now()-sonTam<300000)degisen=await degisenler();
+    // profil değiştiyse (onay, bakiye, başvuru) yan tablolar için tam okuma
+    if(degisen&&!degisen.includes('profil')){
+      if(APP.ek&&degisen.includes('siparis'))await APP.ek();else if(APP.her)await APP.her();
+      if(degisen.length){const onceki=S.me;if(onceki&&APP.yeni)APP.yeni()}else if(APP.her&&APP.yeni)APP.yeni();
+    }else{
+      const t=[['profil','id'],['siparis','id'],['durak','id'],['ilce','ad'],['ayar','id'],['mesaj','id'],['isletme','kullanici'],['indirim','kod']];
+      const r=await Promise.all(t.map(([n,o])=>hepsi(n,o)));
+      const hata=r.find(x=>x.error);if(hata)throw hata.error;
+      if(!S.oturum)return;
+      const[p,s,d,i,a,m,is,ind]=r.map(x=>x.data);
+      if(APP.ek)await APP.ek();
+      if(window.aboneMi)await aboneMi();
+      Object.assign(S,{profil:p,siparis:s,durak:d,ilce:i,ayar:a[0],mesaj:m,isletme:is,indirim:ind});
+      sonTam=Date.now();
+      const onceki=S.me;S.me=p.find(x=>x.id===S.oturum.user.id)||null;S.hata=S.me?'':'Profil bulunamadı: kurulum metni kayıttan önce çalıştırılmalı.';
+      if(onceki&&APP.yeni)APP.yeni();
+    }
   }catch(e){S.hata=/does not exist|schema cache|Could not find/i.test(e.message)?'Veritabanı güncellemesi bekleniyor: birkaç dakika sonra tekrar dene.':'Sunucuya ulaşılamadı: '+cevir(e);if(S.me)toast(S.hata)}
   finally{yukluyor=false;draw()}
 }
-async function cagir(ad,p,ok){const{data,error}=await sb.rpc(ad,p);if(error){toast(cevir(error));return{error}}if(ok)toast(ok);await yukle();draw(true);return{data}}
+async function cagir(ad,p,ok){const{data,error}=await sb.rpc(ad,p);if(error){toast(cevir(error));return{error}}if(ok)toast(ok);await yukle(true);draw(true);return{data}}
 
 let mesgul=false;
 document.addEventListener('click',async ev=>{
@@ -99,7 +122,7 @@ document.addEventListener('click',async ev=>{
     else if(d.a==='cikis'&&!APP.tekGiris&&!S.cikisOnay){S.cikisOnay=true;toast('Geri girmek için e-posta bağlantısı gerekir. Çıkmak için tekrar dokun');setTimeout(()=>S.cikisOnay=false,5000)}
     else if(d.a==='bildirim')await bildirimAc();
     else if(d.a==='cikis'){if(window.bildirimKapat)await bildirimKapat();S.cikisOnay=false;S.ekranK='';await sb.auth.signOut();Object.assign(S,{oturum:null,me:null,draft:{},tab:APP.tab,alt:'',hata:''},BOS)}
-    else if(d.a==='yenile')await yukle();
+    else if(d.a==='yenile')await yukle(true);
     else if(d.a==='alt'){S.alt=d.id;draw(true);scrollTo(0,0)}
     else if(d.a==='geri'){S.alt='';draw(true);scrollTo(0,0)}
     else if(d.a==='mesaj'){const m=String(val('mesaj')).trim();if(m){const r=await cagir('mesaj_gonder',{p_metin:m,p_kime:d.id||null});if(!r.error){delete S.draft.mesaj;draw(true)}}}

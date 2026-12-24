@@ -19,6 +19,7 @@ kapi(){if(S.me.rol!=='kurye')return `<h1>Bu hesap kurye değil.</h1><span class=
 async ek(){const r=await Promise.all([sb.rpc('havuz'),hepsi('birakma','id'),sb.from('kurye_bilgi').select('*'),sb.rpc('belge_ozet'),hepsi('bakiye_yukleme','id'),sb.rpc('puan_ortalamam')]);const h=r.find(x=>x.error);if(h)throw h.error;
   const[havuz,birakma,bilgi,belge,yukleme,puan]=r.map(x=>x.data);Object.assign(S,{havuz,birakma,bilgi,belge,yukleme,puan});S.sekme??='bekleyen';
   if(!konumDenendi){konumDenendi=true;konumAl()}},
+async her(){const r=await sb.rpc('havuz');if(r.error)throw r.error;S.havuz=r.data},
 yeni(){const is=aktifler().map(o=>o.id);for(const id of onceAktif||[])if(S.siparis.find(o=>o.id===id)?.durum==='iptal'){toast('İş #'+id+' iptal edildi');navigator.vibrate&&navigator.vibrate(300)}onceAktif=is;
   const l=(S.havuz||[]).map(o=>o.id);if(gorulen&&S.me.musait&&l.some(x=>!gorulen.has(x))){toast('Yeni iş var');navigator.vibrate&&navigator.vibrate(300)}gorulen=new Set([...(gorulen||[]),...l])},
 haritaVerisi:()=>haritaBilgi(),
@@ -53,4 +54,5 @@ async islem(a,id){
   else if(a==='adressec')haritaAc({},'Adresin',r=>{koy('b.adres',[r.mahalle&&r.mahalle+' Mah.',r.adres,r.bina&&'No '+r.bina,r.kat&&'Kat '+r.kat,r.daire&&'Daire '+r.daire,r.ilce&&r.ilce+'/İstanbul'].filter(Boolean).join(', '));draw(true)});
   else if(a==='belgesec')belgeSec(id);
   else if(a==='ulasamadim'){S.draft.mesaj='Gönderi #'+id+': alıcıya ulaşamadım.';S.alt='mesajlar';scrollTo(0,0)}
+  else if(a==='hesapsil'){if(!S.draft.silOnay)S.draft.silOnay=true;else{delete S.draft.silOnay;await cagir('silme_iste',{},'Hesabın silindi')}}
   else if(a==='aracsec')await cagir('kurye_arac_sec',{p_arac:id},'Kaydedildi')}};

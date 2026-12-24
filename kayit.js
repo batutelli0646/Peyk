@@ -48,9 +48,9 @@ async function kayitIslem(a){
     if(!val('sartlar'))return S.hata='Devam etmek için onay kutusunu işaretle';
     // kullanıcı şifre görmez ve yazmaz: sunucu istediği için rastgele üretilip atılır
     const password=crypto.randomUUID()+'Aa1!';
-    const{data,error}=await sb.auth.signUp({email,password,options:{data:{ad:ad+' '+soyad,tel,sartlar:true,rol:kuryeMi()?'kurye':'musteri'}}});
+    const{data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.href.split(/[?#]/)[0],data:{ad:ad+' '+soyad,tel,sartlar:true,rol:kuryeMi()?'kurye':'musteri'}}});
     if(error)return S.hata=error.message==='User already registered'?'Bu e-posta zaten kayıtlı. Geri dönüp “Zaten kaydım var” de.':cevir(error);
-    if(!data.session)return S.hata='E-posta onayı açık: Supabase’de "Confirm email" ayarı kapalı olmalı.';
+    if(!data.session){S.ekranK='baglanti';S.bilgiNotu='E-postana onay bağlantısı gönderdik. Bu telefonda dokun. Daha önce kayıt olduysan aşağıdan giriş bağlantısı iste.';return}
     S.oturum=data.session;S.draft={};S.ekranK='';draw(true);await yukle();
   }
   else if(a==='k-baglanti-gonder'){
