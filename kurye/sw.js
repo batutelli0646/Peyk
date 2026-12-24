@@ -1,4 +1,4 @@
-const V='peyk-kurye-v20';
+const V='peyk-kurye-v21';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('peyk-kurye-')&&x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 // yalnızca uygulamanın kendi dosyaları önbelleğe alınır; sunucu verisi asla
