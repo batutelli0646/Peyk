@@ -62,7 +62,6 @@ if(a==='borcdus'){const n=tamSayi(val('bd.'+id)),borc=-bakiye(id);if(n===null)re
 if(a==='verisil'){if(S.draft.verisil!==id)S.draft.verisil=id;else{delete S.draft.verisil;await cagir('veri_sil',{p_id:id},'7 gün sonra silinecek')}}
 if(a==='verisakla')await cagir('veri_sakla',{p_id:id},'Kayıt saklandı');
 if(a==='dahafazla')S.draft.adet=(S.draft.adet||20)+50;
-if(a==='bildirim')return;
 if(a==='belge')await belgeAc(id);
 if(a==='iptal'){const o=S.siparis.find(x=>x.id===+id);if(o.durum!=='bekliyor'&&S.draft.iptal!==o.id)S.draft.iptal=o.id;else{delete S.draft.iptal;await cagir('iptal_et',{p_id:o.id},'İptal edildi')}}
 if(a==='bitti')await cagir('yonetici_teslim',{p_id:+id},'Teslim edildi');

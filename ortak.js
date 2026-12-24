@@ -120,7 +120,6 @@ document.addEventListener('click',async ev=>{
       S.oturum=data.session;S.hata='';S.draft={};draw(true);await yukle();
     }
     else if(d.a==='cikis'&&!APP.tekGiris&&!S.cikisOnay){S.cikisOnay=true;toast('Geri girmek için e-posta bağlantısı gerekir. Çıkmak için tekrar dokun');setTimeout(()=>S.cikisOnay=false,5000)}
-    else if(d.a==='bildirim')await bildirimAc();
     else if(d.a==='cikis'){if(window.bildirimKapat)await bildirimKapat();S.cikisOnay=false;S.ekranK='';await sb.auth.signOut();Object.assign(S,{oturum:null,me:null,draft:{},tab:APP.tab,alt:'',hata:''},BOS)}
     else if(d.a==='yenile')await yukle(true);
     else if(d.a==='alt'){S.alt=d.id;draw(true);scrollTo(0,0)}
