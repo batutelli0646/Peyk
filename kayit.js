@@ -3,7 +3,7 @@ const kuryeMi=()=>APP.ad==='kurye';
 const SARTLAR={
 musteri:[['Hizmet','Peyk, İstanbul içinde gönderini bağımsız çalışan kuryelere ulaştırır. Bu sürüm denemedir.'],
 ['İptal','Paket kuryeye teslim edilene kadar ücretsiz iptal edebilirsin. Teslim edildikten sonra iptal edilmez; sorun olursa destekten yaz.'],
-['Ödeme','Ücreti kuryeye nakit ödersin. Onaylı işletme hesapları haftalık toplu öder. Uygulamada kartla ödeme yoktur.'],
+['Bildirim ve e-posta','İzin verirsen iş durumunu telefonuna bildiririz. Teslimat bitince gönderi özeti e-posta adresine gider.'],['Ödeme','Ücreti kuryeye nakit ödersin. Onaylı işletme hesapları haftalık toplu öder. Uygulamada kartla ödeme yoktur.'],
 ['Senin sorumluluğun','Adres ve telefonları doğru yazarsın. “Gönderilemeyecek ürünler” listesindeki hiçbir şeyi göndermezsin.']],
 kurye:[['Çalışma','Bağımsız çalışırsın; vergi, fatura ve gerekli belgeler senin sorumluluğundadır. Belgelerin onaylanmadan hesabın açılmaz.'],
 ['İş bırakma cezası','Aldığın işi paketi teslim almadan bırakırsan bakiyenden 100 ₺ ceza düşer. Paketi teslim aldıktan sonra iş bırakılamaz.'],

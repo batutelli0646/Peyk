@@ -70,6 +70,7 @@ async function yukle(){
     if(!S.oturum)return;
     const[p,s,d,i,a,m,is,ind]=r.map(x=>x.data);
     if(APP.ek)await APP.ek();
+    if(window.aboneMi)await aboneMi();
     Object.assign(S,{profil:p,siparis:s,durak:d,ilce:i,ayar:a[0],mesaj:m,isletme:is,indirim:ind});
     const onceki=S.me;S.me=p.find(x=>x.id===S.oturum.user.id)||null;S.hata=S.me?'':'Profil bulunamadı: kurulum metni kayıttan önce çalıştırılmalı.';
     if(onceki&&APP.yeni)APP.yeni();
@@ -96,7 +97,8 @@ document.addEventListener('click',async ev=>{
       S.oturum=data.session;S.hata='';S.draft={};draw(true);await yukle();
     }
     else if(d.a==='cikis'&&!APP.tekGiris&&!S.cikisOnay){S.cikisOnay=true;toast('Geri girmek için e-posta bağlantısı gerekir. Çıkmak için tekrar dokun');setTimeout(()=>S.cikisOnay=false,5000)}
-    else if(d.a==='cikis'){S.cikisOnay=false;S.ekranK='';await sb.auth.signOut();Object.assign(S,{oturum:null,me:null,draft:{},tab:APP.tab,alt:'',hata:''},BOS)}
+    else if(d.a==='bildirim')await bildirimAc();
+    else if(d.a==='cikis'){if(window.bildirimKapat)await bildirimKapat();S.cikisOnay=false;S.ekranK='';await sb.auth.signOut();Object.assign(S,{oturum:null,me:null,draft:{},tab:APP.tab,alt:'',hata:''},BOS)}
     else if(d.a==='yenile')await yukle();
     else if(d.a==='alt'){S.alt=d.id;draw(true);scrollTo(0,0)}
     else if(d.a==='geri'){S.alt='';draw(true);scrollTo(0,0)}

@@ -9,8 +9,10 @@ function rotaAl(l,anahtar,omur){const p=l.map(rNokta),k=anahtar||JSON.stringify(
   rotalar.set(k,{v:e?e.v:null});
   const sakla=v=>rotalar.set(k,{v,zaman:Date.now()});
   (async()=>{try{await gYukle();const{Route}=await google.maps.importLibrary('routes');
-    const{routes}=await Route.computeRoutes({origin:p[0],destination:p.at(-1),intermediates:p.slice(1,-1).map(x=>({location:x})),travelMode:'DRIVING',fields:['path','legs']});
-    const r=routes?.[0];if(!r){sakla({bacak:[],yol:[]});draw();return}
+    // Google tek istekte en çok 25 ara nokta alır: uzun rota parçalanır
+    const r={legs:[],path:[]};
+    for(let i=0;i<p.length-1;i+=26){const q=p.slice(i,i+27),{routes}=await Route.computeRoutes({origin:q[0],destination:q.at(-1),intermediates:q.slice(1,-1).map(x=>({location:x})),travelMode:'DRIVING',fields:['path','legs']});
+      if(!routes?.[0]){sakla({bacak:[],yol:[]});draw();return}r.legs.push(...routes[0].legs);r.path.push(...routes[0].path)}
     sakla({bacak:r.legs.map(b=>b.distanceMeters/1000),yol:r.path.map(n=>({lat:n.lat,lng:n.lng}))});rotaHata=''}
   catch(e){rotalar.delete(k);rotaHataZamani=Date.now();rotaHata='Yol mesafesi alınamadı. Google: '+esc(String(e?.message||e).slice(0,220))}
   draw()})();
