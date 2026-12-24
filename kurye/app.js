@@ -20,8 +20,8 @@ async ek(){const r=await Promise.all([sb.rpc('havuz'),hepsi('birakma','id'),sb.f
   const[havuz,birakma,bilgi,belge,yukleme,puan]=r.map(x=>x.data);Object.assign(S,{havuz,birakma,bilgi,belge,yukleme,puan});S.sekme??='bekleyen';
   if(!konumDenendi){konumDenendi=true;konumAl()}},
 async her(){const r=await sb.rpc('havuz');if(r.error)throw r.error;S.havuz=r.data},
-yeni(){const is=aktifler().map(o=>o.id);for(const id of onceAktif||[])if(S.siparis.find(o=>o.id===id)?.durum==='iptal'){toast('İş #'+id+' iptal edildi');navigator.vibrate&&navigator.vibrate(300)}onceAktif=is;
-  const l=(S.havuz||[]).map(o=>o.id);if(gorulen&&S.me.musait&&l.some(x=>!gorulen.has(x))){toast('Yeni iş var');navigator.vibrate&&navigator.vibrate(300)}gorulen=new Set([...(gorulen||[]),...l])},
+yeni(){const is=aktifler().map(o=>o.id);for(const id of onceAktif||[])if(S.siparis.find(o=>o.id===id)?.durum==='iptal'){toast('İş #'+id+' iptal edildi');sesCal('B');navigator.vibrate&&navigator.vibrate(300)}onceAktif=is;
+  const l=(S.havuz||[]).map(o=>o.id);if(gorulen&&S.me.musait&&l.some(x=>!gorulen.has(x))){toast('Yeni iş var');sesCal('K');navigator.vibrate&&navigator.vibrate(300)}gorulen=new Set([...(gorulen||[]),...l])},
 haritaVerisi:()=>haritaBilgi(),
 sonra(){haritaTak();panelSonra()},
 degisti(){if(S.me)kanitSakla()},
