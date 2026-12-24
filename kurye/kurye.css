@@ -1,9 +1,4 @@
 body{--step:#9ACD32}.btn.p{background:#9ACD32;color:#12372A;border-color:#9ACD32}
-.ust{display:flex;justify-content:space-between;align-items:center;padding:calc(18px + env(safe-area-inset-top)) 20px 10px;background:#fff}
-.sekme{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border-bottom:1px solid #E3E6E1;position:sticky;top:0;z-index:5}
-.sekme button{border:0;border-bottom:4px solid transparent;background:none;min-height:48px;font:700 12px 'Plus Jakarta Sans',system-ui,sans-serif;color:#55645D}
-.sekme button.on{border-color:#9ACD32;color:#12372A}
-main.is{padding-top:12px}.gun{font-size:17px;font-weight:700;margin:4px 0 -2px}
 .bas{background:#F4F4F0;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
 .rozet{font-size:12px;font-weight:800;border-radius:8px;padding:5px 10px;background:#BDEBF5;color:#111}.rozet.araba{background:#FFC93C}
 .nokta{display:flex;gap:10px;align-items:flex-start}.nokta>i{font-style:normal;font-weight:800;font-size:12px;min-width:26px;height:26px;border-radius:50%;border:2px solid #12372A;display:flex;align-items:center;justify-content:center}
@@ -25,3 +20,4 @@ nav button{position:relative}.sayi{position:absolute;top:4px;right:18%;min-width
 .cubuklar b{display:block;width:100%;background:#9ACD32;border-radius:8px;min-height:2px}
 .arti{color:#3F6212;font-weight:800}.eksi{color:#A11D1D;font-weight:800}
 .kimlik{align-items:center;text-align:center;padding:28px 16px}
+.ust{display:flex;justify-content:space-between;align-items:center}main.is{padding-top:14px}.kutular button{background:#F3F4F2;min-height:96px;border-radius:22px;font-size:14px}.kutular svg{width:32px;height:32px}.kimlik{border-radius:28px}

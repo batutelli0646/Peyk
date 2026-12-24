@@ -11,14 +11,15 @@ function donem(k){const bugun=gunKey(Date.now()),g=new Date(bugun+'T12:00:00+03:
   return{is:bitenler().filter(o=>uyar(o.teslim_zamani||o.olusturma)),birakilan:(S.birakma||[]).filter(b=>b.kurye===S.me.id&&uyar(b.zaman)).length}}
 const sayaclar=d=>`<div class="card">${row('Tamamlanan gönderiler',d.is.length)}${row('Zamanında teslim',d.is.filter(zamaninda).length)}${row('Bırakılan gönderiler',d.birakilan)}</div>`;
 const geriAlt=(t,hedef)=>`<header><button class="ikon" data-a="alt" data-id="${hedef}" aria-label="Geri">←</button><h1 style="flex:1">${t}</h1></header>`;
-const menu=l=>`<div class="liste">${l.map(([k,t])=>`<button data-a="alt" data-id="${k}">${t}<span>›</span></button>`).join('')}</div>`;
+const SIMGE={bilgi:'bilgi',ayarlar:'ayar',kisisel:'user',adres:'map',vergi:'list',iban:'wallet',eposta:'chat',calisma:'box',belge:'kart'};
+const menu=l=>`<div class="liste">${l.map(([k,t])=>`<button data-a="alt" data-id="${k}">${ikon(SIMGE[k]||'list')}<span>${t}</span><span>›</span></button>`).join('')}</div>`;
 const kimNo=()=>'PK-'+String(parseInt(S.me.id.replace(/-/g,'').slice(0,8),16)%1000000).padStart(6,'0');
 const basHarf=()=>`<span class="bas-harf">${esc((S.me.ad||'?').trim().charAt(0).toLocaleUpperCase('tr'))}</span>`;
 const borc=()=>toplam(bitenler().filter(o=>!o.komisyon_odendi),o=>o.komisyon);
 
 function profilEkran(){const d=donem('bugun');return `<div class="ust"><h1>Profil</h1><button class="ikon" data-a="alt" data-id="ayarlar" aria-label="Ayarlar">⚙</button></div><main class="is">
 <div class="kim">${basHarf()}<div><b style="font-size:19px">${esc(S.me.ad)}</b><br><span class="mut">${S.me.arac==='araba'?'Arabalı':'Motorlu'} kurye · ${kimNo()}</span></div></div>
-<div class="kutular">${[['kimlik','🪪','Kimlik'],['cuzdan','👛','Cüzdan'],['istatistik','📊','İstatistikler']].map(([k,i,t])=>`<button data-a="alt" data-id="${k}"><span style="font-size:24px">${i}</span>${t}</button>`).join('')}</div>
+<div class="kutular">${[['kimlik','kart','Kimlik'],['cuzdan','wallet','Cüzdan'],['istatistik','grafik','İstatistikler']].map(([k,i,t])=>`<button data-a="alt" data-id="${k}">${ikon(i)}${t}</button>`).join('')}</div>
 <div class="card"><b style="font-size:17px">Bugün</b><span class="mut">Kazanç (nakit)</span><span class="big">${tl(toplam(d.is,o=>o.ucret))}</span></div>${sayaclar(d)}${menu([['bilgi','Bilgi ve kurallar'],['ayarlar','Ayarlar']])}</main>`}
 
 function istatistik(){const k=S.donem||'ay',d=donem(k),gun=Math.max(0,Math.floor((Date.now()-new Date(S.me.olusturma))/864e5));

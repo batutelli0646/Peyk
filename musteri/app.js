@@ -21,7 +21,7 @@ ${f.duraklar.map((d,i)=>durakKart(d,i,n)).join('')}
 
 function liste(){const hepsi=benim(),bitti=S.alt==='biten',q=String(val('ara')).toLocaleLowerCase('tr');
 const l=hepsi.filter(o=>['teslim','iptal'].includes(o.durum)===bitti).filter(o=>!bitti||!q||(o.id+' '+duraklar(o).map(tamAdres).join(' ')+' '+o.icerik).toLocaleLowerCase('tr').includes(q)).reverse();
-return head('Gönderiler',bitti?'Tamamlanan':'Aktif')+`<main><div class="two">${btn('geri','Aktif',!bitti)}${btn('alt','Tamamlanan',bitti,'biten')}</div>${bitti?field('ara','Gönderi ara')+btn('yenile','Ara'):''}
+return head('Gönderiler',bitti?'Tamamlanan':'Aktif')+`<div class="sekme"><button class="${bitti?'':'on'}" data-a="geri">Aktif</button><button class="${bitti?'on':''}" data-a="alt" data-id="biten">Tamamlanan</button></div><main>${bitti?field('ara','Gönderi ara')+btn('yenile','Ara'):''}
 ${l.map(o=>{if(bitti)return kart(o,btn('tekrar','Aynısını tekrar gönder',0,o.id));const n={bekliyor:1,teklif:1,kabul:2,alindi:3}[o.durum],k=['bekliyor','teklif'].includes(o.durum);return `<div class="card">${steps(n)}<div class="row"><b style="font-size:17px">${k?'Kurye aranıyor':DURUM[o.durum]}</b><span class="mut">No. ${o.id}</span></div>${o.kurye_ad&&!k?row('Kurye',esc(o.kurye_ad)):''}${rota(o)}<span class="mut">${ozet(o)}</span>${row('Ücret ('+(o.odeyen==='alici'?'alıcı':'gönderen')+' nakit öder)',tl(o.ucret))}${o.bekleme?row('Bunun bekleme ücreti',tl(o.bekleme)):''}${k?btn('iptal','İptal et',0,o.id):''}</div>`}).join('')||bos(bitti?'Kayıt yok.':'Yolda gönderin yok.')}${!bitti&&!S.isletme.some(i=>i.kullanici===S.me.id)?`<div class="card"><b>İşletme misin?</b><span class="mut">Vergi bilgini ekle, düzenli gönderilerin için kayıt açalım.</span>${btn('isletmeye','İşletme hesabı başvurusu',1)}</div>`:''}</main>`}
 
 const YASAK=['Patlayıcı, yanıcı ve parlayıcı maddeler','Ateşli silah, mühimmat, silah taklidi, kesici aletler','Uyuşturucu, kaçak ve satışı yasak ürünler','Canlı hayvan','Tehlikeli kimyasallar ve biyolojik materyal','Tütün, elektronik sigara ve alkol','Nakit para ve kıymetli maden','Sızdıran veya güvenli paketlenmemiş ürünler'];
@@ -41,7 +41,7 @@ degisti(){if(S.tab==='yeni')fiyatla()},
 ekran(){if(S.alt&&S.alt!=='biten'){const h=profilAlt();if(h)return h}
 if(S.tab==='yeni'){fiyatla();return yeniEkran()}
 if(S.tab==='liste')return liste();if(S.tab==='destek')return destek();
-return head('Profil',esc(S.me.tel||'Müşteri hesabı'))+`<main><b style="font-size:20px">${esc(S.me.ad)}</b><div class="liste">${[['bilgi','Kişisel bilgiler'],['istatistik','İstatistikler'],['isletme','İşletme hesabı'],['yasak','Gönderilemeyecek ürünler'],['hakkinda','Hakkında']].map(([k,t])=>`<button data-a="alt" data-id="${k}">${t}<span>›</span></button>`).join('')}</div>${btn('cikis','Çıkış yap')}</main>`},
+return head('Profil',esc(S.me.tel||'Müşteri hesabı'))+`<main><b style="font-size:20px">${esc(S.me.ad)}</b><div class="liste">${[['bilgi','Kişisel bilgiler','user'],['istatistik','İstatistikler','grafik'],['isletme','İşletme hesabı','isyeri'],['yasak','Gönderilemeyecek ürünler','yasak'],['hakkinda','Hakkında','bilgi']].map(([k,t,s])=>`<button data-a="alt" data-id="${k}">${ikon(s)}<span>${t}</span><span>›</span></button>`).join('')}</div>${btn('cikis','Çıkış yap')}</main>`},
 async islem(a,id){
 if(a==='sec'){const[k,v]=id.split(':'),f=form();f[k]=v;if(k==='arac')f.agirlik=v==='motor'?2:20;if(v==='oncelikli')f.duraklar.length=2}
 else if(a==='icerik')form().icerik=id;
