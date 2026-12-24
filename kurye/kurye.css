@@ -43,3 +43,10 @@ main.harita{padding:0;gap:0}.hcerceve{position:relative;height:calc(100dvh - 203
 
 .kalan{display:block;font-size:12px;font-weight:600;color:#3F6212;white-space:nowrap}
 .satir .fiyat .kalan{white-space:normal;line-height:1.25;max-width:76px}
+.ispanel{position:absolute;left:0;right:0;bottom:0;height:82%;background:#fff;border-radius:28px 28px 0 0;box-shadow:0 -6px 20px #0002;display:flex;flex-direction:column;transition:height .2s}
+.ispanel.kucuk{height:176px}.ispanel.kucuk .icerik{display:none}.ispanel.kucuk .dip{margin-top:auto}
+.tutamac{border:0;background:none;padding:8px 16px 10px;display:flex;flex-direction:column;gap:8px;touch-action:none;font:inherit;color:#111;text-align:left;flex-shrink:0}
+.tutamac i{display:block;width:48px;height:5px;border-radius:9px;background:#D5D9D3;align-self:center}
+.ispanel .icerik{flex:1;min-height:0;overflow:auto;padding:0 16px 14px;display:flex;flex-direction:column;gap:12px}.ispanel .icerik>*{flex-shrink:0}.ispanel .mesafe span{background:#F3F4F2}
+.dip{flex-shrink:0;border-top:1px solid #E3E6E1;padding:8px 16px 12px;display:flex;flex-direction:column;gap:8px}
+.sure{text-align:right}.sayac{font-size:22px;font-variant-numeric:tabular-nums}.sayac.gec{color:#A11D1D;font-size:17px}

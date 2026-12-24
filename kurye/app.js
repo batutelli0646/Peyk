@@ -23,7 +23,7 @@ async her(){const r=await sb.rpc('havuz');if(r.error)throw r.error;S.havuz=r.dat
 yeni(){const is=aktifler().map(o=>o.id);for(const id of onceAktif||[])if(S.siparis.find(o=>o.id===id)?.durum==='iptal'){toast('İş #'+id+' iptal edildi');navigator.vibrate&&navigator.vibrate(300)}onceAktif=is;
   const l=(S.havuz||[]).map(o=>o.id);if(gorulen&&S.me.musait&&l.some(x=>!gorulen.has(x))){toast('Yeni iş var');navigator.vibrate&&navigator.vibrate(300)}gorulen=new Set([...(gorulen||[]),...l])},
 haritaVerisi:()=>haritaBilgi(),
-sonra(){haritaTak()},
+sonra(){haritaTak();panelSonra()},
 degisti(){if(S.me)kanitSakla()},
 ekran(){kanitOku();S.sekme??='bekleyen';const a=S.alt;
   if(a.startsWith('is:'))return ayrinti(+a.slice(3));
@@ -37,6 +37,8 @@ ekran(){kanitOku();S.sekme??='bekleyen';const a=S.alt;
   return {isler:gonderiEkran,profil:profilEkran,destek:destekEkran}[S.tab]()},
 async islem(a,id){
   if(a==='sekme'){S.sekme=id;S.harita=false}
+  else if(a==='isac'){S.isAcik=+id;S.panelKucuk=false}
+  else if(a==='isliste')S.isAcik=0;
   else if(a==='secimkapat'){S.secili=0;S.kume=null}
   else if(a==='kumesec'){S.secili=+id;S.kume=null}
   else if(a==='konumum'){konumAl();if(S.konum&&kh){kh.setCenter({lat:S.konum.lat,lng:S.konum.lon});kh.setZoom(14)}else toast('Konum alınamadı: telefonun konum iznini aç')}
@@ -44,7 +46,7 @@ async islem(a,id){
   else if(a==='donem')S.donem=id;
   else if(a==='sirala')S.sira=id;
   else if(a==='musait'){const acik=!S.me.musait;await cagir('musaitlik',{p:acik},acik?'Çevrimiçisin':'Çevrimdışısın');if(acik)konumAl()}
-  else if(a==='basvur'){const r=await cagir('basvur',{p_id:+id},'İş senin');if(!r.error){S.sekme='aktif';S.alt='';S.harita=false;S.secili=0}else await yukle()}
+  else if(a==='basvur'){const r=await cagir('basvur',{p_id:+id},'İş senin');if(!r.error){S.isAcik=+id;S.panelKucuk=false;S.sekme='aktif';S.alt='';S.harita=false;S.secili=0}else await yukle()}
   else if(a==='birak'){if(S.draft.birak!==+id)S.draft.birak=+id;else{delete S.draft.birak;await cagir('birak',{p_id:+id},'İş bırakıldı')}}
   else if(a==='vardim')await cagir('vardim',{p_durak:+id});
   else if(a==='cek')fotoCek(id);

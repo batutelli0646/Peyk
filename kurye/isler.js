@@ -24,15 +24,12 @@ function gonderiEkran(){let g='';
   if(S.sekme==='bekleyen'){
     if(!S.me.musait)g=`<div class="orta"><b style="font-size:18px">Çalışıyor durumunda değilsin</b><span class="mut">Çevrimdışıyken açık işleri göremez, başvuramazsın.</span>${btn('musait','Çalışmaya devam et',1)}</div>`;
     else g=S.harita?havuzHarita():havuzListe();
-  }else if(S.sekme==='aktif')g=aktifler().map(isKarti).join('')||bos('Üzerinde aktif iş yok.');
+  }else if(S.sekme==='aktif')g=acikIs()?isPaneli(acikIs()):isListesi()||bos('Üzerinde aktif iş yok.');
   else{let gun='';g=bitenler().slice().sort((a,b)=>new Date(b.teslim_zamani)-new Date(a.teslim_zamani)).map(o=>{const t=gunAdi(o.teslim_zamani||o.olusturma),b=t===gun?'':`<span class="gun">${t}</span>`;gun=t;return b+isOzet(o,btn('alt','Ayrıntı',0,'is:'+o.id))}).join('')||bos('Henüz tamamlanan iş yok.')}
-  const tam=S.sekme==='bekleyen'&&S.harita&&S.me.musait;
+  const tam=(S.sekme==='bekleyen'&&S.harita&&S.me.musait)||(S.sekme==='aktif'&&!!acikIs());
   return ust('Gönderiler')+sekmeler()+`<main class="${tam?'harita':'is'}">${g}</main>`}
 const yol=d=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(d.lat&&!d.yaklasik?d.lat+','+d.lon:d.adres+', '+d.ilce+', İstanbul');
 const ucretler=o=>`${row('Teslimat ücreti',tl(o.ucret))}${row('Komisyon','−'+tl(o.komisyon))}${row('Sana kalan',tl(o.ucret-o.komisyon))}${o.veresiye?row('Nakit alma','İşletme hesabı: payın bakiyene eklenir'):row('Nakdi ödeyen',o.odeyen==='alici'?'Alıcı (teslimde)':'Gönderen (alımda)')}`;
-function isKarti(o){const l=duraklar(o),sira=l.find(d=>!d.bitis);
-  const eylem=d=>d!==sira?'':`<div class="two"><a class="btn" href="${yol(d)}" target="_blank" rel="noopener">Yol tarifi</a>${d.tel?`<a class="btn" href="tel:${esc(d.tel.replace(/[^\d+]/g,''))}">${d.sira?'Alıcıyı ara':'Göndericiyi ara'}</a>`:'<span></span>'}</div>${d.varis?'':btn('vardim','Adrese vardım',0,d.id)}${field('alan'+d.id,d.sira?'Teslim alanın adı soyadı':'Teslim edenin adı soyadı','','autocomplete="off" autocapitalize="words"')+(S.draft['foto'+d.id]?`<img class="onizleme" src="${S.draft['foto'+d.id]}" alt="Çekilen fotoğraf">`:'')+btn('cek',S.draft['foto'+d.id]?'Fotoğrafı yeniden çek':'Fotoğraf çek',0,d.id)+btn('bitir',d.sira?'Teslimatı tamamla':'Paketi teslim aldım',1,d.id)}`;
-  return `<div class="card">${steps(o.durum==='kabul'?1:2)}<div class="row"><b style="font-size:17px">${o.durum==='kabul'?'Alıma git':'Teslimata git'}</b>${rozet(o)}</div>${rota(o,eylem)}${mesafeSatiri(o)}<span class="mut">Müşteri seni haritada görebilsin diye bu uygulama açık kalsın.</span><span class="mut">#${o.id} · ${paket(o)}</span>${ucretler(o)}${btn('alt','Rotayı haritada gör',0,'is:'+o.id)}${o.durum==='alindi'?btn('ulasamadim','Alıcıya ulaşamadım, desteğe yaz',0,o.id):''}${o.durum==='kabul'?btn('birak',S.draft.birak===o.id?'100 ₺ ceza kesilecek. Onaylamak için tekrar dokun':'İşi bırak (100 ₺ ceza)',0,o.id):''}</div>`}
 function ayrinti(id){const o=bul(id);if(!o)return geri('Gönderi')+`<main>${bos('Bu iş artık açık değil.')}</main>`;
   const l=noktalar(o),acik=!!o.duraklar,m=mesafe(o);
   return geri('Gönderi #'+o.id)+`<main><div id="yer" class="ufak"></div><div class="card"><div class="row"><b class="big">${tl(o.ucret)}</b>${rozet(o)}</div>${ucretler(o)}<b>${paket(o)}</b><span class="mut">Alım: ${alimZamani(o)}</span></div>
@@ -41,4 +38,6 @@ function ayrinti(id){const o=bul(id);if(!o)return geri('Gönderi')+`<main>${bos(
 function haritaBilgi(){const ben=S.konum?[{...S.konum,yazi:'Sen',ben:1}]:[];
   if(S.alt.startsWith('is:')){const o=bul(+S.alt.slice(3));if(!o)return;const l=noktalar(o).filter(d=>d.lat);
     return{ad:S.alt,imler:l.map((d,i)=>({lat:+d.lat,lon:+d.lon,yazi:String(i+1)})).concat(ben),cizgi:rotaCizgisi(o)}}
+  if(S.tab==='isler'&&S.sekme==='aktif'){const o=acikIs();if(!o)return;const l=noktalar(o).filter(d=>d.lat);
+    return{ad:'aktif:'+o.id,imler:l.map((d,i)=>({lat:+d.lat,lon:+d.lon,yazi:String(i+1)})).concat(ben),cizgi:rotaCizgisi(o),alt:200}}
   return havuzHaritaBilgi(ben)}
