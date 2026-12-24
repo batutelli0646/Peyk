@@ -38,3 +38,5 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
 .yb{font-size:21px}.yadres{display:flex;gap:8px;align-items:center;border-bottom:1px solid #aab}.yadres textarea{resize:none;font-weight:500}
 .yaprak label{background:none;border:0;padding:0;font-size:13px;color:#111;gap:6px}.yaprak label input{background:#EFF1EF;border-radius:14px;padding:0 12px;min-height:46px}.tut{width:46px;height:5px;border-radius:9px;background:#DADDE0;align-self:center;margin:-12px 0 2px;flex-shrink:0}.sonuc{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #E3E6E1;background:none;padding:10px 0;font:500 13px 'Plus Jakarta Sans',system-ui,sans-serif;color:#12372A}
 .ucu{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+
+#foto{position:fixed;inset:0;z-index:3000;border:0;background:#000e;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}#foto img{max-width:100%;max-height:80vh;border-radius:12px}.onizleme{width:100%;max-height:220px;object-fit:cover;border-radius:14px;align-self:stretch}

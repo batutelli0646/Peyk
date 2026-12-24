@@ -2,7 +2,7 @@ const sb=supabase.createClient('https://grnzhacpmmrorotxroie.supabase.co','sb_pu
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tl=n=>'₺'+Math.round(n).toLocaleString('tr-TR');
-const BOS={profil:[],siparis:[],durak:[],kod:{},mesaj:[],isletme:[],indirim:[]};
+const BOS={profil:[],siparis:[],durak:[],mesaj:[],isletme:[],indirim:[]};
 const S={tab:APP.tab,alt:'',draft:{},me:null,oturum:null,ilce:[],ayar:null,kayit:false,hata:'',...BOS};
 const al=k=>k.split('.').reduce((o,p)=>o?.[p],S.draft);
 const koy=(k,v)=>{const p=k.split('.'),son=p.pop();let o=S.draft;for(const x of p)o=o[x]??={};o[son]=v};
@@ -27,7 +27,9 @@ const TUR={standart:'1-2 saat',oncelikli:'Öncelikli 60 dk',aynigun:'Aynı gün'
 const zaman=t=>t?new Date(t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'}):'';
 const duraklar=o=>S.durak.filter(d=>d.siparis_id===o.id).sort((a,b)=>a.sira-b.sira);
 const tamAdres=d=>[d.adres,d.bina&&'No '+d.bina,d.kat&&'Kat '+d.kat,d.daire&&'Daire '+d.daire,d.ilce].filter(Boolean).join(', ');
-const rota=(o,ek)=>`<div class="rota">${duraklar(o).map(d=>`<div class="${d.bitis?'bitti':''}"><b>${esc(tamAdres(d))}</b>${d.ad?`<span class="mut">${esc(d.ad)}</span>`:''}${d.talimat?`<span class="mut">Not: ${esc(d.talimat)}</span>`:''}${d.bitis?`<span class="chip">${d.sira?'Teslim':'Alındı'}: ${zaman(d.bitis)}</span>`:d.varis?`<span class="chip w">Kurye adreste: ${zaman(d.varis)}</span>`:''}${ek?ek(d,o):''}</div>`).join('')}</div>`;
+const rota=(o,ek)=>`<div class="rota">${duraklar(o).map(d=>`<div class="${d.bitis?'bitti':''}"><b>${esc(tamAdres(d))}</b>${d.ad?`<span class="mut">${esc(d.ad)}</span>`:''}${d.talimat?`<span class="mut">Not: ${esc(d.talimat)}</span>`:''}${d.bitis?`<span class="chip">${d.sira?'Teslim':'Alındı'}: ${zaman(d.bitis)}</span>${kanit(d)}`:d.varis?`<span class="chip w">Kurye adreste: ${zaman(d.varis)}</span>`:''}${ek?ek(d,o):''}</div>`).join('')}</div>`;
+const kanit=d=>d.teslim_alan?`<span>Teslim alan: <b>${esc(d.teslim_alan)}</b></span><button class="btn" data-a="foto" data-id="${d.id}">Fotoğrafı gör</button>`:'';
+async function fotoGoster(id){const{data,error}=await sb.rpc('foto_getir',{p_durak:+id});if(error||!data)return toast('Fotoğraf açılamadı');const e=document.createElement('button');e.id='foto';e.setAttribute('aria-label','Kapat');const i=new Image();i.src=data;i.alt='Teslimat fotoğrafı';e.append(i,'Kapatmak için dokun');e.onclick=ev=>{ev.stopPropagation();e.remove()};document.body.append(e)}
 const ozet=o=>[TUR[o.tur],o.arac==='araba'?'Araba':'Motor',o.agirlik+' kg',o.icerik,o.yukleme&&'Yükleme/boşaltma',o.planli&&'Randevu '+zaman(o.planli)].filter(Boolean).map(esc).join(' · ');
 const kart=(o,x='')=>`<div class="card"><div class="row"><b class="big2">${tl(o.ucret)}</b><span class="mut">No. ${o.id}</span></div><div class="row">${chip(o.durum==='teslim'&&o.teslim_zamani?'Teslim: '+zaman(o.teslim_zamani):DURUM[o.durum],o.durum==='bekliyor')}<span class="mut">${esc(o.kurye_ad||'')}</span></div>${rota(o)}<span class="mut">${ozet(o)}</span>${x}</div>`;
 const I={home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',plus:'M12 5v14M5 12h14',map:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15',list:'M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6',wallet:'M3 7h18v13H3zM3 7V4h13v3M16 13.5h.1',box:'M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10',chat:'M4 4h16v12H9l-5 4z',davet:'M4 8h16v13H4zM4 13h16M12 8v5M12 8C9 8 7 6 8 4.500s4 0 4 3.500c0-3.500 3-5 4-3.500s-1 3.500-4 3.500',ayar:'M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4'};
@@ -55,13 +57,13 @@ let yukluyor=false;
 async function yukle(){
   if(!S.oturum||yukluyor)return;yukluyor=true;
   try{
-    const t=[['profil'],['siparis','id'],['durak','sira'],['durak_kod'],['ilce','ad'],['ayar'],['mesaj','id'],['isletme'],['indirim','kod']];
+    const t=[['profil'],['siparis','id'],['durak','sira'],['ilce','ad'],['ayar'],['mesaj','id'],['isletme'],['indirim','kod']];
     const r=await Promise.all(t.map(([n,o])=>{const q=sb.from(n).select('*');return o?q.order(o):q}));
     const hata=r.find(x=>x.error);if(hata)throw hata.error;
     if(!S.oturum)return;
-    const[p,s,d,k,i,a,m,is,ind]=r.map(x=>x.data);
+    const[p,s,d,i,a,m,is,ind]=r.map(x=>x.data);
     if(APP.ek)await APP.ek();
-    Object.assign(S,{profil:p,siparis:s,durak:d,ilce:i,ayar:a[0],mesaj:m,isletme:is,indirim:ind,kod:Object.fromEntries(k.map(x=>[x.durak_id,x.kod]))});
+    Object.assign(S,{profil:p,siparis:s,durak:d,ilce:i,ayar:a[0],mesaj:m,isletme:is,indirim:ind});
     const onceki=S.me;S.me=p.find(x=>x.id===S.oturum.user.id)||null;S.hata=S.me?'':'Profil bulunamadı: kurulum metni kayıttan önce çalıştırılmalı.';
     if(onceki&&APP.yeni)APP.yeni();
   }catch(e){S.hata=/does not exist|schema cache|Could not find/i.test(e.message)?'Veritabanı güncellemesi bekleniyor: birkaç dakika sonra tekrar dene.':'Sunucuya ulaşılamadı: '+cevir(e);if(S.me)toast(S.hata)}
@@ -90,6 +92,7 @@ document.addEventListener('click',async ev=>{
     else if(d.a==='alt'){S.alt=d.id;draw(true);scrollTo(0,0)}
     else if(d.a==='geri'){S.alt='';draw(true);scrollTo(0,0)}
     else if(d.a==='mesaj'){const m=String(val('mesaj')).trim();if(m){const r=await cagir('mesaj_gonder',{p_metin:m,p_kime:d.id||null});if(!r.error){delete S.draft.mesaj;draw(true)}}}
+    else if(d.a==='foto')await fotoGoster(d.id);
     else await APP.islem(d.a,d.id);
   }catch(e){toast(cevir(e))}
   finally{mesgul=false;b.disabled=false;draw(true)}

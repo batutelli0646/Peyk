@@ -1,6 +1,13 @@
 let davetGorulen=new Set(),konumDenendi=false;
 function konumAl(){navigator.geolocation?.getCurrentPosition(p=>{S.konum={lat:p.coords.latitude,lon:p.coords.longitude};draw()},()=>{},{maximumAge:60000,timeout:10000})}
 setInterval(()=>{if(!document.hidden&&S.konum)konumAl()},60000);
+// fotoğraf küçültülür (en çok 1000 px, JPEG); girdi #app dışında durur ki ekran yenilenince kaybolmasın
+let fotoGirdi;
+function fotoCek(id){fotoGirdi?.remove();const g=fotoGirdi=document.createElement('input');g.type='file';g.accept='image/*';g.capture='environment';g.hidden=true;g.id='fotoGirdi';
+  g.onchange=()=>{const d=g.files[0];if(!d)return;const im=new Image(),u=URL.createObjectURL(d);
+    im.onload=()=>{const o=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*o);c.height=Math.round(im.height*o);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);S.draft['foto'+id]=c.toDataURL('image/jpeg',.7);g.remove();draw(true)};
+    im.onerror=()=>toast('Fotoğraf okunamadı');im.src=u};
+  document.body.append(g);g.click()}
 const APP={ad:'kurye',tab:'isler',renk:'#3F6212',logo:['#12372A','#fff'],hos:['#12372A','#fff'],zemin:'background:#9ACD32',rozet:'KURYE',slogan:'Kendi işinin kuryesi ol.',
 nav:[['isler','box','Gönderiler'],['davet','davet','Davetler'],['profil','user','Profil'],['destek','chat','Destek']],
 navEk:()=>{const n=davetler().length;return `<button class="anahtar ${S.me.musait?'on':''}" data-a="musait" aria-pressed="${S.me.musait}"><i></i>${S.me.musait?'Çevrimiçi':'Çevrimdışı'}${n?`<span class="sayi" style="right:auto;left:-70%">${n}</span>`:''}</button>`},
@@ -31,7 +38,8 @@ async islem(a,id){
   else if(a==='kabul'||a==='gec'){const r=await cagir('cevapla',{p_id:+id,p_kabul:a==='kabul'});if(a==='kabul'&&!r.error){S.tab='isler';S.sekme='aktif';S.alt=''}}
   else if(a==='birak'){if(S.draft.birak!==+id)S.draft.birak=+id;else{delete S.draft.birak;await cagir('birak',{p_id:+id},'İş bırakıldı')}}
   else if(a==='vardim')await cagir('vardim',{p_durak:+id});
-  else if(a==='bitir'){const{data,error}=await sb.rpc('durak_bitir',{p_durak:+id,p_kod:String(val('kod'+id))});if(error)return toast(cevir(error));toast(data==='tamam'?'Kaydedildi':data==='kilit'?'Çok fazla yanlış deneme: destekten yaz':'Kod yanlış');await yukle()}
+  else if(a==='cek')fotoCek(id);
+  else if(a==='bitir'){const r=await cagir('durak_tamamla',{p_durak:+id,p_ad:String(val('alan'+id)),p_foto:S.draft['foto'+id]||''},'Kaydedildi');if(!r.error){delete S.draft['alan'+id];delete S.draft['foto'+id]}}
   else if(a==='kaydet'){const r=await cagir('profil_guncelle',{p_ad:val('p_ad',S.me.ad),p_tel:val('p_tel',S.me.tel)},'Kaydedildi');if(!r.error){delete S.draft.p_ad;delete S.draft.p_tel}}
   else if(a==='bilgikaydet'){const eski=S.bilgi.find(x=>x.kullanici===S.me.id)||{};const r=await cagir('kurye_bilgi_kaydet',{p:{...eski,...S.draft.b}},'Kaydedildi');if(!r.error)delete S.draft.b}
   else if(a==='sifre'){const s=val('p_sifre');if(s.length<6)return toast('En az 6 karakter yaz');const{error}=await sb.auth.updateUser({password:s});toast(error?cevir(error):'Şifre değişti');if(!error)delete S.draft.p_sifre}

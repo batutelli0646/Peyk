@@ -3,7 +3,7 @@ const YAZI=[
 ['fatura','Nasıl fatura keserim?','Teslimat hizmetinin faturasını kendi şahıs şirketinden kesersin. Hangi belgeyi, kime ve ne zaman düzenleyeceğini muhasebecine sor.'],
 ['komisyon','Komisyon borcumu nasıl öderim?','Borcunu Profil › Cüzdan ekranında görürsün. Ödemeyi operasyonla anlaştığın yoldan yap; operasyon işleyince borç düşer.'],
 ['iptal','Gönderi iptalleri','Paketi almadan önce Aktif ekranındaki “İşi bırak” ile bırakabilirsin; bu istatistiklerine yazılır. Paketi aldıysan destekten yaz.'],
-['kapanmiyor','Gönderiyi sonlandıramıyorum','Teslimat, alıcının söylediği 4 haneli kodla kapanır. Kod 5 kez yanlış girilirse kilitlenir; destekten yaz.'],
+['kapanmiyor','Gönderiyi sonlandıramıyorum','Teslimat için alan kişinin adı ve soyadı ile bir fotoğraf gerekir. Kamera açılmıyorsa tarayıcının kamera iznini kontrol et; olmazsa destekten yaz.'],
 ['konum','Konum ayarları','Telefon ayarlarından tarayıcı için konum iznini aç. Konumun yalnızca bu telefonda uzaklık hesaplamak için kullanılır, sunucuya gönderilmez.'],
 ['kural','Çalışma kuralları','Trafik kurallarına uy. Yasaklı ürün taşıma, şüphede destekten yaz. Paketi açma. Müşteri bilgisini yalnızca teslimat için kullan.']];
 const yaziListe=()=>`<div class="liste">${YAZI.map(([k,t])=>`<button data-a="alt" data-id="y:${k}">${t}<span>›</span></button>`).join('')}</div>`;
