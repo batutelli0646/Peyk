@@ -21,3 +21,4 @@ nav button{position:relative}.sayi{position:absolute;top:4px;right:18%;min-width
 .arti{color:#3F6212;font-weight:800}.eksi{color:#A11D1D;font-weight:800}
 .kimlik{align-items:center;text-align:center;padding:28px 16px}
 .ust{display:flex;justify-content:space-between;align-items:center}main.is{padding-top:14px}.kutular button{background:#F3F4F2;min-height:96px;border-radius:22px;font-size:14px}.kutular svg{width:32px;height:32px}.kimlik{border-radius:28px}
+.mesafe{display:flex;gap:10px}.mesafe span{flex:1;background:#fff;border-radius:12px;padding:8px 12px;font-size:12px;color:#555}.mesafe b{display:block;font-size:19px;color:#111}

@@ -1,4 +1,4 @@
-let davetGorulen=new Set(),konumDenendi=false;
+let gorulen,konumDenendi=false;
 function konumAl(){navigator.geolocation?.getCurrentPosition(p=>{S.konum={lat:p.coords.latitude,lon:p.coords.longitude};draw()},()=>{},{maximumAge:60000,timeout:10000})}
 setInterval(()=>{if(!document.hidden&&S.konum)konumAl()},60000);
 // fotoğraf küçültülür (en çok 1000 px, JPEG); girdi #app dışında durur ki ekran yenilenince kaybolmasın
@@ -9,13 +9,13 @@ function fotoCek(id){fotoGirdi?.remove();const g=fotoGirdi=document.createElemen
     im.onerror=()=>toast('Fotoğraf okunamadı');im.src=u};
   document.body.append(g);g.click()}
 const APP={ad:'kurye',tab:'isler',renk:'#3F6212',logo:['#12372A','#fff'],hos:['#12372A','#fff'],zemin:'background:#9ACD32',rozet:'KURYE',slogan:'Kendi işinin kuryesi ol.',
-nav:[['isler','box','Gönderiler'],['davet','davet','Davetler'],['profil','user','Profil'],['destek','chat','Destek']],
-navEk:()=>{const n=davetler().length;return `<button class="anahtar ${S.me.musait?'on':''}" data-a="musait" aria-pressed="${S.me.musait}"><i></i>${S.me.musait?'Çevrimiçi':'Çevrimdışı'}${n?`<span class="sayi" style="right:auto;left:-70%">${n}</span>`:''}</button>`},
+nav:[['isler','box','Gönderiler'],['profil','user','Profil'],['destek','chat','Destek']],
+navEk:()=>`<button class="anahtar ${S.me.musait?'on':''}" data-a="musait" aria-pressed="${S.me.musait}"><i></i>${S.me.musait?'Çevrimiçi':'Çevrimdışı'}</button>`,
 kapi(){if(S.me.rol!=='kurye')return `<h1>Bu hesap kurye değil.</h1><span class="mut">Çıkış yapıp başka bir e-postayla "Yeni hesap aç" de.</span>`;if(!S.me.onay)return `<h1>Başvurun incelemede.</h1><span class="mut">Yönetici onaylayınca bu ekran kendiliğinden açılır.</span>`},
 async ek(){const r=await Promise.all([sb.rpc('havuz'),sb.from('birakma').select('*'),sb.from('kurye_bilgi').select('*')]);const h=r.find(x=>x.error);if(h)throw h.error;
   const[havuz,birakma,bilgi]=r.map(x=>x.data);Object.assign(S,{havuz,birakma,bilgi});S.sekme??='bekleyen';
   if(!konumDenendi){konumDenendi=true;konumAl()}},
-yeni(){for(const o of davetler())if(!davetGorulen.has(o.id)){davetGorulen.add(o.id);toast('Yeni iş daveti');navigator.vibrate&&navigator.vibrate(300)}},
+yeni(){const l=(S.havuz||[]).map(o=>o.id);if(gorulen&&S.me.musait&&l.some(x=>!gorulen.has(x))){toast('Yeni iş var');navigator.vibrate&&navigator.vibrate(300)}gorulen=new Set([...(gorulen||[]),...l])},
 haritaVerisi:()=>haritaBilgi(),
 sonra(){haritaTak()},
 ekran(){S.sekme??='bekleyen';const a=S.alt;
@@ -27,14 +27,13 @@ ekran(){S.sekme??='bekleyen';const a=S.alt;
   if(a==='cuzdan')return cuzdan();
   if(a==='kimlik')return kimlik();
   if(a)return ayarEkran(a)||'';
-  return {isler:gonderiEkran,davet:davetEkran,profil:profilEkran,destek:destekEkran}[S.tab]()},
+  return {isler:gonderiEkran,profil:profilEkran,destek:destekEkran}[S.tab]()},
 async islem(a,id){
   if(a==='sekme'){S.sekme=id;S.harita=false}
   else if(a==='gorunum'){S.harita=!S.harita;if(S.harita)konumAl()}
   else if(a==='donem')S.donem=id;
   else if(a==='musait'){const acik=!S.me.musait;await cagir('musaitlik',{p:acik},acik?'Çevrimiçisin':'Çevrimdışısın');if(acik)konumAl()}
   else if(a==='basvur'){const r=await cagir('basvur',{p_id:+id},'İş senin');if(!r.error){S.sekme='aktif';S.alt='';S.harita=false}else await yukle()}
-  else if(a==='kabul'||a==='gec'){const r=await cagir('cevapla',{p_id:+id,p_kabul:a==='kabul'});if(a==='kabul'&&!r.error){S.tab='isler';S.sekme='aktif';S.alt=''}}
   else if(a==='birak'){if(S.draft.birak!==+id)S.draft.birak=+id;else{delete S.draft.birak;await cagir('birak',{p_id:+id},'İş bırakıldı')}}
   else if(a==='vardim')await cagir('vardim',{p_durak:+id});
   else if(a==='cek')fotoCek(id);

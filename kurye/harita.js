@@ -13,6 +13,6 @@ async function haritaTak(){const yer=$('yer'),v=APP.haritaVerisi&&APP.haritaVeri
     const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${en}" height="30"><rect x="1" y="1" width="${en-2}" height="28" rx="14" fill="${i.ben?'#9ACD32':'#12372A'}" stroke="#fff" stroke-width="2"/></svg>`;
     const m=new google.maps.Marker({map:kh,position:{lat:+i.lat,lng:+i.lon},label:{text:i.yazi,color:i.ben?'#12372A':'#fff',fontSize:'12px',fontWeight:'800'},icon:{url:'data:image/svg+xml,'+encodeURIComponent(svg),anchor:new google.maps.Point(en/2,15),labelOrigin:new google.maps.Point(en/2,15)}});
     if(i.is)m.addListener('click',()=>{S.alt='is:'+i.is;draw(true);scrollTo(0,0)});return m});
-  // duraklar arası kuş uçuşu çizgi
-  khCizgi?.setMap(null);khCizgi=new google.maps.Polyline({map:kh,path:(v.cizgi||[]).map(([lng,lat])=>({lat,lng})),strokeColor:'#5C9E1F',strokeWeight:4});
+  // yol üzerinden rota (kurye/rota.js)
+  khCizgi?.setMap(null);khCizgi=new google.maps.Polyline({map:kh,path:v.cizgi||[],strokeColor:'#5C9E1F',strokeWeight:4});
   if(yeni&&v.imler.length){const s=new google.maps.LatLngBounds();v.imler.forEach(i=>s.extend({lat:+i.lat,lng:+i.lon}));kh.fitBounds(s,50);google.maps.event.addListenerOnce(kh,'idle',()=>{if(kh.getZoom()>14)kh.setZoom(14)})}}
