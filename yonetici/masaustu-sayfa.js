@@ -46,5 +46,5 @@ APP.islem=async(a,id)=>{
 };
 // operasyon ekranı açıkken kurye konumları 10 saniyede bir yenilenir
 let pcKonum=0;
-async function pcKonumOku(){if(!S.me||!PC.matches||S.tab!=='operasyon'||S.alt||document.hidden||Date.now()-pcKonum<9000)return;pcKonum=Date.now();const r=await sb.rpc('yonetici_konumlar');if(!r.error){S.konumlar=r.data;draw()}}
+async function pcKonumOku(){if(!S.me||!PC.matches||!['ozet','operasyon'].includes(S.tab)||S.alt||document.hidden||Date.now()-pcKonum<9000)return;pcKonum=Date.now();const r=await sb.rpc('yonetici_konumlar');if(!r.error){S.konumlar=r.data;draw()}}
 setInterval(pcKonumOku,1000);
