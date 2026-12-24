@@ -7,26 +7,27 @@ function haritaKur(){const e=document.createElement('div');e.id='harita';e.inner
   $('hKapat').onclick=haritaKapat;
   $('hSil').onclick=()=>{$('hAdres').value='';$('hListe').innerHTML='';$('hAdres').focus()};
   $('hSec').onclick=()=>{if(!hSonuc)return toast('Konum henüz hazır değil');hBitir({...hSonuc,adres:$('hAdres').value===hTam?hSokak:$('hAdres').value.trim(),bina:$('hBina').value.trim(),kat:$('hKat').value.trim(),daire:$('hDaire').value.trim()});haritaKapat()};
-  $('hKonum').onclick=()=>navigator.geolocation?.getCurrentPosition(p=>hGit(p.coords.latitude,p.coords.longitude),()=>toast('Konum alınamadı'));
+  $('hKonum').onclick=()=>navigator.geolocation?.getCurrentPosition(p=>hGit(p.coords.latitude,p.coords.longitude),konumYok,{enableHighAccuracy:true,timeout:10000});
   $('hBina').oninput=()=>$('hUyari').textContent='';
   $('hAdres').onkeydown=async ev=>{if(ev.key!=='Enter')return;ev.preventDefault();const q=ev.target.value.trim();if(!q)return;ev.target.blur();
     try{const{results}=await hKod.geocode({address:q,componentRestrictions:{country:'TR'},bounds:{south:40.75,west:27.9,north:41.65,east:29.95}});
       $('hListe').innerHTML=results.slice(0,4).map(x=>`<button class="sonuc" data-h="${x.geometry.location.lat()},${x.geometry.location.lng()}">${esc(x.formatted_address)}</button>`).join('')}catch(e){$('hListe').innerHTML='<span class="mut">Bulunamadı</span>'}};
   $('hListe').onclick=ev=>{const b=ev.target.closest('[data-h]');if(!b)return;$('hListe').innerHTML='';hGit(...b.dataset.h.split(',').map(Number))};}
+const konumYok=()=>toast('Konum alınamadı: tarayıcıda bu site için konum iznini aç');
 // arama ve konum düğmesi: haritayı taşır ve adresi yeniden okur
 function hGit(lat,lng){if(!hm)return;hOynadi=true;hSonuc=null;hm.setZoom(17);hm.setCenter({lat,lng});hPlanla()}
 function hPlanla(){clearTimeout(hBekle);hBekle=setTimeout(()=>{hOynadi=false;coz()},900)}
 async function coz(){const c=hm.getCenter(),n=++hSira;hSonuc=null;$('hYer').textContent='Adres bulunuyor…';
-  let adres='',ilce='',mahalle='',bina='';
+  let adres='',ilce='',mahalle='',bina='',hata='';
   try{const{results}=await hKod.geocode({location:c});const par=results.slice(0,4).flatMap(r=>r.address_components);
     const ilk=t=>par.find(p=>p.types.includes(t))?.long_name||'';
     adres=ilk('route');bina=results[0]?.address_components.find(p=>p.types.includes('street_number'))?.long_name||'';
     const adlar=par.map(p=>p.long_name);ilce=(S.ilce.find(i=>adlar.includes(i.ad))||{}).ad||'';
-    const m=adlar.map(sade).filter(Boolean);mahalle=(MAH[ilce]||[]).find(x=>m.includes(sade(x)))||''}catch(e){$('hUyari').textContent=''}
+    const m=adlar.map(sade).filter(Boolean);mahalle=(MAH[ilce]||[]).find(x=>m.includes(sade(x)))||''}catch(e){if(e.code!=='ZERO_RESULTS')hata=e.code==='REQUEST_DENIED'?'Adres okunamıyor: Google’da Geocoding API kapalı ya da anahtara izin verilmemiş.':'Adres okunamadı ('+(e.code||'bağlantı')+')'}
   if(n!==hSira)return;
   hSonuc={lat:+c.lat().toFixed(6),lon:+c.lng().toFixed(6),ilce,mahalle};
   hSokak=adres;hTam=[mahalle,adres&&adres+(bina?' No:'+bina:''),ilce?ilce+'/İstanbul':''].filter(Boolean).join(', ');$('hAdres').value=hTam;$('hBina').value=bina;$('hKat').value='';$('hDaire').value='';
-  $('hYer').textContent=ilce&&mahalle?'':'İlçe ve mahalleyi formda seç';
+  $('hYer').textContent=hata||(ilce&&mahalle?'':'İlçe ve mahalleyi formda seç');
   $('hUyari').textContent=bina?'':'Apartman numarasını aşağıya yaz.';}
 async function haritaAc(d,baslik,bitir){if(!$('harita'))haritaKur();hBitir=bitir;hSonuc=null;const n=++hSira;clearTimeout(hBekle);$('harita').style.display='flex';$('hListe').innerHTML='';$('hBaslik').textContent=baslik;
   for(const[id,k]of[['hAdres','adres'],['hBina','bina'],['hKat','kat'],['hDaire','daire']])$(id).value=d[k]||'';hTam='';$('hUyari').textContent='';$('hYer').textContent='Haritayı kaydırıp iğneyi konuma getir';
@@ -38,5 +39,7 @@ async function haritaAc(d,baslik,bitir){if(!$('harita'))haritaKur();hBitir=bitir
       hm.addListener('idle',()=>{if(hOynadi)hPlanla()})}
     hm.sessiz=true;hm.setZoom(z);hm.setCenter(m);hm.sessiz=false;hOynadi=false;
     if(d.lat){hSonuc={lat:+d.lat,lon:+d.lon,ilce:d.ilce,mahalle:d.mahalle||''};$('hYer').textContent='';hSokak=d.adres||'';hTam=[d.mahalle,hSokak,d.ilce&&d.ilce+'/İstanbul'].filter(Boolean).join(', ');$('hAdres').value=hTam}
+    // yeni adreste telefonun konumundan başla (teslimatta ilçe seçilmişse oradan)
+    else if(!d.ilce||baslik!=='Teslimat adresi')navigator.geolocation?.getCurrentPosition(p=>{if(n===hSira&&!hOynadi)hGit(p.coords.latitude,p.coords.longitude)},konumYok,{enableHighAccuracy:true,timeout:10000});
   }catch(e){haritaKapat();toast('Harita açılamadı, adresi elle yaz')}}
 function haritaKapat(){$('harita').style.display='none';clearTimeout(hBekle);hOynadi=false;hSira++}

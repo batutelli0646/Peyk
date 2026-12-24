@@ -41,5 +41,6 @@ async islem(a,id){
   else if(a==='bitir'){const r=await cagir('durak_tamamla',{p_durak:+id,p_ad:String(val('alan'+id)),p_foto:S.draft['foto'+id]||''},'Kaydedildi');if(!r.error){delete S.draft['alan'+id];delete S.draft['foto'+id]}}
   else if(a==='kaydet'){const r=await cagir('profil_guncelle',{p_ad:val('p_ad',S.me.ad),p_tel:val('p_tel',S.me.tel)},'Kaydedildi');if(!r.error){delete S.draft.p_ad;delete S.draft.p_tel}}
   else if(a==='bilgikaydet'){const eski=S.bilgi.find(x=>x.kullanici===S.me.id)||{};const r=await cagir('kurye_bilgi_kaydet',{p:{...eski,...S.draft.b}},'Kaydedildi');if(!r.error)delete S.draft.b}
+  else if(a==='adressec')haritaAc({},'Adresin',r=>{koy('b.adres',[r.mahalle&&r.mahalle+' Mah.',r.adres,r.bina&&'No '+r.bina,r.kat&&'Kat '+r.kat,r.daire&&'Daire '+r.daire,r.ilce&&r.ilce+'/İstanbul'].filter(Boolean).join(', '));draw(true)});
   else if(a==='sifre'){const s=val('p_sifre');if(s.length<6)return toast('En az 6 karakter yaz');const{error}=await sb.auth.updateUser({password:s});toast(error?cevir(error):'Şifre değişti');if(!error)delete S.draft.p_sifre}
   else if(a==='aracsec')await cagir('kurye_arac_sec',{p_arac:id},'Kaydedildi')}};
