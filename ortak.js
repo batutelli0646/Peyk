@@ -1,4 +1,6 @@
-const sb=supabase.createClient('https://grnzhacpmmrorotxroie.supabase.co','sb_publishable_nubrTZI16fgVsFBXcC_HYg_sDM-ZMJS',{auth:{storageKey:'peyk-'+APP.ad+'-oturum'}});
+const sb=supabase.createClient('https://grnzhacpmmrorotxroie.supabase.co','sb_publishable_nubrTZI16fgVsFBXcC_HYg_sDM-ZMJS',{auth:{storageKey:'peyk-'+APP.ad+'-oturum'},
+  // yanıt vermeyen istek yenilemeyi sonsuza kadar kilitlemesin
+  global:{fetch:(u,o)=>fetch(u,{...o,signal:o?.signal||AbortSignal.timeout(30000)})}});
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tl=n=>'₺'+Math.round(n).toLocaleString('tr-TR');
@@ -121,7 +123,8 @@ document.addEventListener('click',async ev=>{
     }
     else if(d.a==='cikis'&&!APP.tekGiris&&!S.cikisOnay){S.cikisOnay=true;toast('Geri girmek için e-posta bağlantısı gerekir. Çıkmak için tekrar dokun');setTimeout(()=>S.cikisOnay=false,5000)}
     else if(d.a==='cikis'){if(window.bildirimKapat)await bildirimKapat();S.cikisOnay=false;S.ekranK='';await sb.auth.signOut();Object.assign(S,{oturum:null,me:null,draft:{},tab:APP.tab,alt:'',hata:''},BOS)}
-    else if(d.a==='yenile')await yukle(true);
+    else if(d.a==='yenile'){toast('Yenileniyor…');while(yukluyor)await new Promise(r=>setTimeout(r,200));
+      const onceki=sonTam;await yukle(true);if(sonTam!==onceki)toast(APP.yenilendi?APP.yenilendi():'Yenilendi')}
     else if(d.a==='alt'){S.alt=d.id;draw(true);scrollTo(0,0)}
     else if(d.a==='geri'){S.alt='';draw(true);scrollTo(0,0)}
     else if(d.a==='mesaj'){const m=String(val('mesaj')).trim();if(m){const r=await cagir('mesaj_gonder',{p_metin:m,p_kime:d.id||null});if(!r.error){delete S.draft.mesaj;draw(true)}}}

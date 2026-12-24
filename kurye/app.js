@@ -23,6 +23,7 @@ async her(){const r=await sb.rpc('havuz');if(r.error)throw r.error;S.havuz=r.dat
 yeni(){const is=aktifler().map(o=>o.id);for(const id of onceAktif||[])if(S.siparis.find(o=>o.id===id)?.durum==='iptal'){toast('İş #'+id+' iptal edildi');sesCal('B');navigator.vibrate&&navigator.vibrate(300)}onceAktif=is;
   const l=(S.havuz||[]).map(o=>o.id);if(gorulen&&S.me.musait&&l.some(x=>!gorulen.has(x))){toast('Yeni iş var');sesCal('K');navigator.vibrate&&navigator.vibrate(300)}gorulen=new Set([...(gorulen||[]),...l])},
 haritaVerisi:()=>haritaBilgi(),
+yenilendi:()=>S.me.musait?'Yenilendi · '+(S.havuz||[]).length+' açık iş':'Yenilendi · çevrimdışısın',
 sonra(){haritaTak();panelSonra()},
 degisti(){if(S.me)kanitSakla()},
 ekran(){kanitOku();S.sekme??='bekleyen';const a=S.alt;
