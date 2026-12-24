@@ -24,9 +24,9 @@ function gonderiEkran(){let g='';
   if(S.sekme==='bekleyen'){
     if(!S.me.musait)g=`<div class="orta"><b style="font-size:16px">Çalışıyor durumunda değilsin</b><span class="mut">Çevrimdışıyken açık işleri göremez, başvuramazsın.</span>${btn('musait','Çalışmaya devam et',1)}</div>`;
     else g=S.harita?havuzHarita():havuzListe();
-  }else if(S.sekme==='aktif')g=acikIs()?isPaneli(acikIs()):isListesi()||bos('Üzerinde aktif iş yok.');
+  }else if(S.sekme==='aktif')g=acikIs()?(S.adimHarita?isPaneli(acikIs()):adimEkran(acikIs())):isListesi()||bos('Üzerinde aktif iş yok.');
   else{let gun='';g=bitenler().slice().sort((a,b)=>new Date(b.teslim_zamani)-new Date(a.teslim_zamani)).map(o=>{const t=gunAdi(o.teslim_zamani||o.olusturma),b=t===gun?'':`<span class="gun">${t}</span>`;gun=t;return b+isOzet(o,btn('alt','Ayrıntı',0,'is:'+o.id))}).join('')||bos('Henüz tamamlanan iş yok.')}
-  const tam=(S.sekme==='bekleyen'&&S.harita&&S.me.musait)||(S.sekme==='aktif'&&!!acikIs());
+  const tam=(S.sekme==='bekleyen'&&S.harita&&S.me.musait)||(S.sekme==='aktif'&&!!acikIs()&&S.adimHarita);
   return ust('Gönderiler')+sekmeler()+`<main class="${tam?'harita':'is'}">${g}</main>`}
 const yol=d=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(d.lat&&!d.yaklasik?d.lat+','+d.lon:d.adres+', '+d.ilce+', İstanbul');
 const ucretler=o=>`${row('Teslimat ücreti',tl(o.ucret))}${row('Komisyon',(o.komisyon<0?'+':'−')+tl(Math.abs(o.komisyon)))}${row('Sana kalan',tl(o.ucret-o.komisyon))}${!o.ucret&&!o.veresiye?row('Nakit alma','Ücretsiz gönderi: payın bakiyene eklenir'):o.veresiye?row('Nakit alma','İşletme hesabı: payın bakiyene eklenir'):row('Nakdi ödeyen',o.odeyen==='alici'?'Alıcı (teslimde)':'Gönderen (alımda)')}`;
@@ -38,6 +38,7 @@ function ayrinti(id){const o=bul(id);if(!o)return geri('Gönderi')+`<main>${bos(
 function haritaBilgi(){const ben=S.konum?[{...S.konum,yazi:'Sen',ben:1}]:[];
   if(S.alt.startsWith('is:')){const o=bul(+S.alt.slice(3));if(!o)return;const l=noktalar(o).filter(d=>d.lat);
     return{ad:S.alt,imler:l.map((d,i)=>({lat:+d.lat,lon:+d.lon,yazi:String(i+1)})).concat(ben),cizgi:rotaCizgisi(o)}}
-  if(S.tab==='isler'&&S.sekme==='aktif'){const o=acikIs();if(!o)return;const l=noktalar(o).filter(d=>d.lat);
+  if(S.tab==='rotam')return rotaHaritasi(ben);
+  if(S.tab==='isler'&&S.sekme==='aktif'){const o=acikIs();if(!o||!S.adimHarita)return;const l=noktalar(o).filter(d=>d.lat);
     return{ad:'aktif:'+o.id,imler:l.map((d,i)=>({lat:+d.lat,lon:+d.lon,yazi:String(i+1)})).concat(ben),cizgi:rotaCizgisi(o),alt:200}}
   return havuzHaritaBilgi(ben)}

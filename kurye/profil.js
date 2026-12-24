@@ -13,7 +13,7 @@ function donem(k){const bugun=gunKey(Date.now()),g=new Date(bugun+'T12:00:00+03:
   return{is:bitenler().filter(o=>uyar(o.teslim_zamani||o.olusturma)),birakilan:(S.birakma||[]).filter(b=>b.kurye===S.me.id&&uyar(b.zaman)).length}}
 const sayaclar=d=>`<div class="card">${row('Tamamlanan gönderiler',d.is.length)}${row('Zamanında teslim',d.is.filter(zamaninda).length)}${row('Bırakılan gönderiler',d.birakilan)}</div>`;
 const geriAlt=(t,hedef)=>`<header><button class="ikon" data-a="alt" data-id="${hedef}" aria-label="Geri">←</button><h1 style="flex:1">${t}</h1></header>`;
-const SIMGE={bilgi:'bilgi',ayarlar:'ayar',kisisel:'user',adres:'map',vergi:'list',iban:'wallet',eposta:'chat',calisma:'box',belge:'kart'};
+const SIMGE={bilgi:'bilgi',ayarlar:'ayar',destek:'chat',kisisel:'user',adres:'map',vergi:'list',iban:'wallet',eposta:'chat',calisma:'box',belge:'kart'};
 const menu=l=>`<div class="liste">${l.map(([k,t])=>`<button data-a="alt" data-id="${k}">${ikon(SIMGE[k]||'list')}<span>${t}</span><span>›</span></button>`).join('')}</div>`;
 const kimNo=()=>'PK-'+String(parseInt(S.me.id.replace(/-/g,'').slice(0,8),16)%1000000).padStart(6,'0');
 const basHarf=()=>`<span class="bas-harf">${esc((S.me.ad||'?').trim().charAt(0).toLocaleUpperCase('tr'))}</span>`;
@@ -22,7 +22,7 @@ const cezalar=()=>(S.birakma||[]).filter(b=>b.kurye===S.me.id&&b.ceza>0);
 function profilEkran(){const d=donem('bugun');return `<div class="ust"><h1>Profil</h1><button class="ikon" data-a="alt" data-id="ayarlar" aria-label="Ayarlar">⚙</button></div><main class="is">
 <div class="kim">${basHarf()}<div><b style="font-size:17px">${esc(S.me.ad)}</b><br><span class="mut">${S.me.arac==='araba'?'Arabalı':'Motorlu'} kurye · ${kimNo()}</span></div></div>
 <div class="kutular">${[['kimlik','kart','Kimlik'],['cuzdan','wallet','Cüzdan'],['istatistik','grafik','İstatistikler']].map(([k,i,t])=>`<button data-a="alt" data-id="${k}">${ikon(i)}${t}</button>`).join('')}</div>
-${bildirimKutu()}<div class="card"><b style="font-size:15px">Bugün</b><span class="mut">Kazanç</span><span class="big">${tl(toplam(d.is,o=>o.ucret))}</span></div>${S.puan?.adet?`<div class="card">${row('Ortalama puanın','★ '+S.puan.ort+' ('+S.puan.adet+')')}</div>`:''}<div class="card">${row('Bakiyen',bakiyeYaz(bakiye(S.me.id)))}</div>${sayaclar(d)}${menu([['bilgi','Bilgi ve kurallar'],['ayarlar','Ayarlar']])}</main>`}
+${bildirimKutu()}<div class="card"><b style="font-size:15px">Bugün</b><span class="mut">Kazanç</span><span class="big">${tl(toplam(d.is,o=>o.ucret))}</span></div>${S.puan?.adet?`<div class="card">${row('Ortalama puanın','★ '+S.puan.ort+' ('+S.puan.adet+')')}</div>`:''}<div class="card">${row('Bakiyen',bakiyeYaz(bakiye(S.me.id)))}</div>${sayaclar(d)}${menu([['destek','Destek'],['bilgi','Bilgi ve kurallar'],['ayarlar','Ayarlar']])}</main>`}
 
 function istatistik(){const k=S.donem||'ay',d=donem(k),gun=Math.max(0,Math.floor((Date.now()-new Date(S.me.olusturma))/864e5));
   const aylar=[...Array(6)].map((_,i)=>{const t=new Date(gunKey(Date.now()).slice(0,7)+'-15T12:00:00+03:00');t.setUTCMonth(t.getUTCMonth()-5+i);const a=gunKey(t).slice(0,7);return{ad:t.toLocaleDateString('tr-TR',{month:'short'}),v:toplam(bitenler().filter(o=>gunKey(o.teslim_zamani||o.olusturma).startsWith(a)),o=>o.ucret)}}),en=Math.max(1,...aylar.map(a=>a.v));

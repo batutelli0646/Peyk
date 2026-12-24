@@ -12,16 +12,15 @@ const kusKm=(a,b)=>Math.hypot(b.lat-a.lat,(b.lon-a.lon)*.755)*111;
 const mesafeliAdresler=o=>{const l=noktalar(o);
   return l.map((d,i)=>{const once=i?l[i-1]:S.konum,not=once&&once.lat&&d.lat?(i?'Önceki adresten':'Konumundan')+' kuş uçuşu '+kmYaz(kusKm(once,d)):!i&&!S.konum?'Alıma uzaklık için konum iznini aç':'';
     return`<div class="nokta"><i>${i+1}</i><div><b>${adresYaz(d)}</b><small>${not}</small></div></div>`}).join('')};
-// satıra dokununca iş ayrıntısı açılır; yol mesafesi yalnız orada hesaplanır (Google kotası)
-const isSatiri=o=>`<button class="satir" data-a="alt" data-id="is:${o.id}"><div class="fiyat">${tl(o.ucret)}${kalan(o)}</div><div class="govde"><div class="bas"><div class="row"><b>${noktalar(o).length} adres</b>${rozet(o)}</div><span class="mut">#${o.id}</span><span>Alım: ${alimZamani(o)}</span></div>${mesafeliAdresler(o)}<span class="paket">${paket(o)}</span></div></button>`;
+// liste satırı yeni.js içinde: isSatiri
 // sıralama: varsayılan en yakın alım; konum yoksa yeni işler önce
 const uzaklik=o=>{const d=noktalar(o)[0];return S.konum&&d?.lat?kusKm(S.konum,d):1e9};
-const siraliIsler=()=>[...(S.havuz||[])].sort((a,b)=>S.sira==='ucret'?b.ucret-a.ucret:uzaklik(a)-uzaklik(b));
+const siraliIsler=()=>[...(S.havuz||[])].sort((a,b)=>S.sira==='ucret'?b.ucret-a.ucret:S.sira==='km'?kmBasi(b)-kmBasi(a):uzaklik(a)-uzaklik(b));
 function havuzListe(){
   const dugme=(k,t)=>`<button style="min-height:44px" class="${(S.sira||'yakin')===k?'on':''}" data-a="sirala" data-id="${k}">${t}</button>`;
   const satirlar=siraliIsler().map(isSatiri).join('');
   const acil=aktifler().some(o=>o.tur==='oncelikli')?'<span class="mut">Elinde acil iş var: yalnız gün içi ve ileri tarihli işler görünür.</span>':'';
-  return `<div class="secim cipler">${dugme('yakin','En yakın')}${dugme('ucret','En yüksek ücret')}</div><span class="mut">Bakiyen: <b>${bakiyeYaz(bakiye(S.me.id))}</b></span>`+acil+(satirlar||bos('Şu an açık iş yok. Yeni iş geldiğinde burada görünür.'))+yuvarlak('gorunum','harita','Haritada gör','yuzen')}
+  return `<div class="secim cipler">${dugme('yakin','En yakın')}${dugme('ucret','En yüksek ücret')}${dugme('km','₺/km')}</div><span class="mut">Bakiyen: <b>${bakiyeYaz(bakiye(S.me.id))}</b></span>`+acil+(satirlar||bos('Şu an açık iş yok. Yeni iş geldiğinde burada görünür.'))+yuvarlak('gorunum','harita','Haritada gör','yuzen')}
 const seciliIs=()=>(S.havuz||[]).find(o=>o.id===S.secili);
 function havuzHarita(){const o=seciliIs();
   return`<div class="hcerceve"><div id="yer" class="tam"></div><div class="renkler">${Object.values(TURLER).map(([ad,zemin])=>`<span><i style="background:${zemin}"></i>${ad}</span>`).join('')}</div>${o?secimPaneli(o):kumedekiler().length?kumePaneli():`${yuvarlak('gorunum','liste','Listeye dön','sol')}<div class="sagdugme">${yuvarlak('yenile','yenile','Yenile')}${yuvarlak('konumum','konum','Konumuma git')}</div>`}</div>`}

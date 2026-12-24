@@ -13,7 +13,7 @@ function fotoCek(id){fotoGirdi?.remove();const g=fotoGirdi=document.createElemen
     im.onerror=()=>toast('Fotoğraf okunamadı');im.src=u};
   document.body.append(g);g.click()}
 const APP={ad:'kurye',tab:'isler',renk:'#3F6212',logo:['#12372A','#fff'],hos:['#12372A','#fff'],zemin:'background:#9ACD32',rozet:'KURYE',slogan:'Kendi işinin kuryesi ol.',
-nav:[['isler','box','Gönderiler'],['profil','user','Profil'],['destek','chat','Destek']],
+nav:[['isler','box','İşler'],['rotam','map','Rotam'],['kazanc','wallet','Kazanç'],['profil','user','Profil']],
 navEk:()=>`<button class="anahtar ${S.me.musait?'on':''}" data-a="musait" aria-pressed="${S.me.musait}"><i></i>${S.me.musait?'Çevrimiçi':'Çevrimdışı'}</button>`,
 kapi(){if(S.me.rol!=='kurye')return `<h1>Bu hesap kurye değil.</h1><span class="mut">Çıkış yapıp başka bir e-postayla "Kurye olarak başvur" de.</span>`;if(!S.me.onay)return onayBekle()},
 async ek(){const r=await Promise.all([sb.rpc('havuz'),hepsi('birakma','id'),sb.from('kurye_bilgi').select('*'),sb.rpc('belge_ozet'),hepsi('bakiye_yukleme','id'),sb.rpc('puan_ortalamam')]);const h=r.find(x=>x.error);if(h)throw h.error;
@@ -29,13 +29,20 @@ ekran(){kanitOku();S.sekme??='bekleyen';const a=S.alt;
   if(a.startsWith('is:'))return ayrinti(+a.slice(3));
   if(a==='mesajlar')return geri('Mesajlar')+`<main>${sohbet(S.me.id)}</main>`;
   if(a==='bilgi')return bilgiEkran();
+  if(a==='destek')return destekEkran();
   if(a==='istatistik')return istatistik();
   if(a==='cuzdan')return cuzdan();
   if(a==='kimlik')return kimlik();
   if(a)return ayarEkran(a)||'';
-  return {isler:gonderiEkran,profil:profilEkran,destek:destekEkran}[S.tab]()},
+  const s=S.surus&&aktifler().find(o=>o.id===S.surus);return (s?surusEkran(s):'')+{isler:gonderiEkran,rotam:rotamEkran,kazanc:kazancEkran,profil:profilEkran}[S.tab]()},
 async islem(a,id){
+  if(a!=='listeal')delete S.draft.al;
   if(a==='sekme'){S.sekme=id;S.harita=false}
+  else if(a==='listeal'){if(S.draft.al!==+id)S.draft.al=+id;else{delete S.draft.al;await APP.islem('basvur',id)}}
+  else if(a==='surus'){S.surus=acikIs()?.id;scrollTo(0,0)}
+  else if(a==='surusbit')S.surus=0;
+  else if(a==='adimharita'){S.adimHarita=!S.adimHarita;S.panelKucuk=false;scrollTo(0,0)}
+  else if(a==='rotaac'){S.tab='isler';S.alt='';S.sekme='aktif';S.isAcik=+id;S.adimHarita=false;scrollTo(0,0)}
   else if(a==='isac'){S.isAcik=+id;S.panelKucuk=false}
   else if(a==='isliste')S.isAcik=0;
   else if(a==='secimkapat'){S.secili=0;S.kume=null}
@@ -45,7 +52,7 @@ async islem(a,id){
   else if(a==='donem')S.donem=id;
   else if(a==='sirala')S.sira=id;
   else if(a==='musait'){const acik=!S.me.musait;await cagir('musaitlik',{p:acik},acik?'Çevrimiçisin':'Çevrimdışısın');if(acik)konumAl()}
-  else if(a==='basvur'){const r=await cagir('basvur',{p_id:+id},'İş senin');if(!r.error){S.isAcik=+id;S.panelKucuk=false;S.sekme='aktif';S.alt='';S.harita=false;S.secili=0}else await yukle()}
+  else if(a==='basvur'){const r=await cagir('basvur',{p_id:+id},'İş senin');if(!r.error){S.adimHarita=false;S.isAcik=+id;S.panelKucuk=false;S.sekme='aktif';S.alt='';S.harita=false;S.secili=0}else await yukle()}
   else if(a==='birak'){if(S.draft.birak!==+id)S.draft.birak=+id;else{delete S.draft.birak;await cagir('birak',{p_id:+id},'İş bırakıldı')}}
   else if(a==='vardim')await cagir('vardim',{p_durak:+id});
   else if(a==='cek')fotoCek(id);
