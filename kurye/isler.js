@@ -12,10 +12,10 @@ const TURLER={oncelikli:['Acil','#7A1F2B','#fff'],aynigun:['Gün içi','#9ACD32'
 const turBilgi=t=>TURLER[t]||TURLER.standart;
 const turRozet=t=>{const[ad,zemin,yazi]=turBilgi(t);return`<span class="rozet tur" style="background:${zemin};color:${yazi}">${ad}</span>`};
 const rozet=o=>`<span class="rozetler">${turRozet(o.tur)}<span class="rozet ${o.arac}">${o.arac==='araba'?'Araba':'Motor'}</span></span>`;
-const paket=o=>[o.agirlik+' kg’a kadar',o.icerik,o.yukleme&&'Yükleme/boşaltma'].filter(Boolean).map(esc).join(' · ');
+const paket=o=>[o.agirlik+' kg’a kadar',o.arac==='motor'&&'en çok 40×40×40 cm',o.icerik,o.yukleme&&'Yükleme/boşaltma'].filter(Boolean).map(esc).join(' · ');
 const adresYaz=d=>esc(d.bina!==undefined?tamAdres(d):d.adres+', '+d.ilce);
 const noktaListe=(o,en=9)=>{const l=noktalar(o);return l.slice(0,en).map((d,i)=>`<div class="nokta ${d.bitis?'bitti':''}"><i>${d.bitis?'✓':i+1}</i><div><b>${adresYaz(d)}</b></div></div>`).join('')+(l.length>en?`<span class="mut">+${l.length-en} adres daha</span>`:'')};
-const kalan=o=>`<span class="kalan">Sana kalan ${tl(o.ucret-o.komisyon)}${o.veresiye?' · nakit alma':''}</span>`;
+const kalan=o=>`<span class="kalan">Sana kalan ${tl(o.ucret-o.komisyon)}${o.veresiye||!o.ucret?' · nakit alma':''}</span>`;
 const isOzet=(o,alt='')=>`<div class="card"><div class="row"><b class="big2">${tl(o.ucret)}</b>${rozet(o)}</div>${kalan(o)}<div class="bas"><div class="row"><b>${noktalar(o).length} adres</b><span class="mut">#${o.id}</span></div><span class="mut">Alım: ${alimZamani(o)}</span></div>${noktaListe(o,3)}<span class="mut">${paket(o)}</span>${alt}</div>`;
 
 const sekmeler=()=>`<div class="sekme">${[['bekleyen','Bekleyen'],['aktif','Aktif'],['biten','Tamamlanan']].map(([k,t])=>`<button class="${S.sekme===k?'on':''}" data-a="sekme" data-id="${k}">${t}${k==='aktif'&&aktifler().length?' ('+aktifler().length+')':''}</button>`).join('')}</div>`;
@@ -29,7 +29,7 @@ function gonderiEkran(){let g='';
   const tam=(S.sekme==='bekleyen'&&S.harita&&S.me.musait)||(S.sekme==='aktif'&&!!acikIs());
   return ust('Gönderiler')+sekmeler()+`<main class="${tam?'harita':'is'}">${g}</main>`}
 const yol=d=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(d.lat&&!d.yaklasik?d.lat+','+d.lon:d.adres+', '+d.ilce+', İstanbul');
-const ucretler=o=>`${row('Teslimat ücreti',tl(o.ucret))}${row('Komisyon','−'+tl(o.komisyon))}${row('Sana kalan',tl(o.ucret-o.komisyon))}${o.veresiye?row('Nakit alma','İşletme hesabı: payın bakiyene eklenir'):row('Nakdi ödeyen',o.odeyen==='alici'?'Alıcı (teslimde)':'Gönderen (alımda)')}`;
+const ucretler=o=>`${row('Teslimat ücreti',tl(o.ucret))}${row('Komisyon',(o.komisyon<0?'+':'−')+tl(Math.abs(o.komisyon)))}${row('Sana kalan',tl(o.ucret-o.komisyon))}${!o.ucret&&!o.veresiye?row('Nakit alma','Ücretsiz gönderi: payın bakiyene eklenir'):o.veresiye?row('Nakit alma','İşletme hesabı: payın bakiyene eklenir'):row('Nakdi ödeyen',o.odeyen==='alici'?'Alıcı (teslimde)':'Gönderen (alımda)')}`;
 function ayrinti(id){const o=bul(id);if(!o)return geri('Gönderi')+`<main>${bos('Bu iş artık açık değil.')}</main>`;
   const l=noktalar(o),acik=!!o.duraklar,m=mesafe(o);
   return geri('Gönderi #'+o.id)+`<main><div id="yer" class="ufak"></div><div class="card"><div class="row"><b class="big">${tl(o.ucret)}</b>${rozet(o)}</div>${ucretler(o)}<b>${paket(o)}</b><span class="mut">Alım: ${alimZamani(o)}</span></div>

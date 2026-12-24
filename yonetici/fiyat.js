@@ -1,0 +1,11 @@
+// Fiyatlandırma: saat dilimine ve ilçeye göre yüzde farkı (eksi yazılırsa indirim)
+const yuzdeYaz=n=>(n>0?'+':'')+'%'+n;
+function fiyatKurallari(){const s=S.ayar.saat_zam||[],il=Object.entries(S.ayar.ilce_zam||{}).sort((a,b)=>a[0].localeCompare(b[0],'tr'));
+  return `<b style="font-size:17px">Saate göre fiyat</b>${s.map((d,i)=>`<div class="card">${row(esc(d.bas+' – '+d.bit),yuzdeYaz(d.yuzde))}${btn('saatsil','Kaldır',0,i)}</div>`).join('')}<div class="card"><div class="two">${field('sz.bas','Başlangıç','','type="time"')}${field('sz.bit','Bitiş','','type="time"')}</div>${field('sz.yuzde','Fark % (indirim için eksi)','','inputmode="text"')}${btn('saatekle','Saat dilimini ekle')}</div>
+  <b style="font-size:17px">İlçeye göre fiyat</b>${il.length?`<div class="card">${il.map(([ad,y])=>`<div class="row"><span>${esc(ad)} · ${yuzdeYaz(y)}</span><button class="ikon" data-a="ilcesil" data-id="${esc(ad)}" aria-label="${esc(ad)} farkını kaldır">×</button></div>`).join('')}</div>`:''}<div class="card">${pick('iz.ilce','İlçe')}${field('iz.yuzde','Fark % (indirim için eksi)','','inputmode="text"')}${btn('ilcekaydet','İlçe farkını kaydet')}<span class="mut">Adreslerden farkı en yüksek ilçe uygulanır. Yalnız yeni gönderileri etkiler.</span></div>`}
+async function fiyatIslem(a,id){
+  const s=S.ayar.saat_zam||[];
+  if(a==='saatekle'){const f=S.draft.sz||{},y=tamSayi(f.yuzde);if(!f.bas||!f.bit)return toast('Başlangıç ve bitiş saatini seç');if(y===null)return toast(SAYI_HATA);const r=await cagir('saat_fiyat_kaydet',{p:{dilimler:[...s,{bas:f.bas,bit:f.bit,yuzde:y}]}},'Saat dilimi eklendi');if(!r.error)delete S.draft.sz}
+  if(a==='saatsil')await cagir('saat_fiyat_kaydet',{p:{dilimler:s.filter((d,i)=>i!==+id)}},'Kaldırıldı');
+  if(a==='ilcekaydet'){const f=S.draft.iz||{},y=tamSayi(f.yuzde);if(!f.ilce)return toast('İlçe seç');if(y===null)return toast(SAYI_HATA);const r=await cagir('ilce_fiyat_kaydet',{p_ilce:f.ilce,p_yuzde:y},'Kaydedildi');if(!r.error)delete S.draft.iz}
+  if(a==='ilcesil')await cagir('ilce_fiyat_kaydet',{p_ilce:id,p_yuzde:0},'Kaldırıldı')}
