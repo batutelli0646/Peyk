@@ -1,7 +1,7 @@
 // Ana sayfa (hizmet kutuları), tek sayfalık gönderi formu ve takip bilgisi
 const HIZMET=[['standart','3 saat','Normal teslimat'],['oncelikli','Acil','60 dakikada teslim'],['aynigun','Aynı gün','13:00’e kadar ver'],['ileri','İleri tarih','Saatini sen seç']];
 // en kısa motor gönderisinin fiyatı (sunucudaki hesapla ile aynı taban; saat ve ilçe farkı hariç)
-function baslangic(tur){const y=S.ayar,h=(y.acilis+y.km*2)*(tur==='oncelikli'?y.oncelik_carpan/100:tur==='aynigun'?(100-y.aynigun_indirim)/100:1);return tl(Math.max(5,Math.round(h/5)*5))}
+function baslangic(tur){const y=S.ayar,h=(y.acilis+(y.motor_ek||0)+y.km*2)*(tur==='oncelikli'?y.oncelik_carpan/100:tur==='aynigun'?(100-y.aynigun_indirim)/100:1);return tl(Math.max(5,Math.round(h/5)*5)+(y.bildirim_ucret||0))}
 const kisa=o=>{const l=duraklar(o);return l.length?l[0].ilce+' → '+l.at(-1).ilce+(l.length>2?' (+'+(l.length-2)+')':''):''};
 function anaEkran(){const l=benim(),acik=l.filter(o=>!['teslim','iptal'].includes(o.durum)).reverse(),eski=[],gorulen=new Set();
   for(const o of l.filter(o=>o.durum==='teslim').reverse()){const k=duraklar(o).map(d=>d.adres+d.ilce).join('|');if(k&&!gorulen.has(k)){gorulen.add(k);eski.push(o)}if(eski.length===3)break}
