@@ -30,10 +30,11 @@ nav button{position:relative}.sayi{position:absolute;top:4px;right:18%;min-width
 .yuvarlak{width:56px;height:56px;border-radius:50%;border:0;background:#fff;color:#12372A;box-shadow:0 4px 14px #0003;display:flex;align-items:center;justify-content:center;flex-shrink:0;padding:0}
 .yuvarlak svg{width:26px;height:26px}
 .yuvarlak.yuzen{position:fixed;left:16px;bottom:calc(96px + env(safe-area-inset-bottom));background:#9ACD32;z-index:6}
-main.harita{padding:0;gap:0}.hcerceve{position:relative;height:calc(100dvh - 222px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:340px}
+main.harita{padding:0;gap:0}.hcerceve{position:relative;height:calc(100dvh - 203px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:340px}
 #yer.tam{height:100%;min-height:0;border-radius:0}
 .hcerceve .sol{position:absolute;left:16px;bottom:36px}
 .sagdugme{position:absolute;right:16px;bottom:36px;display:flex;flex-direction:column;gap:12px}
 .altpanel{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:28px 28px 0 0;box-shadow:0 -6px 20px #0002;padding:18px 16px 14px;display:flex;flex-direction:column;gap:10px}
 .altpanel .yuvarlak.kapat{position:absolute;right:16px;top:-70px}.altpanel .mesafe span{background:#F3F4F2}
 .eylem{display:flex;gap:10px}.eylem .btn{flex:1}.yuvarlak.cerceve{border:2px solid #9ACD32;box-shadow:none}
+.kumeliste{display:flex;flex-direction:column;gap:8px;max-height:34dvh;overflow:auto}.kumeliste button{display:flex;align-items:center;gap:12px;border:0;border-radius:16px;background:#F3F4F2;padding:12px 14px;font:inherit;color:#111;text-align:left}.kumeliste button b{font-size:20px}.kumeliste button span:first-of-type{flex:1}

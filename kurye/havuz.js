@@ -17,13 +17,15 @@ function havuzListe(){const l=S.havuz||[];let gun='';
   return(rotaHata?`<span class="err">${rotaHata}</span>`:'')+(satirlar||bos('Şu an açık iş yok. Yeni iş geldiğinde burada görünür.'))+yuvarlak('gorunum','harita','Haritada gör','yuzen')}
 const seciliIs=()=>(S.havuz||[]).find(o=>o.id===S.secili);
 function havuzHarita(){const o=seciliIs();
-  return`<div class="hcerceve"><div id="yer" class="tam"></div>${o?secimPaneli(o):`${yuvarlak('gorunum','liste','Listeye dön','sol')}<div class="sagdugme">${yuvarlak('yenile','yenile','Yenile')}${yuvarlak('konumum','konum','Konumuma git')}</div>`}</div>`}
+  return`<div class="hcerceve"><div id="yer" class="tam"></div>${o?secimPaneli(o):kumedekiler().length?kumePaneli():`${yuvarlak('gorunum','liste','Listeye dön','sol')}<div class="sagdugme">${yuvarlak('yenile','yenile','Yenile')}${yuvarlak('konumum','konum','Konumuma git')}</div>`}</div>`}
 function secimPaneli(o){const l=noktalar(o);
   return`<div class="altpanel">${yuvarlak('secimkapat','kapat','Kapat','kapat')}<div class="row"><b class="big2">${tl(o.ucret)}</b><span>${turRozet(o)} ${rozet(o)}</span></div><span><b>${l.length} adres</b> · ${esc(l[0].ilce)} → ${esc(l.at(-1).ilce)}</span>${mesafeSatiri(o)}<div class="eylem">${yuvarlak('alt" data-id="is:'+o.id,'liste','İş ayrıntısı','cerceve')}${btn('basvur','İşi al',1,o.id)}</div></div>`}
+const kumedekiler=()=>(S.havuz||[]).filter(o=>S.kume?.includes(o.id));
+function kumePaneli(){return`<div class="altpanel">${yuvarlak('secimkapat','kapat','Kapat','kapat')}<b>Bu noktada ${kumedekiler().length} iş</b><div class="kumeliste">${kumedekiler().sort((a,b)=>b.ucret-a.ucret).map(o=>`<button data-a="kumesec" data-id="${o.id}"><b>${tl(o.ucret)}</b><span>${esc(o.duraklar[0].ilce)} → ${esc(o.duraklar.at(-1).ilce)}</span>${rozet(o)}</button>`).join('')}</div></div>`}
 // haritada gösterilecekler: seçili iş varsa rotası, yoksa tüm açık işler
 function havuzHaritaBilgi(ben){const o=seciliIs();
   if(o){const l=noktalar(o),yol=rotaCizgisi(o),m=mesafe(o),toplam=m.teslim!=null?m.teslim+(m.alim||0):null;
     const imler=l.map((d,i)=>({lat:+d.lat,lon:+d.lon,yazi:String(i+1)})).concat(ben);
     if(toplam!=null&&yol.length){const orta=yol[Math.floor(yol.length/2)];imler.push({lat:orta.lat,lon:orta.lng,yazi:kmYaz(toplam),acik:1})}
     return{ad:'sec:'+o.id,imler,cizgi:yol,alt:260}}
-  return{ad:'havuz',imler:(S.havuz||[]).map(x=>{const d=x.duraklar[0],n=x.duraklar.length;return{lat:+d.lat,lon:+d.lon,yazi:tl(x.ucret)+(n>2?' · '+n+' adres':''),is:x.id}}).concat(ben),cizgi:[]}}
+  return{ad:'havuz',imler:(S.havuz||[]).map(x=>{const d=x.duraklar[0];return{lat:+d.lat,lon:+d.lon,yazi:tl(x.ucret),ucret:x.ucret,is:x.id}}).concat(ben),cizgi:[]}}

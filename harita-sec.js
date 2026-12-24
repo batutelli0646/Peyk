@@ -17,17 +17,23 @@ const konumYok=()=>toast('Konum alınamadı: tarayıcıda bu site için konum iz
 // arama ve konum düğmesi: haritayı taşır ve adresi yeniden okur
 function hGit(lat,lng){if(!hm)return;hOynadi=true;hSonuc=null;hm.setZoom(17);hm.setCenter({lat,lng});hPlanla()}
 function hPlanla(){clearTimeout(hBekle);hBekle=setTimeout(()=>{hOynadi=false;coz()},900)}
+// ilçe: önce adres parçaları, yoksa "Zeytinburnu/İstanbul" gibi metin
+function ilceBul(results){const par=results.flatMap(r=>r.address_components||[]).map(p=>sade(p.long_name));
+  for(const ad of par){const i=S.ilce.find(x=>sade(x.ad)===ad);if(i)return i.ad}
+  for(const r of results)for(const parca of String(r.formatted_address||'').split(/[,\/]/)){const i=S.ilce.find(x=>sade(x.ad)===sade(parca.replace(/\d{5}/,'')));if(i)return i.ad}
+  return''}
 async function coz(){const c=hm.getCenter(),n=++hSira;hSonuc=null;$('hYer').textContent='Adres bulunuyor…';
-  let adres='',ilce='',mahalle='',bina='',hata='';
-  try{const{results}=await hKod.geocode({location:c});const par=results.slice(0,4).flatMap(r=>r.address_components);
+  let adres='',ilce='',mahalle='',bina='',hata='',tam='';
+  try{const{results}=await hKod.geocode({location:c});tam=results[0]?.formatted_address||'';const par=results.slice(0,4).flatMap(r=>r.address_components);
     const ilk=t=>par.find(p=>p.types.includes(t))?.long_name||'';
     adres=ilk('route');bina=results[0]?.address_components.find(p=>p.types.includes('street_number'))?.long_name||'';
-    const adlar=par.map(p=>p.long_name);ilce=(S.ilce.find(i=>adlar.includes(i.ad))||{}).ad||'';
+    ilce=ilceBul(results);bina=bina.replace(/^\s*no\s*[:.]?\s*/i,'');
+    const adlar=par.map(p=>p.long_name).concat(results.slice(0,4).flatMap(r=>String(r.formatted_address||'').split(/[,\/]/)));
     const m=adlar.map(sade).filter(Boolean);mahalle=(MAH[ilce]||[]).find(x=>m.includes(sade(x)))||''}catch(e){if(e.code!=='ZERO_RESULTS')hata=e.code==='REQUEST_DENIED'?'Adres okunamıyor: Google’da Geocoding API kapalı ya da anahtara izin verilmemiş.':'Adres okunamadı ('+(e.code||'bağlantı')+')'}
   if(n!==hSira)return;
   hSonuc={lat:+c.lat().toFixed(6),lon:+c.lng().toFixed(6),ilce,mahalle};
   hSokak=adres;hTam=[mahalle,adres&&adres+(bina?' No:'+bina:''),ilce?ilce+'/İstanbul':''].filter(Boolean).join(', ');$('hAdres').value=hTam;$('hBina').value=bina;$('hKat').value='';$('hDaire').value='';
-  $('hYer').textContent=hata||(ilce&&mahalle?'':'İlçe ve mahalleyi formda seç');
+  $('hYer').textContent=hata||(!ilce?'İlçe okunamadı, formda seç. Google: '+tam:mahalle?'':'Mahalleyi formda seç');
   $('hUyari').textContent=bina?'':'Apartman numarasını aşağıya yaz.';}
 async function haritaAc(d,baslik,bitir){if(!$('harita'))haritaKur();hBitir=bitir;hSonuc=null;const n=++hSira;clearTimeout(hBekle);$('harita').style.display='flex';$('hListe').innerHTML='';$('hBaslik').textContent=baslik;
   for(const[id,k]of[['hAdres','adres'],['hBina','bina'],['hKat','kat'],['hDaire','daire']])$(id).value=d[k]||'';hTam='';$('hUyari').textContent='';$('hYer').textContent='Haritayı kaydırıp iğneyi konuma getir';

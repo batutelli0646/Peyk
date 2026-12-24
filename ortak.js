@@ -7,13 +7,13 @@ const S={tab:APP.tab,alt:'',draft:{},me:null,oturum:null,ilce:[],ayar:null,kayit
 const al=k=>k.split('.').reduce((o,p)=>o?.[p],S.draft);
 const koy=(k,v)=>{const p=k.split('.'),son=p.pop();let o=S.draft;for(const x of p)o=o[x]??={};o[son]=v};
 const val=(k,d='')=>al(k)??d;
-const field=(k,l,d='',x='')=>`<label>${l}<input data-k="${k}" value="${esc(val(k,d))}" ${x}></label>`;
-const pick=(k,l,d='')=>`<label>${l}<select data-k="${k}"><option value="">İlçe seç</option>${S.ilce.filter(i=>!['Levent','Maslak'].includes(i.ad)).map(i=>`<option ${val(k,d)===i.ad?'selected':''}>${i.ad}</option>`).join('')}</select></label>`;
+const field=(k,l,d='',x='')=>`<label>${l}<input data-k="${k}" value="${esc(val(k,d))}" ${x} ${x.includes('autocomplete')?'':'autocomplete="peyk-kapali"'}></label>`;
+const pick=(k,l,d='')=>`<label>${l}<select data-k="${k}" autocomplete="peyk-kapali"><option value="">İlçe seç</option>${S.ilce.filter(i=>!['Levent','Maslak'].includes(i.ad)).map(i=>`<option ${val(k,d)===i.ad?'selected':''}>${i.ad}</option>`).join('')}</select></label>`;
 const MAH={};
 fetch('../mahalle.json').then(r=>r.json()).then(j=>{for(const k in j)MAH[k]=j[k].split('|');if(S.me)draw(true)}).catch(()=>{});
-const pickMah=(k,ilce)=>`<label>Mahalle<select data-k="${k}"><option value="">${ilce?'Mahalle seç':'Önce ilçe seç'}</option>${(MAH[ilce]||[]).map(m=>`<option ${val(k)===m?'selected':''}>${esc(m)}</option>`).join('')}</select></label>`;
+const pickMah=(k,ilce)=>`<label>Mahalle<select data-k="${k}" autocomplete="peyk-kapali"><option value="">${ilce?'Mahalle seç':'Önce ilçe seç'}</option>${(MAH[ilce]||[]).map(m=>`<option ${val(k)===m?'selected':''}>${esc(m)}</option>`).join('')}</select></label>`;
 const mahEkle=(mahalle,adres)=>mahalle?mahalle+' Mah., '+String(adres||'').trim():String(adres||'').trim();
-const sec=(k,l,liste,d)=>`<label>${l}<select data-k="${k}">${liste.map(([v,t])=>`<option value="${v}" ${String(val(k,d))===String(v)?'selected':''}>${t}</option>`).join('')}</select></label>`;
+const sec=(k,l,liste,d)=>`<label>${l}<select data-k="${k}" autocomplete="peyk-kapali">${liste.map(([v,t])=>`<option value="${v}" ${String(val(k,d))===String(v)?'selected':''}>${t}</option>`).join('')}</select></label>`;
 const onay=(k,l)=>`<label class="tik"><input type="checkbox" data-k="${k}" ${val(k,false)?'checked':''}>${l}</label>`;
 const btn=(a,t,p,id='')=>`<button class="btn ${p?'p':''}" data-a="${a}" data-id="${id}">${t}</button>`;
 const chip=(t,w)=>`<span class="chip ${w?'w':''}">${t}</span>`;
@@ -98,8 +98,10 @@ document.addEventListener('click',async ev=>{
   }catch(e){toast(cevir(e))}
   finally{mesgul=false;b.disabled=false;draw(true)}
 });
-document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k&&e.target.type!=='checkbox'){koy(k,e.target.value);APP.degisti&&APP.degisti()}});
-document.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;if(e.target.type==='checkbox'||e.target.tagName==='SELECT'){koy(k,e.target.type==='checkbox'?e.target.checked:e.target.value);if(k.endsWith('.ilce'))for(const x of['mahalle','lat','lon'])koy(k.slice(0,-4)+x,'');draw(true);APP.degisti&&APP.degisti()}});
+// bir kutuya yazarken başka bir seçim kendiliğinden değiştiyse bu otomatik doldurmadır: geri al
+function otomatikDoldurma(t){const a=document.activeElement;if(t.tagName!=='SELECT'||!a||a===t||a.tagName!=='INPUT'||a.type==='checkbox')return false;t.value=String(val(t.dataset.k));return true}
+document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k&&!otomatikDoldurma(e.target)&&e.target.type!=='checkbox'){koy(k,e.target.value);APP.degisti&&APP.degisti()}});
+document.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k||otomatikDoldurma(e.target))return;if(e.target.type==='checkbox'||e.target.tagName==='SELECT'){koy(k,e.target.type==='checkbox'?e.target.checked:e.target.value);if(k.endsWith('.ilce'))for(const x of['mahalle','lat','lon'])koy(k.slice(0,-4)+x,'');draw(true);APP.degisti&&APP.degisti()}});
 (async()=>{draw();const{data}=await sb.auth.getSession();S.oturum=data.session;draw(true);await yukle()})();
 setInterval(()=>{if(!document.hidden)yukle()},4000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)yukle()});
