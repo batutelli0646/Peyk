@@ -23,7 +23,7 @@ const bos=t=>`<div class="card mut">${t}</div>`;
 const DURUM={bekliyor:'Atama bekliyor',kabul:'Kurye alıma gidiyor',alindi:'Paket yolda',teslim:'Teslim edildi',iptal:'İptal'};
 const logo=(c,a,s)=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><path d="M18 8h38a30 30 0 0 1 0 60H40V46h16a8 8 0 0 0 0-16H18z" fill="${c}"/><path d="M18 30L40 46v46L18 76z" fill="${a}"/></svg>`;
 const head=(t,s)=>`<header><div><h1>${t}</h1><span class="sub">${s}</span></div>${logo(APP.logo[0],APP.logo[1],38)}</header>`;
-const TUR={standart:'1-2 saat',oncelikli:'Öncelikli 60 dk',aynigun:'Aynı gün',ileri:'İleri tarihli'};
+const TUR={standart:'3 saat',oncelikli:'Acil 60 dk',aynigun:'Aynı gün',ileri:'İleri tarihli'};
 const zaman=t=>t?new Date(t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'}):'';
 const duraklar=o=>S.durak.filter(d=>d.siparis_id===o.id).map(d=>d.tel||!S.gizli?.[d.id]?d:{...d,tel:S.gizli[d.id]}).sort((a,b)=>a.sira-b.sira);
 // kurye bakiyesi (sunucudaki bakiye() ile aynı hesap)

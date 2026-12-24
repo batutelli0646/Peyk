@@ -3,8 +3,10 @@ const gunKey=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'Europe/Istanbu
 const toplam=(l,f)=>l.reduce((t,o)=>t+f(o),0);
 // söz verilen en geç teslim anı
 function sonAn(o){const t=new Date(o.planli||o.olusturma);
-  if(o.tur==='aynigun'){const s=+t.toLocaleString('en-GB',{hour:'2-digit',hourCycle:'h23',timeZone:'Europe/Istanbul'});return new Date(gunKey(+t+(s>=13?864e5:0))+'T23:59:00+03:00')}
-  return new Date(+t+(o.tur==='oncelikli'?1:2)*36e5)}
+  if(o.tur==='aynigun'){const s=+t.toLocaleString('en-GB',{hour:'2-digit',hourCycle:'h23',timeZone:'Europe/Istanbul'});return new Date(gunKey(+t+(s>=13&&!o.planli?864e5:0))+'T18:00:00+03:00')}
+  // süre kurye işi alınca (randevuluysa randevu saatinde) başlar: acil 60 dakika, diğerleri 3 saat
+  const bas=Math.max(Date.parse(o.kabul_zamani||o.olusturma),o.planli?Date.parse(o.planli):0);
+  return new Date(bas+(o.tur==='oncelikli'?1:3)*36e5)}
 const zamaninda=o=>o.teslim_zamani&&new Date(o.teslim_zamani)<=sonAn(o);
 function donem(k){const bugun=gunKey(Date.now()),g=new Date(bugun+'T12:00:00+03:00'),pzt=gunKey(+g-((g.getUTCDay()+6)%7)*864e5);
   const uyar=t=>{const x=gunKey(t);return k==='tum'||(k==='bugun'?x===bugun:k==='hafta'?x>=pzt:x.slice(0,7)===bugun.slice(0,7))};

@@ -50,3 +50,4 @@ main.harita{padding:0;gap:0}.hcerceve{position:relative;height:calc(100dvh - 203
 .ispanel .icerik{flex:1;min-height:0;overflow:auto;padding:0 16px 14px;display:flex;flex-direction:column;gap:12px}.ispanel .icerik>*{flex-shrink:0}.ispanel .mesafe span{background:#F3F4F2}
 .dip{flex-shrink:0;border-top:1px solid #E3E6E1;padding:8px 16px 12px;display:flex;flex-direction:column;gap:8px}
 .sure{text-align:right}.sayac{font-size:22px;font-variant-numeric:tabular-nums}.sayac.gec{color:#A11D1D;font-size:17px}
+.aralik{font-weight:700;font-size:14px}
