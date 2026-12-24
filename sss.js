@@ -23,7 +23,7 @@ musteri:()=>[
 ['Kurye işi bırakırsa ne olur?','Gönderiniz yeniden açık işlere düşer ve başka bir kurye alabilir.'],
 ['Aynı gönderiyi tekrar verebilir miyim?','Evet. Tamamlanan gönderide “Aynısını tekrar gönder” seçeneğini kullanabilirsiniz.']]],
 ['Güvenlik ve hesap',[
-['Paketim kaybolur veya hasar görürse?','Peyk 5.000 ₺’ye kadar karşılar. Değer belgeyle gösterilmeli ve teslimattan sonra 24 saat içinde bildirilmelidir. Para, mücevher ve yasaklı ürünler kapsam dışıdır.'],
+['Paketim kaybolur veya hasar görürse?','Gönderiyi oluştururken yazılan ürün değeri kadar, en çok 20.000 ₺ karşılanır. Güvence bedeli değerin %1,6’sıdır; değer yazılmadıysa güvence yoktur. Değer belgeyle gösterilmeli ve teslimattan sonra 24 saat içinde bildirilmelidir. Para, mücevher ve yasaklı ürünler kapsam dışıdır.'],
 ['Ne gönderilemez?','“Gönderilemeyecek ürünler” listesindeki hiçbir ürün gönderilemez.'],
 ['Telefon numaramı kim görür?','Süren işte kurye görür; iş tamamlanınca numara gizlenir.'],
 ['Kurye ne zaman atanır?','Gönderiniz açık işlere düşer; bir kurye aldığında adı ekranda görünür.'],
