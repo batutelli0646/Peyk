@@ -11,9 +11,9 @@ function fotoCek(id){fotoGirdi?.remove();const g=fotoGirdi=document.createElemen
 const APP={ad:'kurye',tab:'isler',renk:'#3F6212',logo:['#12372A','#fff'],hos:['#12372A','#fff'],zemin:'background:#9ACD32',rozet:'KURYE',slogan:'Kendi işinin kuryesi ol.',
 nav:[['isler','box','Gönderiler'],['profil','user','Profil'],['destek','chat','Destek']],
 navEk:()=>`<button class="anahtar ${S.me.musait?'on':''}" data-a="musait" aria-pressed="${S.me.musait}"><i></i>${S.me.musait?'Çevrimiçi':'Çevrimdışı'}</button>`,
-kapi(){if(S.me.rol!=='kurye')return `<h1>Bu hesap kurye değil.</h1><span class="mut">Çıkış yapıp başka bir e-postayla "Yeni hesap aç" de.</span>`;if(!S.me.onay)return `<h1>Başvurun incelemede.</h1><span class="mut">Yönetici onaylayınca bu ekran kendiliğinden açılır.</span>`},
-async ek(){const r=await Promise.all([sb.rpc('havuz'),hepsi('birakma','id'),sb.from('kurye_bilgi').select('*')]);const h=r.find(x=>x.error);if(h)throw h.error;
-  const[havuz,birakma,bilgi]=r.map(x=>x.data);Object.assign(S,{havuz,birakma,bilgi});S.sekme??='bekleyen';
+kapi(){if(S.me.rol!=='kurye')return `<h1>Bu hesap kurye değil.</h1><span class="mut">Çıkış yapıp başka bir e-postayla "Yeni hesap aç" de.</span>`;if(!S.me.onay)return onayBekle()},
+async ek(){const r=await Promise.all([sb.rpc('havuz'),hepsi('birakma','id'),sb.from('kurye_bilgi').select('*'),sb.rpc('belge_ozet')]);const h=r.find(x=>x.error);if(h)throw h.error;
+  const[havuz,birakma,bilgi,belge]=r.map(x=>x.data);Object.assign(S,{havuz,birakma,bilgi,belge});S.sekme??='bekleyen';
   if(!konumDenendi){konumDenendi=true;konumAl()}},
 yeni(){const l=(S.havuz||[]).map(o=>o.id);if(gorulen&&S.me.musait&&l.some(x=>!gorulen.has(x))){toast('Yeni iş var');navigator.vibrate&&navigator.vibrate(300)}gorulen=new Set([...(gorulen||[]),...l])},
 haritaVerisi:()=>haritaBilgi(),
@@ -45,4 +45,6 @@ async islem(a,id){
   else if(a==='bilgikaydet'){const eski=S.bilgi.find(x=>x.kullanici===S.me.id)||{};const r=await cagir('kurye_bilgi_kaydet',{p:{...eski,...S.draft.b}},'Kaydedildi');if(!r.error)delete S.draft.b}
   else if(a==='adressec')haritaAc({},'Adresin',r=>{koy('b.adres',[r.mahalle&&r.mahalle+' Mah.',r.adres,r.bina&&'No '+r.bina,r.kat&&'Kat '+r.kat,r.daire&&'Daire '+r.daire,r.ilce&&r.ilce+'/İstanbul'].filter(Boolean).join(', '));draw(true)});
   else if(a==='sifre'){const s=val('p_sifre');if(s.length<6)return toast('En az 6 karakter yaz');const{error}=await sb.auth.updateUser({password:s});toast(error?cevir(error):'Şifre değişti');if(!error)delete S.draft.p_sifre}
+  else if(a==='belgesec')belgeSec(id);
+  else if(a==='ulasamadim'){S.draft.mesaj='Gönderi #'+id+': alıcıya ulaşamadım.';S.alt='mesajlar';scrollTo(0,0)}
   else if(a==='aracsec')await cagir('kurye_arac_sec',{p_arac:id},'Kaydedildi')}};

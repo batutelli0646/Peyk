@@ -1,6 +1,12 @@
 const benim=()=>S.siparis.filter(o=>o.musteri===S.me.id);
 const d0=()=>({adres:'',ilce:''});
-const form=()=>{const f=S.draft.f??={tur:'standart',arac:'motor',agirlik:2,odeyen:'gonderen',duraklar:[d0(),d0()]};f.duraklar[0].ad??=S.me.ad;f.duraklar[0].tel??=S.me.tel;return f};
+// yarım kalan form telefonda saklanır; uygulama yenilense de kalır
+const taslakAnahtar=()=>'peyk-form:'+S.me?.id;
+function taslakSakla(){try{if(S.me&&S.draft.f)localStorage.setItem(taslakAnahtar(),JSON.stringify(S.draft.f))}catch(e){}}
+function taslakOku(){try{const f=JSON.parse(localStorage.getItem(taslakAnahtar()));return f?.duraklar?.length>1?f:null}catch(e){return null}}
+function taslakSil(){delete S.draft.f;S.fiyat=null;fiyatAnahtar='';try{localStorage.removeItem(taslakAnahtar())}catch(e){}}
+addEventListener('pagehide',taslakSakla);document.addEventListener('visibilitychange',()=>{if(document.hidden)taslakSakla()});
+const form=()=>{const f=S.draft.f??=taslakOku()||{tur:'standart',arac:'motor',agirlik:2,odeyen:'gonderen',duraklar:[d0(),d0()]};f.duraklar[0].ad??=S.me.ad;f.duraklar[0].tel??=S.me.tel;return f};
 const yuk=f=>({...f,duraklar:f.duraklar.map(d=>({...d,adres:mahEkle(d.mahalle,d.adres)})),agirlik:+f.agirlik||2,deger:Math.round(+f.deger)||0,planli:f.planli?f.planli+':00+03:00':''});
 let fiyatAnahtar='',fiyatZaman;
 function fiyatHtml(){const f=S.fiyat;return f?.bekle?'<span class="mut">Ücret hesaplanıyor…</span>':f?.hata?`<span class="mut">${esc(f.hata)}</span>`:f?`<div class="row"><span class="mut">${f.km} km${f.indirim?' · indirim '+tl(f.indirim):''}</span><span class="big">${tl(f.ucret)}</span></div>${f.kod_notu?`<span class="mut">${esc(f.kod_notu)}</span>`:''}`:'<span class="mut">İlçeleri seçince ücret görünür.</span>'}
@@ -12,7 +18,7 @@ fiyatZaman=setTimeout(async()=>{const{data,error}=await sb.rpc('hesapla',{p:awai
 const secim=(alan,liste)=>`<div class="secim">${liste.map(([v,t,a])=>`<button class="${form()[alan]===v?'on':''}" data-a="sec" data-id="${alan}:${v}">${t}<small>${a}</small></button>`).join('')}</div>`;
 function durakKart(d,i,n){const k='f.duraklar.'+i+'.';return `<div class="card"><div class="row"><b>${i?'Teslimat adresi'+(n>2?' '+i:''):'Alım adresi'}</b>${i&&n>2?`<button class="ikon" data-a="sil" data-id="${i}" aria-label="Adresi kaldır">×</button>`:''}</div>${btn('harita',d.lat?'Haritada seçildi ✓ Değiştir':'Haritadan seç',0,i)}${field(k+'adres','Sokak / cadde ve diğer bilgiler')}${pick(k+'ilce','İlçe')}${pickMah(k+'mahalle',d.ilce)}<div class="ucu">${field(k+'bina','Apartman No')}${field(k+'kat','Kat')}${field(k+'daire','Daire No')}</div>${field(k+'ad',i?'Alıcı adı':'Gönderen adı')}${field(k+'tel',i?'Alıcı telefonu':'Telefonun','','inputmode="tel"')}${field(k+'talimat','Kurye için not')}</div>`}
 function yeniEkran(){const f=form(),n=f.duraklar.length,y=S.ayar;
-return head('Yeni gönderi','İstanbul içi')+`<main>${secim('tur',[['standart','1-2 saat','En yakın kurye'],['oncelikli','60 dakika','Sana özel kurye'],['aynigun','Aynı gün','13:00’e kadar ver, %'+y.aynigun_indirim+' indirimli'],['ileri','İleri tarih','Gün ve saat seç']])}
+return head('Yeni gönderi','İstanbul içi')+`<main>${secim('tur',[['standart','1-2 saat','Normal teslimat'],['oncelikli','60 dakika','Acil teslimat'],['aynigun','Aynı gün','13:00’e kadar ver, %'+y.aynigun_indirim+' indirimli'],['ileri','İleri tarih','Gün ve saat seç']])}
 ${f.tur==='aynigun'?'<span class="mut">13:00’ten sonra verilen aynı gün gönderileri ertesi gün teslim edilir.</span>':''}${f.tur==='ileri'?field('f.planli','Alım günü ve saati','','type="datetime-local"'):''}
 ${secim('arac',[['motor','Motor','20 kg’a kadar'],['araba','Araba','200 kg’a kadar']])}
 ${f.duraklar.map((d,i)=>durakKart(d,i,n)).join('')}
@@ -39,7 +45,7 @@ return ''}
 function destek(){return head('Destek','Bize yaz')+`<main>${SSS.map(([s,c])=>`<details class="card"><summary><b>${s}</b></summary><p class="mut">${c}</p></details>`).join('')}${sohbet(S.me.id)}</main>`}
 
 const APP={ad:'musteri',tab:'liste',renk:'#12372A',logo:['#12372A','#9ACD32'],hos:['#12372A','#9ACD32'],slogan:'Paketin yola çıksın.',nav:[['liste','box','Gönderiler'],['yeni','plus','Yeni gönderi'],['destek','chat','Destek'],['profil','user','Profil']],
-degisti(){if(S.tab==='yeni')fiyatla()},
+degisti(){if(S.tab==='yeni'){taslakSakla();fiyatla()}},
 ekran(){if(S.alt&&S.alt!=='biten'){const h=profilAlt();if(h)return h}
 if(S.tab==='yeni'){fiyatla();return yeniEkran()}
 if(S.tab==='liste')return liste();if(S.tab==='destek')return destek();
@@ -51,11 +57,11 @@ else if(a==='ekle')form().duraklar.push(d0());
 else if(a==='sil')form().duraklar.splice(+id,1);
 else if(a==='takas'){const d=form().duraklar;d.reverse()}
 else if(a==='sirala')sirala();
-else if(a==='temizle'){delete S.draft.f;S.fiyat=null;fiyatAnahtar=''}
-else if(a==='harita'){const d=form().duraklar[+id];haritaAc(d,+id?'Teslimat adresi':'Alım adresi',r=>{if(!r.ilce){delete r.ilce;delete r.mahalle}else if(!r.mahalle&&r.ilce===d.ilce)delete r.mahalle;Object.assign(d,r);draw(true);fiyatla()})}
+else if(a==='temizle')taslakSil()
+else if(a==='harita'){const d=form().duraklar[+id];haritaAc(d,+id?'Teslimat adresi':'Alım adresi',r=>{if(!r.ilce){delete r.ilce;delete r.mahalle}else if(!r.mahalle&&r.ilce===d.ilce)delete r.mahalle;Object.assign(d,r);taslakSakla();draw(true);fiyatla()})}
 else if(a==='forma'){S.alt='';draw(true)}
 else if(a==='isletmeye'){S.tab='profil';S.alt='isletme'}
-else if(a==='olustur'){const eksik=form().duraklar.findIndex(d=>!d.mahalle||!String(d.adres||'').trim());if(eksik>=0)return toast((eksik?'Teslimat':'Alım')+' adresinde mahalle ve sokak gerekli');const r=await cagir('yeni_gonderi',{p:await yolEkle(yuk(form()))},'Gönderi oluşturuldu');if(!r.error){delete S.draft.f;S.fiyat=null;fiyatAnahtar='';S.tab='liste';S.alt=''}}
+else if(a==='olustur'){const eksik=form().duraklar.findIndex(d=>!d.mahalle||!String(d.adres||'').trim());if(eksik>=0)return toast((eksik?'Teslimat':'Alım')+' adresinde mahalle ve sokak gerekli');const tel=form().duraklar.findIndex(d=>!/^0\d{10}$/.test(d.tel||''));if(tel>=0)return toast((tel?'Alıcı':'Gönderen')+' telefonu 0 ile başlayan 11 hane olmalı');const r=await cagir('yeni_gonderi',{p:await yolEkle(yuk(form()))},'Gönderi oluşturuldu');if(!r.error){taslakSil();S.tab='liste';S.alt=''}}
 else if(a==='takip')takipAc(+id);
 else if(a==='iptal')await cagir('iptal_et',{p_id:+id},'İptal edildi');
 else if(a==='tekrar'){const o=S.siparis.find(x=>x.id===+id);S.draft.f={tur:o.tur==='ileri'?'standart':o.tur,arac:o.arac,agirlik:o.agirlik,icerik:o.icerik,odeyen:o.odeyen,yukleme:o.yukleme,duraklar:duraklar(o).map(({adres,ilce,lat,lon,bina,kat,daire,ad,tel,talimat})=>{const m=adres.match(/^(.+?) Mah\., (.*)$/);return{adres:m?m[2]:adres,mahalle:m?m[1]:'',ilce,lat,lon,bina,kat,daire,ad,tel,talimat}})};S.tab='yeni';S.alt='';scrollTo(0,0)}

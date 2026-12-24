@@ -16,7 +16,8 @@ const mesafeliAdresler=o=>{const l=noktalar(o);
 const isSatiri=o=>`<button class="satir" data-a="alt" data-id="is:${o.id}"><div class="fiyat">${tl(o.ucret)}</div><div class="govde"><div class="bas"><div class="row"><b>${noktalar(o).length} adres</b>${rozet(o)}</div><span class="mut">#${o.id}</span><span>Alım: ${alimZamani(o)}</span></div>${mesafeliAdresler(o)}<span class="paket">${paket(o)}</span></div></button>`;
 function havuzListe(){const l=S.havuz||[];let gun='';
   const satirlar=l.map(o=>{const t=gunAdi(o.olusturma),b=t===gun?'':`<span class="gun">${t}</span>`;gun=t;return b+isSatiri(o)}).join('');
-  return(satirlar||bos('Şu an açık iş yok. Yeni iş geldiğinde burada görünür.'))+yuvarlak('gorunum','harita','Haritada gör','yuzen')}
+  const acil=aktifler().some(o=>o.tur==='oncelikli')?'<span class="mut">Elinde acil iş var: yalnız gün içi işler görünür.</span>':'';
+  return acil+(satirlar||bos('Şu an açık iş yok. Yeni iş geldiğinde burada görünür.'))+yuvarlak('gorunum','harita','Haritada gör','yuzen')}
 const seciliIs=()=>(S.havuz||[]).find(o=>o.id===S.secili);
 function havuzHarita(){const o=seciliIs();
   return`<div class="hcerceve"><div id="yer" class="tam"></div><div class="renkler">${Object.values(TURLER).map(([ad,zemin])=>`<span><i style="background:${zemin}"></i>${ad}</span>`).join('')}</div>${o?secimPaneli(o):kumedekiler().length?kumePaneli():`${yuvarlak('gorunum','liste','Listeye dön','sol')}<div class="sagdugme">${yuvarlak('yenile','yenile','Yenile')}${yuvarlak('konumum','konum','Konumuma git')}</div>`}</div>`}

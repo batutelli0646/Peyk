@@ -39,7 +39,6 @@ function cuzdan(){let gun='';
 
 const kimlik=()=>geri('Kimlik')+`<main><div class="card kimlik"><b style="font-size:22px">peyk</b>${basHarf()}<b style="font-size:22px">${esc(S.me.ad)}</b><span class="mut">Kurye</span></div><div class="card">${row('Kimlik no',kimNo())}${row('Bölge','İstanbul')}${row('Telefon',esc(S.me.tel||'-'))}${row('Araç',S.me.arac==='araba'?'Araba':'Motor')}</div></main>`;
 
-const BELGE=['T.C. kimlik','Adli sicil kaydı','Vergi levhası','Sürücü belgesi','Araç ruhsatı'];
 function ayarEkran(alt){const b=(S.bilgi||[]).find(x=>x.kullanici===S.me.id)||{},geri_=t=>geriAlt(t,'ayarlar');
   if(alt==='ayarlar')return geri('Ayarlar')+`<main>${menu([['kisisel','Kişisel bilgiler'],['adres','Adres bilgileri'],['vergi','Vergi bilgileri'],['iban','IBAN numarası'],['eposta','E-posta ve şifre'],['calisma','Çalışma şekli'],['belge','Belgelerim']])}<div class="card">${row('Şehir','İstanbul')}</div>${btn('cikis','Çıkış yap')}</main>`;
   if(alt==='kisisel')return geri_('Kişisel bilgiler')+`<main>${field('p_ad','Ad soyad',S.me.ad)}${field('p_tel','Telefon',S.me.tel,'inputmode="tel"')}${btn('kaydet','Kaydet',1)}</main>`;
@@ -48,4 +47,4 @@ function ayarEkran(alt){const b=(S.bilgi||[]).find(x=>x.kullanici===S.me.id)||{}
   if(alt==='iban')return geri_('IBAN numarası')+`<main>${field('b.iban','IBAN',b.iban,'placeholder="TR…" autocapitalize="characters" maxlength="32"')}${btn('bilgikaydet','Kaydet',1)}</main>`;
   if(alt==='eposta')return geri_('E-posta ve şifre')+`<main><div class="card">${row('E-posta',esc(S.oturum.user.email||''))}</div>${field('p_sifre','Yeni şifre','','type="password" autocomplete="new-password"')}${btn('sifre','Şifreyi değiştir',1)}</main>`;
   if(alt==='calisma')return geri_('Çalışma şekli')+`<main>${[['motor','Moto kurye'],['araba','Arabalı kurye']].map(([v,t])=>btn('aracsec',t+(S.me.arac===v?' ✓':''),S.me.arac===v,v)).join('')}<span class="mut">Arabalı kurye hem araba hem motor işlerini görür. Açık işin varken değiştirilemez.</span></main>`;
-  if(alt==='belge')return geri_('Belgelerim')+`<main><div class="card">${BELGE.map(x=>row(x,S.me.onay?'Onaylı':'Bekliyor')).join('')}</div><span class="mut">Belgelerini şimdilik operasyona elden teslim ediyorsun. Uygulamaya yükleme henüz yok.</span></main>`}
+  if(alt==='belge')return geri_('Belgelerim')+`<main>${belgeListe()}</main>`}

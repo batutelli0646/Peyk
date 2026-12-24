@@ -104,7 +104,8 @@ document.addEventListener('click',async ev=>{
 function konumEskidi(k,v){if(!k.startsWith('f.duraklar.')||!(k.endsWith('.adres')||k.endsWith('.mahalle'))||val(k)===v||(k.endsWith('.mahalle')&&!val(k)))return;const on=k.slice(0,k.lastIndexOf('.')+1);koy(on+'lat','');koy(on+'lon','')}
 // bir kutuya yazarken başka bir seçim kendiliğinden değiştiyse bu otomatik doldurmadır: geri al
 function otomatikDoldurma(t){const a=document.activeElement;if(t.tagName!=='SELECT'||!a||a===t||a.tagName!=='INPUT'||a.type==='checkbox')return false;t.value=String(val(t.dataset.k));return true}
-document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k&&!otomatikDoldurma(e.target)&&e.target.type!=='checkbox'){konumEskidi(k,e.target.value);koy(k,e.target.value);APP.degisti&&APP.degisti()}});
+const telMi=k=>k==='tel'||k==='p_tel'||/\.(g?tel|alici)$/.test(k);
+document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k&&telMi(k)){const v=e.target.value.replace(/\D/g,'').replace(/^90/,'0').slice(0,11);if(v!==e.target.value)e.target.value=v}if(k&&!otomatikDoldurma(e.target)&&e.target.type!=='checkbox'){konumEskidi(k,e.target.value);koy(k,e.target.value);APP.degisti&&APP.degisti()}});
 document.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k||otomatikDoldurma(e.target))return;if(e.target.type==='checkbox'||e.target.tagName==='SELECT'){koy(k,e.target.type==='checkbox'?e.target.checked:e.target.value);if(k.endsWith('.ilce'))for(const x of['mahalle','lat','lon'])koy(k.slice(0,-4)+x,'');draw(true);APP.degisti&&APP.degisti()}});
 (async()=>{draw();const{data}=await sb.auth.getSession();S.oturum=data.session;draw(true);await yukle()})();
 setInterval(()=>{if(!document.hidden)yukle()},4000);
