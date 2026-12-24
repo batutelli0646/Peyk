@@ -22,7 +22,7 @@ const sekmeler=()=>`<div class="sekme">${[['bekleyen','Bekleyen'],['aktif','Akti
 const ust=t=>`<div class="ust"><h1>${t}</h1><button class="ikon" data-a="alt" data-id="bilgi" aria-label="Yardım">?</button></div>`;
 function gonderiEkran(){let g='';
   if(S.sekme==='bekleyen'){
-    if(!S.me.musait)g=`<div class="orta"><b style="font-size:18px">Çalışıyor durumunda değilsin</b><span class="mut">Çevrimdışıyken açık işleri göremez, başvuramazsın.</span>${btn('musait','Çalışmaya devam et',1)}</div>`;
+    if(!S.me.musait)g=`<div class="orta"><b style="font-size:16px">Çalışıyor durumunda değilsin</b><span class="mut">Çevrimdışıyken açık işleri göremez, başvuramazsın.</span>${btn('musait','Çalışmaya devam et',1)}</div>`;
     else g=S.harita?havuzHarita():havuzListe();
   }else if(S.sekme==='aktif')g=acikIs()?isPaneli(acikIs()):isListesi()||bos('Üzerinde aktif iş yok.');
   else{let gun='';g=bitenler().slice().sort((a,b)=>new Date(b.teslim_zamani)-new Date(a.teslim_zamani)).map(o=>{const t=gunAdi(o.teslim_zamani||o.olusturma),b=t===gun?'':`<span class="gun">${t}</span>`;gun=t;return b+isOzet(o,btn('alt','Ayrıntı',0,'is:'+o.id))}).join('')||bos('Henüz tamamlanan iş yok.')}

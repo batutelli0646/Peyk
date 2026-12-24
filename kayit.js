@@ -21,7 +21,7 @@ const sartOnayKutusu=()=>`${onay('sartlar','Kullanım şartlarını ve KVKK metn
 function kayitEkran(){
   if(S.sartGor)return geri_k('Şartlar ve KVKK')+`<main>${sartMetni()}</main>`;
   const hata=S.hata?`<div class="err">${esc(S.hata)}</div>`:'',bilgi=S.bilgiNotu?`<div class="card">${esc(S.bilgiNotu)}</div>`:'';
-  const ust=`<div class="row"><h1 style="font-size:30px">peyk</h1>${APP.rozet?chip(APP.rozet):''}</div>`,koyu='style="background:#12372A;color:#fff;border-color:#12372A"';
+  const ust=`<div class="row"><h1 style="font-size:28px">peyk</h1>${APP.rozet?chip(APP.rozet):''}</div>`,koyu='style="background:#12372A;color:#fff;border-color:#12372A"';
   const tus=(a,t)=>`<button class="btn" ${koyu} data-a="${a}">${t}</button>`,ep=field('eposta','E-posta','','type="email" autocomplete="email"');
   let ic;
   if(S.ekranK==='kayit')ic=ust+field('ad','Ad','','autocomplete="given-name" autocapitalize="words"')+field('soyad','Soyad','','autocomplete="family-name" autocapitalize="words"')+field('tel','Telefon','','inputmode="tel"')+ep+sartOnayKutusu()+hata+tus('k-gonder',kuryeMi()?'Başvur':'Kayıt ol')+btn('k-geri','Geri');

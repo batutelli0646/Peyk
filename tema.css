@@ -1,29 +1,29 @@
 /* Müşteri ve kurye uygulamalarının ortak görünümü */
 *{font-family:Figtree,system-ui,sans-serif!important}
-body{background:#fff;font-size:16px}
-h1{font-size:28px;letter-spacing:-.3px}.sub,.mut{font-size:15px;color:#6B746F}
+body{background:#fff;font-size:14px}
+h1{font-size:26px;letter-spacing:-.3px}.sub,.mut{font-size:13px;color:#6B746F}
 main{gap:14px;padding:12px 16px 120px}
 header,.ust{background:#fff;color:#12372A;padding:calc(22px + env(safe-area-inset-top)) 20px 14px;margin:0}
-.ikon{font-size:28px}
+.ikon{font-size:22px}
 .card{background:#F3F4F2;border:0;border-radius:22px;padding:18px;gap:12px}
 .card .card,.card .bas,.card label,.card .btn:not(.p){background:#fff}
-.btn{border:0;background:#F3F4F2;border-radius:99px;min-height:58px;font-size:17px;font-weight:700}
+.btn{border:0;background:#F3F4F2;border-radius:99px;min-height:58px;font-size:15px;font-weight:700}
 .card .btn:not(.p){border:1px solid #E3E6E1}
-label{background:#F3F4F2;border:0;border-radius:16px;padding:10px 16px;font-size:13px;font-weight:500}
+label{background:#F3F4F2;border:0;border-radius:16px;padding:10px 16px;font-size:11px;font-weight:500}
 .card label input,.card label select{background:transparent}
-input,select,textarea{font-size:17px;font-weight:600}
-.chip{font-size:13px}.big{font-size:38px}.big2{font-size:26px}
-.row b:not(.big):not(.big2){font-size:16px}
-.secim button{border:0;background:#F3F4F2;border-radius:18px;font-size:15px;min-height:72px}.secim button small{font-size:13px}
+input,select,textarea{font-size:16px;font-weight:600}
+.chip{font-size:11px}.big{font-size:36px}.big2{font-size:24px}
+.row b:not(.big):not(.big2){font-size:14px}
+.secim button{border:0;background:#F3F4F2;border-radius:18px;font-size:13px;min-height:72px}.secim button small{font-size:11px}
 .sekme{display:flex;overflow-x:auto;background:#fff;border-bottom:1px solid #E3E6E1;position:sticky;top:0;z-index:5;box-shadow:0 3px 8px #0000000d}
-.sekme button{flex:1;border:0;border-bottom:4px solid transparent;background:none;min-height:54px;padding:0 10px;font-size:15px;font-weight:600;color:#3D4742;text-transform:uppercase;white-space:nowrap}
+.sekme button{flex:1;border:0;border-bottom:4px solid transparent;background:none;min-height:54px;padding:0 10px;font-size:13px;font-weight:600;color:#3D4742;text-transform:uppercase;white-space:nowrap}
 .sekme button.on{border-color:#9ACD32;color:#12372A}
 nav{border-top:1px solid #DDE0DC;padding-top:8px}
-nav button{font-size:13px;font-weight:500;gap:5px;color:#8A918D}nav button svg{width:28px;height:28px}
+nav button{font-size:11px;font-weight:500;gap:5px;color:#8A918D}nav button svg{width:22px;height:22px}
 nav button[style]{color:#12372A!important}
-.gun{font-size:20px;font-weight:500;background:#F3F4F2;margin:0 -16px;padding:12px 20px}
-.liste button{min-height:62px;font-size:17px;font-weight:500;gap:16px;justify-content:flex-start}
-.liste button svg{flex-shrink:0;width:26px;height:26px}.liste button span:last-child{margin-left:auto;font-size:22px;color:#8A918D}
+.gun{font-size:18px;font-weight:500;background:#F3F4F2;margin:0 -16px;padding:12px 20px}
+.liste button{min-height:62px;font-size:15px;font-weight:500;gap:16px;justify-content:flex-start}
+.liste button svg{flex-shrink:0;width:22px;height:22px}.liste button span:last-child{margin-left:auto;font-size:20px;color:#8A918D}
 .yaprak{border-radius:30px 30px 0 0}
-.rozet{font-size:14px;padding:6px 14px}
-.nokta>i{min-width:30px;height:30px;font-size:14px}.nokta b{font-size:16px;font-weight:600}
+.rozet{font-size:12px;padding:6px 14px}
+.nokta>i{min-width:30px;height:30px;font-size:12px}.nokta b{font-size:14px;font-weight:600}
