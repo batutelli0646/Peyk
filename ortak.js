@@ -30,9 +30,9 @@ const tamAdres=d=>[d.adres,d.bina&&'No '+d.bina,d.kat&&'Kat '+d.kat,d.daire&&'Da
 const rota=(o,ek)=>`<div class="rota">${duraklar(o).map(d=>`<div class="${d.bitis?'bitti':''}"><b>${esc(tamAdres(d))}</b>${d.ad?`<span class="mut">${esc(d.ad)}</span>`:''}${d.talimat?`<span class="mut">Not: ${esc(d.talimat)}</span>`:''}${d.bitis?`<span class="chip">${d.sira?'Teslim':'Alındı'}: ${zaman(d.bitis)}</span>`:d.varis?`<span class="chip w">Kurye adreste: ${zaman(d.varis)}</span>`:''}${ek?ek(d,o):''}</div>`).join('')}</div>`;
 const ozet=o=>[TUR[o.tur],o.arac==='araba'?'Araba':'Motor',o.agirlik+' kg',o.icerik,o.yukleme&&'Yükleme/boşaltma',o.planli&&'Randevu '+zaman(o.planli)].filter(Boolean).map(esc).join(' · ');
 const kart=(o,x='')=>`<div class="card"><div class="row"><b class="big2">${tl(o.ucret)}</b><span class="mut">No. ${o.id}</span></div><div class="row">${chip(o.durum==='teslim'&&o.teslim_zamani?'Teslim: '+zaman(o.teslim_zamani):DURUM[o.durum],o.durum==='bekliyor')}<span class="mut">${esc(o.kurye_ad||'')}</span></div>${rota(o)}<span class="mut">${ozet(o)}</span>${x}</div>`;
-const I={home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',plus:'M12 5v14M5 12h14',map:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15',list:'M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6',wallet:'M3 7h18v13H3zM3 7V4h13v3M16 13.5h.1',box:'M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10',chat:'M4 4h16v12H9l-5 4z',ayar:'M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4'};
+const I={home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',plus:'M12 5v14M5 12h14',map:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15',list:'M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6',wallet:'M3 7h18v13H3zM3 7V4h13v3M16 13.5h.1',box:'M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10',chat:'M4 4h16v12H9l-5 4z',davet:'M4 8h16v13H4zM4 13h16M12 8v5M12 8C9 8 7 6 8 4.500s4 0 4 3.500c0-3.500 3-5 4-3.500s-1 3.500-4 3.500',ayar:'M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4'};
 const geri=t=>`<header><button class="ikon" data-a="geri" aria-label="Geri">←</button><h1 style="flex:1">${t}</h1></header>`;
-const nav=()=>`<nav>${APP.nav.map(([k,i,t])=>`<button data-tab="${k}" style="${k===S.tab?`color:${APP.renk};font-weight:800`:''}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${I[i]}"/></svg>${t}</button>`).join('')}</nav>`;
+const nav=()=>`<nav>${APP.nav.map(([k,i,t])=>`<button data-tab="${k}" style="${k===S.tab?`color:${APP.renk};font-weight:800`:''}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${I[i]}"/></svg>${t}</button>`).join('')}${APP.navEk?APP.navEk():''}</nav>`;
 function toast(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>m.style.display='none',3000)}
 const HATA={'Invalid login credentials':'E-posta veya şifre yanlış','User already registered':'Bu e-posta zaten kayıtlı, giriş yap','Email not confirmed':'E-posta onayı açık kalmış: Supabase ayarını kapat'};
 const cevir=e=>HATA[e.message]||(/fetch/i.test(e.message)?'Bağlantı yok':e.message);
@@ -49,7 +49,7 @@ function draw(zorla){
   else{const kapi=APP.kapi&&APP.kapi();h=kapi?`<div class="welcome">${kapi}${btn('yenile','Yeniden kontrol et',1)}${btn('cikis','Çıkış yap')}</div>`:APP.ekran()+nav()}
   if(h===son)return;
   const e=document.activeElement;if(!zorla&&e&&/INPUT|SELECT|TEXTAREA/.test(e.tagName)&&e.type!=='checkbox')return;
-  son=h;$('app').innerHTML=h;
+  son=h;$('app').innerHTML=h;APP.sonra&&APP.sonra();
 }
 let yukluyor=false;
 async function yukle(){
@@ -60,10 +60,11 @@ async function yukle(){
     const hata=r.find(x=>x.error);if(hata)throw hata.error;
     if(!S.oturum)return;
     const[p,s,d,k,i,a,m,is,ind]=r.map(x=>x.data);
+    if(APP.ek)await APP.ek();
     Object.assign(S,{profil:p,siparis:s,durak:d,ilce:i,ayar:a[0],mesaj:m,isletme:is,indirim:ind,kod:Object.fromEntries(k.map(x=>[x.durak_id,x.kod]))});
     const onceki=S.me;S.me=p.find(x=>x.id===S.oturum.user.id)||null;S.hata=S.me?'':'Profil bulunamadı: kurulum metni kayıttan önce çalıştırılmalı.';
     if(onceki&&APP.yeni)APP.yeni();
-  }catch(e){S.hata=/does not exist|schema cache|Could not find/i.test(e.message)?'Veritabanı güncellemesi bekleniyor: guncelleme-2.sql çalıştırılmalı.':'Sunucuya ulaşılamadı: '+cevir(e);if(S.me)toast(S.hata)}
+  }catch(e){S.hata=/does not exist|schema cache|Could not find/i.test(e.message)?'Veritabanı güncellemesi bekleniyor: birkaç dakika sonra tekrar dene.':'Sunucuya ulaşılamadı: '+cevir(e);if(S.me)toast(S.hata)}
   finally{yukluyor=false;draw()}
 }
 async function cagir(ad,p,ok){const{data,error}=await sb.rpc(ad,p);if(error){toast(cevir(error));return{error}}if(ok)toast(ok);await yukle();draw(true);return{data}}

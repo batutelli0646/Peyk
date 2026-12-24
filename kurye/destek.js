@@ -1,0 +1,12 @@
+// Destek ve bilgi yazıları
+const YAZI=[
+['fatura','Nasıl fatura keserim?','Teslimat hizmetinin faturasını kendi şahıs şirketinden kesersin. Hangi belgeyi, kime ve ne zaman düzenleyeceğini muhasebecine sor.'],
+['komisyon','Komisyon borcumu nasıl öderim?','Borcunu Profil › Cüzdan ekranında görürsün. Ödemeyi operasyonla anlaştığın yoldan yap; operasyon işleyince borç düşer.'],
+['iptal','Gönderi iptalleri','Paketi almadan önce Aktif ekranındaki “İşi bırak” ile bırakabilirsin; bu istatistiklerine yazılır. Paketi aldıysan destekten yaz.'],
+['kapanmiyor','Gönderiyi sonlandıramıyorum','Teslimat, alıcının söylediği 4 haneli kodla kapanır. Kod 5 kez yanlış girilirse kilitlenir; destekten yaz.'],
+['konum','Konum ayarları','Telefon ayarlarından tarayıcı için konum iznini aç. Konumun yalnızca bu telefonda uzaklık hesaplamak için kullanılır, sunucuya gönderilmez.'],
+['kural','Çalışma kuralları','Trafik kurallarına uy. Yasaklı ürün taşıma, şüphede destekten yaz. Paketi açma. Müşteri bilgisini yalnızca teslimat için kullan.']];
+const yaziListe=()=>`<div class="liste">${YAZI.map(([k,t])=>`<button data-a="alt" data-id="y:${k}">${t}<span>›</span></button>`).join('')}</div>`;
+const destekEkran=()=>ust('Destek')+`<main class="is"><h1>Merhaba! Nasıl yardımcı olabiliriz?</h1>${btn('alt','Mesajlar',1,'mesajlar')}<b>Yardım yazıları</b>${yaziListe()}</main>`;
+const bilgiEkran=()=>geri('Bilgi ve kurallar')+`<main>${yaziListe()}${btn('alt','Hata bildir',0,'mesajlar')}<span class="mut">Peyk Kurye · deneme sürümü. Gerçek kişi bilgisi girme.</span></main>`;
+const yaziEkran=k=>{const y=YAZI.find(x=>x[0]===k);return geri(y[1])+`<main><div class="card">${y[2]}</div>${btn('alt','Destekle yazış',1,'mesajlar')}</main>`};

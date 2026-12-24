@@ -1,0 +1,38 @@
+let davetGorulen=new Set(),konumDenendi=false;
+function konumAl(){navigator.geolocation?.getCurrentPosition(p=>{S.konum={lat:p.coords.latitude,lon:p.coords.longitude};draw()},()=>{},{maximumAge:60000,timeout:10000})}
+setInterval(()=>{if(!document.hidden&&S.konum)konumAl()},60000);
+const APP={ad:'kurye',tab:'isler',renk:'#3F6212',logo:['#12372A','#fff'],hos:['#12372A','#fff'],zemin:'background:#9ACD32',rozet:'KURYE',slogan:'Kendi işinin kuryesi ol.',
+nav:[['isler','box','Gönderiler'],['davet','davet','Davetler'],['profil','user','Profil'],['destek','chat','Destek']],
+navEk:()=>{const n=davetler().length;return `<button class="anahtar ${S.me.musait?'on':''}" data-a="musait" aria-pressed="${S.me.musait}"><i></i>${S.me.musait?'Çevrimiçi':'Çevrimdışı'}${n?`<span class="sayi" style="right:auto;left:-70%">${n}</span>`:''}</button>`},
+kapi(){if(S.me.rol!=='kurye')return `<h1>Bu hesap kurye değil.</h1><span class="mut">Çıkış yapıp başka bir e-postayla "Yeni hesap aç" de.</span>`;if(!S.me.onay)return `<h1>Başvurun incelemede.</h1><span class="mut">Yönetici onaylayınca bu ekran kendiliğinden açılır.</span>`},
+async ek(){const r=await Promise.all([sb.rpc('havuz'),sb.from('basvuru').select('*'),sb.from('birakma').select('*'),sb.from('kurye_bilgi').select('*')]);const h=r.find(x=>x.error);if(h)throw h.error;
+  const[havuz,basvuru,birakma,bilgi]=r.map(x=>x.data);Object.assign(S,{havuz,basvuru,birakma,bilgi});S.sekme??='bekleyen';
+  if(!konumDenendi){konumDenendi=true;konumAl()}},
+yeni(){for(const o of davetler())if(!davetGorulen.has(o.id)){davetGorulen.add(o.id);toast('Yeni iş daveti');navigator.vibrate&&navigator.vibrate(300)}},
+haritaVerisi:()=>haritaBilgi(),
+sonra(){haritaTak()},
+ekran(){S.sekme??='bekleyen';const a=S.alt;
+  if(a.startsWith('is:'))return ayrinti(+a.slice(3));
+  if(a==='mesajlar')return geri('Mesajlar')+`<main>${sohbet(S.me.id)}</main>`;
+  if(a==='bilgi')return bilgiEkran();
+  if(a.startsWith('y:'))return yaziEkran(a.slice(2));
+  if(a==='istatistik')return istatistik();
+  if(a==='cuzdan')return cuzdan();
+  if(a==='kimlik')return kimlik();
+  if(a)return ayarEkran(a)||'';
+  return {isler:gonderiEkran,davet:davetEkran,profil:profilEkran,destek:destekEkran}[S.tab]()},
+async islem(a,id){
+  if(a==='sekme'){S.sekme=id;S.harita=false}
+  else if(a==='gorunum'){S.harita=!S.harita;if(S.harita)konumAl()}
+  else if(a==='donem')S.donem=id;
+  else if(a==='musait'){const acik=!S.me.musait;await cagir('musaitlik',{p:acik},acik?'Çevrimiçisin':'Çevrimdışısın');if(acik)konumAl()}
+  else if(a==='basvur')await cagir('basvur',{p_id:+id},'Başvurun gönderildi');
+  else if(a==='vazgec')await cagir('basvur',{p_id:+id,p_vazgec:true},'Başvuru geri çekildi');
+  else if(a==='kabul'||a==='gec'){const r=await cagir('cevapla',{p_id:+id,p_kabul:a==='kabul'});if(a==='kabul'&&!r.error){S.tab='isler';S.sekme='aktif';S.alt=''}}
+  else if(a==='birak'){if(S.draft.birak!==+id)S.draft.birak=+id;else{delete S.draft.birak;await cagir('birak',{p_id:+id},'İş bırakıldı')}}
+  else if(a==='vardim')await cagir('vardim',{p_durak:+id});
+  else if(a==='bitir'){const{data,error}=await sb.rpc('durak_bitir',{p_durak:+id,p_kod:String(val('kod'+id))});if(error)return toast(cevir(error));toast(data==='tamam'?'Kaydedildi':data==='kilit'?'Çok fazla yanlış deneme: destekten yaz':'Kod yanlış');await yukle()}
+  else if(a==='kaydet'){const r=await cagir('profil_guncelle',{p_ad:val('p_ad',S.me.ad),p_tel:val('p_tel',S.me.tel)},'Kaydedildi');if(!r.error){delete S.draft.p_ad;delete S.draft.p_tel}}
+  else if(a==='bilgikaydet'){const eski=S.bilgi.find(x=>x.kullanici===S.me.id)||{};const r=await cagir('kurye_bilgi_kaydet',{p:{...eski,...S.draft.b}},'Kaydedildi');if(!r.error)delete S.draft.b}
+  else if(a==='sifre'){const s=val('p_sifre');if(s.length<6)return toast('En az 6 karakter yaz');const{error}=await sb.auth.updateUser({password:s});toast(error?cevir(error):'Şifre değişti');if(!error)delete S.draft.p_sifre}
+  else if(a==='aracsec')await cagir('kurye_arac_sec',{p_arac:id},'Kaydedildi')}};

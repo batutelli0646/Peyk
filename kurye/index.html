@@ -4,42 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Peyk Kurye</title>
-<meta name="theme-color" content="#9ACD32">
+<meta name="theme-color" content="#F4F4F0">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Peyk Kurye">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <link rel="stylesheet" href="../ortak.css">
-<style>body{--step:#9ACD32}.btn.p{background:#9ACD32;color:#12372A;border-color:#9ACD32}header{background:#9ACD32;margin-bottom:8px}header .sub{color:#12372A}</style>
+<link rel="stylesheet" href="kurye.css">
 </head>
 <body>
 <div id="app"></div><div id="msg" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-const benimIs=()=>S.siparis.filter(o=>o.kurye===S.me.id);
-let gorulen=new Set();
-const APP={ad:'kurye',tab:'ana',renk:'#3F6212',logo:['#12372A','#fff'],hos:['#12372A','#fff'],zemin:'background:#9ACD32',rozet:'KURYE',slogan:'Kendi işinin kuryesi ol.',nav:[['ana','home','Ana sayfa'],['isler','list','İşler'],['kazanc','wallet','Kazanç'],['profil','user','Profil']],
-kapi(){if(S.me.rol!=='kurye')return `<h1>Bu hesap kurye değil.</h1><span class="mut">Çıkış yapıp başka bir e-postayla "Yeni hesap aç" de.</span>`;if(!S.me.onay)return `<h1>Başvurun incelemede.</h1><span class="mut">Yönetici onaylayınca bu ekran kendiliğinden açılır.</span>`},
-yeni(){for(const o of benimIs())if(o.durum==='teklif'&&!gorulen.has(o.id)){gorulen.add(o.id);toast('Yeni iş teklifi');navigator.vibrate&&navigator.vibrate(300)}},
-ekran(){const is=benimIs(),biten=is.filter(o=>o.durum==='teslim'),top=biten.reduce((t,o)=>t+o.ucret,0),borc=biten.filter(o=>!o.komisyon_odendi).reduce((t,o)=>t+o.komisyon,0);
-if(S.alt==='destek')return geri('Destek')+`<main>${sohbet(S.me.id)}</main>`;
-if(S.tab==='ana'){const acik=is.filter(o=>['teklif','kabul','alindi'].includes(o.durum));return head('Merhaba '+esc(S.me.ad),S.me.musait?'Müsaitsin':'Moladasın')+`<main>${acik.map(o=>isKarti(o)).join('')||bos(S.me.musait?'Teklif bekleniyor… Uygulama açıkken yeni iş burada görünür.':'Teklif almak için müsait ol.')}${btn('musait',S.me.musait?'Molaya geç':'Müsait ol',!S.me.musait)}</main>`}
-if(S.tab==='isler')return head('İşlerim','Teslimatlar')+`<main>${is.length?is.slice().reverse().map(o=>kart(o)).join(''):bos('Henüz iş yok.')}</main>`;
-if(S.tab==='kazanc'){const bugun=new Date().toDateString(),g=biten.filter(o=>o.teslim_zamani&&new Date(o.teslim_zamani).toDateString()===bugun);return head('Kazancın','Tüm teslimatlar')+`<main><div class="card" style="background:#12372A;color:#fff"><span>Toplam</span><span class="big">${tl(top)}</span><b style="color:#9ACD32">${biten.length} teslimat</b></div><div class="card">${row('Bugün',tl(g.reduce((t,o)=>t+o.ucret,0)))}${row('Ödenecek komisyon',tl(borc))}</div></main>`}
-return head('Profil','Kurye hesabı')+`<main><div class="card"><b style="font-size:18px">${esc(S.me.ad)}</b>${row('Araç',S.me.arac==='araba'?'Araba':'Motor')}${row('Durum','Onaylı')}</div>${field('p_ad','Ad',S.me.ad)}${field('p_tel','Telefon',S.me.tel,'inputmode="tel"')}${btn('kaydet','Bilgileri kaydet')}${btn('alt','Destek ile yazış',0,'destek')}${btn('cikis','Çıkış yap')}</main>`},
-async islem(a,id){
-if(a==='kabul'||a==='gec')await cagir('cevapla',{p_id:+id,p_kabul:a==='kabul'});
-if(a==='vardim')await cagir('vardim',{p_durak:+id});
-if(a==='bitir'){const{data,error}=await sb.rpc('durak_bitir',{p_durak:+id,p_kod:String(val('kod'+id))});if(error)return toast(cevir(error));toast(data==='tamam'?'Kaydedildi':data==='kilit'?'Çok fazla yanlış deneme: destekten yaz':'Kod yanlış');await yukle()}
-if(a==='kaydet'){const r=await cagir('profil_guncelle',{p_ad:val('p_ad',S.me.ad),p_tel:val('p_tel',S.me.tel)},'Kaydedildi');if(!r.error){delete S.draft.p_ad;delete S.draft.p_tel}}
-if(a==='musait')await cagir('musaitlik',{p:!S.me.musait})}};
-const yol=d=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(d.lat?d.lat+','+d.lon:d.adres+', '+d.ilce+', İstanbul');
-function isKarti(o){const l=duraklar(o),siradaki=o.durum==='teklif'?null:l.find(d=>!d.bitis);
-const eylem=d=>d!==siradaki?'':`<div class="two"><a class="btn" href="${yol(d)}" target="_blank" rel="noopener">Yol tarifi</a>${d.tel?`<a class="btn" href="tel:${esc(d.tel.replace(/[^\d+]/g,''))}">Ara</a>`:'<span></span>'}</div>${d.varis?'':btn('vardim','Adrese vardım',0,d.id)}${d.sira?field('kod'+d.id,'Alıcıdan teslimat kodu','','inputmode="numeric" maxlength="4"')+btn('bitir','Teslimatı tamamla',1,d.id):btn('bitir','Paketi teslim aldım',1,d.id)}`;
-return `<div class="card">${o.durum==='teklif'?'<b style="font-size:17px">Yeni iş teklifi</b>':steps(o.durum==='kabul'?1:2)+`<b style="font-size:17px">${o.durum==='kabul'?'Alıma git':'Teslimata git'}</b>`}${rota(o,eylem)}<span class="mut">${ozet(o)}</span>${row('Ücret',tl(o.ucret))}${row('Nakdi ödeyen',o.odeyen==='alici'?'Alıcı (teslimde)':'Gönderen (alımda)')}${row('Komisyon',tl(o.komisyon))}${o.deger?row('Beyan edilen değer',tl(o.deger)):''}${o.durum==='teklif'?`<div class="two">${btn('gec','Geç',0,o.id)}${btn('kabul','Kabul et',1,o.id)}</div>`:''}</div>`}
-</script>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="../harita-stil.js"></script>
+<script src="harita.js"></script>
+<script src="isler.js"></script>
+<script src="profil.js"></script>
+<script src="destek.js"></script>
+<script src="app.js"></script>
 <script src="../ortak.js"></script>
 <script>
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

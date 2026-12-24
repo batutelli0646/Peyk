@@ -1,0 +1,27 @@
+body{--step:#9ACD32}.btn.p{background:#9ACD32;color:#12372A;border-color:#9ACD32}
+.ust{display:flex;justify-content:space-between;align-items:center;padding:calc(18px + env(safe-area-inset-top)) 20px 10px;background:#fff}
+.sekme{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border-bottom:1px solid #E3E6E1;position:sticky;top:0;z-index:5}
+.sekme button{border:0;border-bottom:4px solid transparent;background:none;min-height:48px;font:700 12px 'Plus Jakarta Sans',system-ui,sans-serif;color:#55645D}
+.sekme button.on{border-color:#9ACD32;color:#12372A}
+main.is{padding-top:12px}.gun{font-size:17px;font-weight:700;margin:4px 0 -2px}
+.bas{background:#F4F4F0;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.rozet{font-size:12px;font-weight:800;border-radius:8px;padding:5px 10px;background:#BDEBF5;color:#111}.rozet.araba{background:#FFC93C}
+.nokta{display:flex;gap:10px;align-items:flex-start}.nokta>i{font-style:normal;font-weight:800;font-size:12px;min-width:26px;height:26px;border-radius:50%;border:2px solid #12372A;display:flex;align-items:center;justify-content:center}
+.nokta.bitti>i{background:#9ACD32;border-color:#9ACD32}.nokta>div{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere}
+.orta{text-align:center;align-items:center;display:flex;flex-direction:column;gap:14px;padding:60px 6px}
+.anahtar i{display:block;width:44px;height:24px;border-radius:99px;background:#E4532B;position:relative}
+.anahtar i::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff}
+.anahtar.on i{background:#5C9E1F}.anahtar.on i::after{left:23px}
+nav button{position:relative}.sayi{position:absolute;top:4px;right:18%;min-width:18px;border-radius:99px;background:#E4532B;color:#fff;font-size:11px;font-weight:800;padding:1px 4px}
+#yer{height:58vh;min-height:300px;border-radius:18px;overflow:hidden;position:relative;flex-shrink:0}#yer.ufak{height:230px}
+.hkutu{width:100%;height:100%}
+.pin{border:2px solid #fff;border-radius:99px;background:#12372A;color:#fff;font:800 12px 'Plus Jakarta Sans',system-ui,sans-serif;padding:6px 10px;box-shadow:0 3px 8px #0004}
+.pin.ben{background:#9ACD32;color:#12372A}
+.kutular{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kutular button{border:0;border-radius:16px;background:#fff;min-height:80px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:700 12px 'Plus Jakarta Sans',system-ui,sans-serif;color:#12372A}
+.kim{display:flex;align-items:center;gap:14px}.bas-harf{width:66px;height:66px;border-radius:50%;background:#12372A;color:#9ACD32;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;flex-shrink:0}
+.cubuklar{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;align-items:end;height:150px}
+.cubuklar>div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:5px;font-size:11px}
+.cubuklar b{display:block;width:100%;background:#9ACD32;border-radius:8px;min-height:2px}
+.arti{color:#3F6212;font-weight:800}.eksi{color:#A11D1D;font-weight:800}
+.kimlik{align-items:center;text-align:center;padding:28px 16px}
