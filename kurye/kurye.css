@@ -26,7 +26,7 @@ nav button{position:relative}.sayi{position:absolute;top:4px;right:18%;min-width
 .satir .fiyat{width:76px;flex-shrink:0;font-size:22px;font-weight:800;padding-top:12px}
 .satir .govde{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
 .satir .bas{background:#F3F4F2;border-radius:18px;padding:12px 14px;font-size:14px}.satir .paket{font-size:15px}
-.nokta small{font-size:14px;font-weight:500;color:#7A837E}.rozet.tur{background:#12372A;color:#fff}
+.nokta small{font-size:14px;font-weight:500;color:#7A837E}.rozet.tur{border:1px solid #12372A33}.rozetler{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .yuvarlak{width:56px;height:56px;border-radius:50%;border:0;background:#fff;color:#12372A;box-shadow:0 4px 14px #0003;display:flex;align-items:center;justify-content:center;flex-shrink:0;padding:0}
 .yuvarlak svg{width:26px;height:26px}
 .yuvarlak.yuzen{position:fixed;left:16px;bottom:calc(96px + env(safe-area-inset-bottom));background:#9ACD32;z-index:6}
@@ -38,3 +38,5 @@ main.harita{padding:0;gap:0}.hcerceve{position:relative;height:calc(100dvh - 203
 .altpanel .yuvarlak.kapat{position:absolute;right:16px;top:-70px}.altpanel .mesafe span{background:#F3F4F2}
 .eylem{display:flex;gap:10px}.eylem .btn{flex:1}.yuvarlak.cerceve{border:2px solid #9ACD32;box-shadow:none}
 .kumeliste{display:flex;flex-direction:column;gap:8px;max-height:34dvh;overflow:auto}.kumeliste button{display:flex;align-items:center;gap:12px;border:0;border-radius:16px;background:#F3F4F2;padding:12px 14px;font:inherit;color:#111;text-align:left}.kumeliste button b{font-size:20px}.kumeliste button span:first-of-type{flex:1}
+.kumeliste button{border-left:8px solid}.kumeliste .rozetler{flex-direction:column;align-items:stretch;text-align:center}.kumeliste small{display:block;font-size:13px;color:#6B746F}
+.renkler{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:10px;background:#fff;border-radius:99px;padding:7px 12px;box-shadow:0 3px 10px #0002;font-size:12px;font-weight:700;white-space:nowrap;z-index:2}.renkler span{display:flex;align-items:center;gap:5px}.renkler i{width:11px;height:11px;border-radius:50%;border:1px solid #12372A66}

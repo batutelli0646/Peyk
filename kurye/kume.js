@@ -12,7 +12,7 @@ function kumeAc(uye){const yayilim=k=>Math.max(...uye.map(u=>u[k]))-Math.min(...
 function isaretCiz(i){const ikon=(w,h,ic,ax,ay)=>({url:'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${ic}</svg>`),anchor:new google.maps.Point(ax,ay),labelOrigin:new google.maps.Point(w/2,15)});
   const o={map:kh,position:{lat:+i.lat,lng:+i.lon}};
   if(i.ben)return new google.maps.Marker({...o,zIndex:1,title:'Konumun',icon:ikon(36,36,'<circle cx="18" cy="18" r="15" fill="#9ACD32" stroke="#fff" stroke-width="4"/><path d="M25 11L10 17.500l6.500 2 2 6.500z" fill="#12372A"/>',18,18)});
-  const en=Math.max(30,i.yazi.length*9+18),zemin=i.acik?'#fff':'#12372A';
-  const hap=`<rect x="1" y="1" width="${en-2}" height="28" rx="14" fill="${zemin}" stroke="#fff" stroke-width="2"/>`;
+  const en=Math.max(30,i.yazi.length*9+18),[,tz,ty]=turBilgi(i.tur),zemin=i.acik?'#fff':i.is?tz:'#12372A',renk=i.acik?'#12372A':i.is?ty:'#fff';
+  const hap=`<rect x="1" y="1" width="${en-2}" height="28" rx="14" fill="${zemin}" stroke="${zemin==='#fff'&&i.is?'#12372A':'#fff'}" stroke-width="2"/>`;
   const kuyruk=i.is?`<path d="M${en/2-7} 27L${en/2} 37L${en/2+7} 27z" fill="${zemin}"/>`:'';
-  return new google.maps.Marker({...o,zIndex:i.is?10:5,label:{text:i.yazi,color:i.acik?'#12372A':'#fff',fontSize:'12px',fontWeight:'800'},icon:ikon(en,i.is?38:30,kuyruk+hap,en/2,i.is?37:15)})}
+  return new google.maps.Marker({...o,zIndex:i.is?10:5,label:{text:i.yazi,color:renk,fontSize:'12px',fontWeight:'800'},icon:ikon(en,i.is?38:30,kuyruk+hap,en/2,i.is?37:15)})}

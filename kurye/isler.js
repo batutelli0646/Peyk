@@ -7,11 +7,15 @@ const noktalar=o=>o.duraklar||duraklar(o).map(d=>{const i=S.ilce.find(x=>x.ad===
 const saat=t=>new Date(t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'});
 const gunAdi=t=>new Date(t).toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'short',timeZone:'Europe/Istanbul'});
 const alimZamani=o=>o.planli?zaman(o.planli):zaman(o.olusturma)+' siparişi';
-const rozet=o=>`<span class="rozet ${o.arac}">${o.arac==='araba'?'Araba':'Motor'}</span>`;
+// iş türü renkleri: [ad, zemin, yazı]
+const TURLER={oncelikli:['Acil','#E4532B','#fff'],aynigun:['Gün içi','#9ACD32','#12372A'],standart:['Normal','#12372A','#fff'],ileri:['İleri tarih','#fff','#12372A']};
+const turBilgi=t=>TURLER[t]||TURLER.standart;
+const turRozet=t=>{const[ad,zemin,yazi]=turBilgi(t);return`<span class="rozet tur" style="background:${zemin};color:${yazi}">${ad}</span>`};
+const rozet=o=>`<span class="rozetler">${turRozet(o.tur)}<span class="rozet ${o.arac}">${o.arac==='araba'?'Araba':'Motor'}</span></span>`;
 const paket=o=>[o.agirlik+' kg’a kadar',o.icerik,o.yukleme&&'Yükleme/boşaltma'].filter(Boolean).map(esc).join(' · ');
 const adresYaz=d=>esc(d.bina!==undefined?tamAdres(d):d.adres+', '+d.ilce);
 const noktaListe=(o,en=9)=>{const l=noktalar(o);return l.slice(0,en).map((d,i)=>`<div class="nokta ${d.bitis?'bitti':''}"><i>${d.bitis?'✓':i+1}</i><div><b>${adresYaz(d)}</b></div></div>`).join('')+(l.length>en?`<span class="mut">+${l.length-en} adres daha</span>`:'')};
-const isOzet=(o,alt='')=>`<div class="card"><div class="row"><b class="big2">${tl(o.ucret)}</b>${rozet(o)}</div><div class="bas"><div class="row"><b>${noktalar(o).length} adres</b><span class="mut">#${o.id} · ${TUR[o.tur]}</span></div><span class="mut">Alım: ${alimZamani(o)}</span></div>${noktaListe(o,3)}<span class="mut">${paket(o)}</span>${alt}</div>`;
+const isOzet=(o,alt='')=>`<div class="card"><div class="row"><b class="big2">${tl(o.ucret)}</b>${rozet(o)}</div><div class="bas"><div class="row"><b>${noktalar(o).length} adres</b><span class="mut">#${o.id}</span></div><span class="mut">Alım: ${alimZamani(o)}</span></div>${noktaListe(o,3)}<span class="mut">${paket(o)}</span>${alt}</div>`;
 
 const sekmeler=()=>`<div class="sekme">${[['bekleyen','Bekleyen'],['aktif','Aktif'],['biten','Tamamlanan']].map(([k,t])=>`<button class="${S.sekme===k?'on':''}" data-a="sekme" data-id="${k}">${t}${k==='aktif'&&aktifler().length?' ('+aktifler().length+')':''}</button>`).join('')}</div>`;
 const ust=t=>`<div class="ust"><h1>${t}</h1><button class="ikon" data-a="alt" data-id="bilgi" aria-label="Yardım">?</button></div>`;
@@ -30,7 +34,7 @@ function isKarti(o){const l=duraklar(o),sira=l.find(d=>!d.bitis);
   return `<div class="card">${steps(o.durum==='kabul'?1:2)}<div class="row"><b style="font-size:17px">${o.durum==='kabul'?'Alıma git':'Teslimata git'}</b>${rozet(o)}</div>${rota(o,eylem)}${mesafeSatiri(o)}<span class="mut">#${o.id} · ${paket(o)}</span>${ucretler(o)}${o.deger?row('Beyan edilen değer',tl(o.deger)):''}${btn('alt','Rotayı haritada gör',0,'is:'+o.id)}${o.durum==='kabul'?btn('birak',S.draft.birak===o.id?'Emin misin? Tekrar dokun':'İşi bırak',0,o.id):''}</div>`}
 function ayrinti(id){const o=bul(id);if(!o)return geri('Gönderi')+`<main>${bos('Bu iş artık açık değil.')}</main>`;
   const l=noktalar(o),acik=!!o.duraklar,m=mesafe(o);
-  return geri('Gönderi #'+o.id)+`<main><div id="yer" class="ufak"></div><div class="card"><div class="row"><b class="big">${tl(o.ucret)}</b>${rozet(o)}</div>${ucretler(o)}<b>${paket(o)}</b><span class="mut">${TUR[o.tur]} · Alım: ${alimZamani(o)}</span></div>
+  return geri('Gönderi #'+o.id)+`<main><div id="yer" class="ufak"></div><div class="card"><div class="row"><b class="big">${tl(o.ucret)}</b>${rozet(o)}</div>${ucretler(o)}<b>${paket(o)}</b><span class="mut">Alım: ${alimZamani(o)}</span></div>
   ${rotaHata?`<span class="err">${rotaHata}</span>`:''}<div class="card">${l.map((d,i)=>`<div class="nokta ${d.bitis?'bitti':''}"><i>${d.bitis?'✓':i+1}</i><div><b>${adresYaz(d)}</b>${d.bitis?'':mesafeNotu(m,i)}${d.talimat?`<span>Not: ${esc(d.talimat)}</span>`:''}${d.bitis?`<span class="mut">${i?'Teslim':'Alım'}: ${zaman(d.bitis)}</span>${kanit(d)}`:''}</div></div>`).join('')}</div>
   ${acik?`<span class="mut">Kapı numaraları ve telefonlar iş sana atanınca açılır.</span>${btn('basvur','İşi al',1,o.id)}`:''}</main>`}
 function haritaBilgi(){const ben=S.konum?[{...S.konum,yazi:'Sen',ben:1}]:[];
