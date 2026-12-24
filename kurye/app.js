@@ -29,7 +29,6 @@ ekran(){kanitOku();S.sekme??='bekleyen';const a=S.alt;
   if(a.startsWith('is:'))return ayrinti(+a.slice(3));
   if(a==='mesajlar')return geri('Mesajlar')+`<main>${sohbet(S.me.id)}</main>`;
   if(a==='bilgi')return bilgiEkran();
-  if(a.startsWith('y:'))return yaziEkran(a.slice(2));
   if(a==='istatistik')return istatistik();
   if(a==='cuzdan')return cuzdan();
   if(a==='kimlik')return kimlik();
