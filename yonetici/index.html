@@ -19,7 +19,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const APP={ad:'yonetici',
-async ek(){const[r,b]=await Promise.all([sb.from('kurye_bilgi').select('*'),sb.from('birakma').select('*')]);S.bilgi=r.data||[];S.birakma=b.data||[]},
+async ek(){const[r,b]=await Promise.all([sb.from('kurye_bilgi').select('*'),hepsi('birakma','id')]);S.bilgi=r.data||[];S.birakma=b.data||[]},
 tab:'ozet',renk:'#9ACD32',logo:['#fff','#9ACD32'],hos:['#12372A','#9ACD32'],rozet:'YÖNETİCİ',tekGiris:1,slogan:'Operasyonu tek ekrandan yönet.',nav:[['ozet','home','Özet'],['atama','map','İşler'],['kurye','user','Kuryeler'],['destek','chat','Destek'],['ayar','ayar','Ayarlar']],
 kapi(){if(S.me.rol!=='yonetici')return `<h1>Bu hesap henüz yönetici değil.</h1><span class="mut">Supabase SQL Editor'da yetki satırını çalıştır, sonra aşağıdan yeniden kontrol et.</span>`},
 ekran(){const hepsi=S.siparis,biten=hepsi.filter(o=>o.durum==='teslim'),acik=hepsi.filter(o=>o.durum==='bekliyor'),kuryeler=S.profil.filter(p=>p.rol==='kurye'),kisi=id=>S.profil.find(p=>p.id===id)||{ad:'?',tel:''};

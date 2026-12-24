@@ -12,7 +12,7 @@ const APP={ad:'kurye',tab:'isler',renk:'#3F6212',logo:['#12372A','#fff'],hos:['#
 nav:[['isler','box','Gönderiler'],['profil','user','Profil'],['destek','chat','Destek']],
 navEk:()=>`<button class="anahtar ${S.me.musait?'on':''}" data-a="musait" aria-pressed="${S.me.musait}"><i></i>${S.me.musait?'Çevrimiçi':'Çevrimdışı'}</button>`,
 kapi(){if(S.me.rol!=='kurye')return `<h1>Bu hesap kurye değil.</h1><span class="mut">Çıkış yapıp başka bir e-postayla "Yeni hesap aç" de.</span>`;if(!S.me.onay)return `<h1>Başvurun incelemede.</h1><span class="mut">Yönetici onaylayınca bu ekran kendiliğinden açılır.</span>`},
-async ek(){const r=await Promise.all([sb.rpc('havuz'),sb.from('birakma').select('*'),sb.from('kurye_bilgi').select('*')]);const h=r.find(x=>x.error);if(h)throw h.error;
+async ek(){const r=await Promise.all([sb.rpc('havuz'),hepsi('birakma','id'),sb.from('kurye_bilgi').select('*')]);const h=r.find(x=>x.error);if(h)throw h.error;
   const[havuz,birakma,bilgi]=r.map(x=>x.data);Object.assign(S,{havuz,birakma,bilgi});S.sekme??='bekleyen';
   if(!konumDenendi){konumDenendi=true;konumAl()}},
 yeni(){const l=(S.havuz||[]).map(o=>o.id);if(gorulen&&S.me.musait&&l.some(x=>!gorulen.has(x))){toast('Yeni iş var');navigator.vibrate&&navigator.vibrate(300)}gorulen=new Set([...(gorulen||[]),...l])},

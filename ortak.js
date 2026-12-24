@@ -55,11 +55,13 @@ function draw(zorla){
   son=h;$('app').innerHTML=h;APP.sonra&&APP.sonra();
 }
 let yukluyor=false;
+// sunucu tek seferde en çok 1000 satır verir: hepsi parça parça okunur
+async function hepsi(tablo,sirala){let l=[];for(let i=0;;i+=1000){const r=await sb.from(tablo).select('*').order(sirala).range(i,i+999);if(r.error)return r;l=l.concat(r.data);if(r.data.length<1000)return{data:l}}}
 async function yukle(){
   if(!S.oturum||yukluyor)return;yukluyor=true;
   try{
-    const t=[['profil'],['siparis','id'],['durak','sira'],['ilce','ad'],['ayar'],['mesaj','id'],['isletme'],['indirim','kod']];
-    const r=await Promise.all(t.map(([n,o])=>{const q=sb.from(n).select('*');return o?q.order(o):q}));
+    const t=[['profil','id'],['siparis','id'],['durak','id'],['ilce','ad'],['ayar','id'],['mesaj','id'],['isletme','kullanici'],['indirim','kod']];
+    const r=await Promise.all(t.map(([n,o])=>hepsi(n,o)));
     const hata=r.find(x=>x.error);if(hata)throw hata.error;
     if(!S.oturum)return;
     const[p,s,d,i,a,m,is,ind]=r.map(x=>x.data);
@@ -98,9 +100,11 @@ document.addEventListener('click',async ev=>{
   }catch(e){toast(cevir(e))}
   finally{mesgul=false;b.disabled=false;draw(true)}
 });
+// adres elle değişirse haritadan alınan eski konum geçersizdir (mahalle ilk kez seçiliyorsa konum kalır)
+function konumEskidi(k,v){if(!k.startsWith('f.duraklar.')||!(k.endsWith('.adres')||k.endsWith('.mahalle'))||val(k)===v||(k.endsWith('.mahalle')&&!val(k)))return;const on=k.slice(0,k.lastIndexOf('.')+1);koy(on+'lat','');koy(on+'lon','')}
 // bir kutuya yazarken başka bir seçim kendiliğinden değiştiyse bu otomatik doldurmadır: geri al
 function otomatikDoldurma(t){const a=document.activeElement;if(t.tagName!=='SELECT'||!a||a===t||a.tagName!=='INPUT'||a.type==='checkbox')return false;t.value=String(val(t.dataset.k));return true}
-document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k&&!otomatikDoldurma(e.target)&&e.target.type!=='checkbox'){koy(k,e.target.value);APP.degisti&&APP.degisti()}});
+document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k&&!otomatikDoldurma(e.target)&&e.target.type!=='checkbox'){konumEskidi(k,e.target.value);koy(k,e.target.value);APP.degisti&&APP.degisti()}});
 document.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k||otomatikDoldurma(e.target))return;if(e.target.type==='checkbox'||e.target.tagName==='SELECT'){koy(k,e.target.type==='checkbox'?e.target.checked:e.target.value);if(k.endsWith('.ilce'))for(const x of['mahalle','lat','lon'])koy(k.slice(0,-4)+x,'');draw(true);APP.degisti&&APP.degisti()}});
 (async()=>{draw();const{data}=await sb.auth.getSession();S.oturum=data.session;draw(true);await yukle()})();
 setInterval(()=>{if(!document.hidden)yukle()},4000);

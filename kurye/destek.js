@@ -4,7 +4,7 @@ const YAZI=[
 ['komisyon','Komisyon borcumu nasıl öderim?','Borcunu Profil › Cüzdan ekranında görürsün. Ödemeyi operasyonla anlaştığın yoldan yap; operasyon işleyince borç düşer.'],
 ['iptal','Gönderi iptalleri','Paketi almadan önce Aktif ekranındaki “İşi bırak” ile bırakabilirsin; her bırakmada cari hesabına 100 ₺ ceza yazılır ve istatistiklerine işlenir. Paketi aldıysan destekten yaz.'],
 ['kapanmiyor','Gönderiyi sonlandıramıyorum','Alımda teslim edenin, teslimatta teslim alanın adı soyadı ve bir fotoğraf gerekir. Kamera açılmıyorsa tarayıcının kamera iznini kontrol et; olmazsa destekten yaz.'],
-['konum','Konum ayarları','Telefon ayarlarından tarayıcı için konum iznini aç. Konumun yalnızca bu telefonda uzaklık hesaplamak için kullanılır, sunucuya gönderilmez.'],
+['konum','Konum ayarları','Telefon ayarlarından tarayıcı için konum iznini aç. Üzerinde aktif iş varken, uygulama açıkken konumun sunucuya gönderilir; yalnız o işin müşterisi ve operasyon görebilir. Uygulama kapalıyken gönderilmez.'],
 ['kural','Çalışma kuralları','Trafik kurallarına uy. Yasaklı ürün taşıma, şüphede destekten yaz. Paketi açma. Müşteri bilgisini yalnızca teslimat için kullan.']];
 const yaziListe=()=>`<div class="liste">${YAZI.map(([k,t])=>`<button data-a="alt" data-id="y:${k}">${t}<span>›</span></button>`).join('')}</div>`;
 const destekEkran=()=>ust('Destek')+`<main class="is"><h1>Merhaba! Nasıl yardımcı olabiliriz?</h1>${btn('alt','Mesajlar',1,'mesajlar')}<b>Yardım yazıları</b>${yaziListe()}</main>`;
