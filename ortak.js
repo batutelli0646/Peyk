@@ -43,8 +43,8 @@ function toast(t){const m=$('msg');m.textContent=t;m.style.display='block';clear
 const HATA={'Invalid login credentials':'E-posta veya şifre yanlış','User already registered':'Bu e-posta zaten kayıtlı, giriş yap','Email not confirmed':'E-posta onayı açık kalmış: Supabase ayarını kapat'};
 const cevir=e=>HATA[e.message]||(/fetch/i.test(e.message)?'Bağlantı yok':e.message);
 
-function giris(){return `<div class="welcome" style="${APP.zemin||''}"><div class="row"><h1 style="font-size:30px">peyk</h1>${APP.rozet?chip(APP.rozet):''}</div><div style="display:flex;justify-content:center">${logo(APP.hos[0],APP.hos[1],130)}</div><h1>${APP.slogan}</h1>
-${S.kayit&&!APP.tekGiris?field('ad','Ad veya firma')+field('tel','Telefon','','inputmode="tel"'):''}${S.kayit&&APP.tekGiris?field('ad','Ad'):''}${field('eposta','E-posta','','type="email" autocomplete="email"')}${field('sifre','Şifre (en az 6 karakter)','',`type="password" autocomplete="${S.kayit?'new-password':'current-password'}"`)}
+function giris(){return !APP.tekGiris?kayitEkran():`<div class="welcome" style="${APP.zemin||''}"><div class="row"><h1 style="font-size:30px">peyk</h1>${APP.rozet?chip(APP.rozet):''}</div><div style="display:flex;justify-content:center">${logo(APP.hos[0],APP.hos[1],130)}</div><h1>${APP.slogan}</h1>
+${S.kayit?field('ad','Ad'):''}${field('eposta','E-posta','','type="email" autocomplete="email"')}${field('sifre','Şifre (en az 6 karakter)','',`type="password" autocomplete="${S.kayit?'new-password':'current-password'}"`)}
 ${S.hata?`<div class="err">${esc(S.hata)}</div>`:''}<button class="btn" style="background:#12372A;color:#fff;border-color:#12372A" data-a="giris">${S.kayit?'Kayıt ol':'Giriş yap'}</button>${btn('mod',S.kayit?'Hesabım var':'Yeni hesap aç')}</div>`}
 
 let son='';
@@ -52,6 +52,7 @@ function draw(zorla){
   let h;
   if(!S.oturum)h=giris();
   else if(!S.me)h=`<div class="welcome">${S.hata?`<div class="err">${esc(S.hata)}</div>`:'<span>Yükleniyor…</span>'}${btn('cikis','Çıkış yap')}</div>`;
+  else if(!APP.tekGiris&&S.me.sartlar===null)h=sartKapisi();
   else{const kapi=APP.kapi&&APP.kapi();h=kapi?`<div class="welcome">${kapi}${btn('yenile','Yeniden kontrol et',1)}${btn('cikis','Çıkış yap')}</div>`:APP.ekran()+nav()}
   if(h===son)return;
   const e=document.activeElement;if(!zorla&&e&&/INPUT|SELECT|TEXTAREA/.test(e.tagName)&&e.type!=='checkbox')return;
@@ -83,7 +84,8 @@ document.addEventListener('click',async ev=>{
   if(d.tab){S.tab=d.tab;S.alt='';draw(true);scrollTo(0,0);return}
   if(!d.a||mesgul)return;mesgul=true;b.disabled=true;
   try{
-    if(d.a==='mod'){S.kayit=!S.kayit;S.hata=''}
+    if(d.a.startsWith('k-'))await kayitIslem(d.a);
+    else if(d.a==='mod'){S.kayit=!S.kayit;S.hata=''}
     else if(d.a==='giris'){
       const email=val('eposta').trim(),password=val('sifre');
       if(!email||password.length<6){S.hata='E-posta ve en az 6 karakterlik şifre yaz';return}
@@ -93,7 +95,8 @@ document.addEventListener('click',async ev=>{
       if(!data.session){S.hata='E-posta onayı açık: Supabase’de "Confirm email" ayarını kapatıp giriş yap.';S.kayit=false;return}
       S.oturum=data.session;S.hata='';S.draft={};draw(true);await yukle();
     }
-    else if(d.a==='cikis'){await sb.auth.signOut();Object.assign(S,{oturum:null,me:null,draft:{},tab:APP.tab,alt:'',hata:''},BOS)}
+    else if(d.a==='cikis'&&!APP.tekGiris&&!S.cikisOnay){S.cikisOnay=true;toast('Geri girmek için e-posta bağlantısı gerekir. Çıkmak için tekrar dokun');setTimeout(()=>S.cikisOnay=false,5000)}
+    else if(d.a==='cikis'){S.cikisOnay=false;S.ekranK='';await sb.auth.signOut();Object.assign(S,{oturum:null,me:null,draft:{},tab:APP.tab,alt:'',hata:''},BOS)}
     else if(d.a==='yenile')await yukle();
     else if(d.a==='alt'){S.alt=d.id;draw(true);scrollTo(0,0)}
     else if(d.a==='geri'){S.alt='';draw(true);scrollTo(0,0)}
