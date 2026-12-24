@@ -1,0 +1,22 @@
+/* Ana sayfa kutuları, adres satırları, zaman kartları ve takip bilgisi */
+.selam{margin:0;font-size:24px;letter-spacing:-.3px}
+.kutular4{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hizmet{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:8px;min-height:132px;padding:16px;border:0;border-radius:20px;background:#F3F4F2;color:#12372A;text-align:left}
+.hizmet b{font-size:18px}.hizmet small{font-size:12px;opacity:.75;font-weight:500}.hizmet span{font-size:21px;font-weight:800}
+.hizmet.koyu{background:#12372A;color:#fff}.hizmet.koyu span{color:#9ACD32}
+.card.tekrar{flex-direction:row;align-items:center;justify-content:space-between;padding:12px 14px}
+.card.tekrar div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.card.tekrar .chip{border:1px solid #E3E6E1;background:#fff;color:#12372A;min-height:44px;padding:0 16px;font-size:13px;font-weight:700}
+.adres-satir{display:flex;gap:12px;align-items:center;width:100%;border:0;border-radius:16px;background:#F3F4F2;color:#12372A;padding:12px 16px;text-align:left;min-height:60px}
+.adres-satir i{width:12px;height:12px;border-radius:50%;background:#12372A;flex:none}.adres-satir i.son{background:#9ACD32}
+.adres-satir span{display:flex;flex-direction:column;gap:2px;min-width:0}.adres-satir small{font-size:11px;color:#6B746F;font-weight:600}.adres-satir b{font-size:14px}
+.zaman{display:flex;flex-direction:column;gap:10px}
+.zaman button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;border:0;border-radius:20px;background:#F3F4F2;color:#12372A;padding:16px 18px;min-height:76px;text-align:left}
+.zaman span{display:flex;flex-direction:column;gap:3px}.zaman b{font-size:17px}.zaman small{font-size:12px;opacity:.75}
+.zaman strong{font-size:26px;white-space:nowrap}
+.zaman button.on{background:#12372A;color:#fff}
+#takip .tb{max-height:62%;overflow:auto}
+#tBilgi{display:flex;flex-direction:column;gap:10px}#tBilgi:empty{display:none}
+#tBilgi .saat{font-size:36px;font-weight:800;letter-spacing:-1px}
+#tBilgi .tsatir{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid #E3E6E1;border-radius:16px;padding:10px 12px}
+#tBilgi .tsatir div{display:flex;flex-direction:column}#tBilgi .tsatir .btn{width:auto;min-height:44px;padding:0 20px}
