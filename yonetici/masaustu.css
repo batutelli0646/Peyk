@@ -1,0 +1,60 @@
+/* Yönetici paneli: bilgisayar görünümü (geniş ekran). Telefon görünümüne dokunmaz. */
+body.pc{background:#F4F4F0}
+body.pc #app{max-width:none;display:block}
+body.pc #app>nav{display:none}
+body.pc #msg{bottom:24px}
+body.pc .welcome{max-width:440px;margin:0 auto;min-height:100vh}
+.pk{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.pk aside{background:#12372A;color:#B7CBC0;padding:22px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow:auto}
+.pk .marka{display:flex;align-items:center;gap:10px;padding:0 8px 22px;color:#fff;font-size:28px;font-weight:800;letter-spacing:-1px}
+.pk aside button{display:flex;align-items:center;gap:12px;border:0;background:none;color:#B7CBC0;font:600 14px 'Plus Jakarta Sans',system-ui,sans-serif;padding:11px 12px;border-radius:12px;text-align:left;cursor:pointer;flex-shrink:0}
+.pk aside button:hover{background:#1c4a3a;color:#fff}
+.pk aside button.on{background:#9ACD32;color:#12372A;font-weight:800}
+.pk aside .say{margin-left:auto;background:#FFF1D6;color:#8A4B00;border-radius:99px;font-size:11px;font-weight:800;padding:1px 8px}
+.pk aside .alta{margin-top:auto}
+.pk .ust{background:#12372A;color:#fff;border-left:1px solid #2B5142;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:16px 28px}
+.pk .ust h1{font-size:22px;color:#fff}.pk .ust span{color:#B7CBC0;font-size:13px}
+.pk .ara{display:flex;gap:8px;align-items:center}
+.pk .ara input{background:#fff;border-radius:12px;padding:0 14px;width:280px;min-height:40px;font-size:14px;font-weight:500}
+.pk .ara .btn{width:auto;min-height:40px;background:#9ACD32;border-color:#9ACD32;color:#12372A}
+.pk .govde{padding:22px 28px 48px;display:flex;flex-direction:column;gap:16px}
+.pk .govde>header{background:none;color:#12372A;padding:0;margin:0;justify-content:flex-start}
+.pk .govde>header h1{font-size:19px}.pk .govde>header svg,.pk .govde>header .sub{display:none}
+.pk .govde>main{padding:0;gap:14px}
+.pk .dar>main{max-width:760px}
+.pk .izgara>main{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));align-items:start}
+.pk .card{border-radius:14px}
+.pk .btn{min-height:42px;border-radius:12px;cursor:pointer}
+.pk .btn:hover{filter:brightness(.95)}
+.pk label{border-radius:12px}
+.kutu4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.kutu4 .card{gap:4px}.kutu4 b{font-size:28px}.kutu4 svg{width:100%;height:34px}
+.iki{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start}
+.sutun{display:flex;flex-direction:column;gap:14px;min-width:0}
+.tablo{overflow-x:auto;gap:8px}
+.tablo table{width:100%;border-collapse:collapse;font-size:13px}
+.tablo th{text-align:left;font-size:11px;color:#55645D;padding:8px 10px;border-bottom:1px solid #E3E6E1;white-space:nowrap}
+.tablo td{padding:10px;border-bottom:1px solid #EEF0EC;vertical-align:middle}
+.tablo tr:hover td{background:#F7F8F4}
+.tablo .sag{text-align:right;white-space:nowrap}
+.tablo button{border:1px solid #E3E6E1;background:#fff;color:#12372A;border-radius:9px;padding:6px 12px;font:700 12px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.suz{display:flex;flex-wrap:wrap;gap:8px}.suz .btn{width:auto}
+.ops{display:grid;grid-template-columns:300px minmax(0,1fr) 270px;gap:16px;align-items:start}
+.ops .sutun{max-height:calc(100vh - 140px);overflow:auto}
+.ops #cyer{height:calc(100vh - 140px)!important;margin:0}
+.sutunlar{display:flex;align-items:flex-end;gap:12px;height:220px}
+.sutunlar>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%;font-size:11px;color:#55645D}
+.sutunlar i{display:block;width:100%;background:#BAD3C6;border-radius:8px 8px 0 0;min-height:3px}.sutunlar>div:last-child i{background:#12372A}
+@media(max-width:1250px){.kutu4{grid-template-columns:repeat(2,minmax(0,1fr))}.iki{grid-template-columns:1fr}.ops{grid-template-columns:260px minmax(0,1fr)}.ops .sutun:last-child{grid-column:1/-1;max-height:none}}
+.pk .govde>header:not(:has(button)){display:none}
+/* son işlem ve geri alma: ince şerit */
+.pk .serit,.pk .govde>main>.card:has([data-a=gerial]){flex-direction:row;align-items:center;flex-wrap:wrap}
+.pk .serit{display:flex;gap:10px;justify-content:flex-end}
+.pk .serit:empty{display:none}
+.pk .serit .card{flex-direction:row;align-items:center;gap:12px;padding:6px 8px 6px 14px}
+.pk .serit .btn,.pk .govde>main>.card:has([data-a=gerial]) .btn{width:auto;min-height:32px;font-size:12px}
+.pk .serit .row{gap:12px}
+.pk .ayar>main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+.pk .yeni>main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;max-width:860px}
+.pk .ayar>main>b,.pk .ayar>main>.mut,.pk .ayar>main>[data-a=ayar],.pk .ayar>main>.card:has([data-a=gerial]),.pk .yeni>main>b,.pk .yeni>main>.card,.pk .yeni>main>[data-a]{grid-column:1/-1}
+.pk .ayar>main>b{margin-top:10px}
