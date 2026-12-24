@@ -22,3 +22,18 @@ nav button{position:relative}.sayi{position:absolute;top:4px;right:18%;min-width
 .kimlik{align-items:center;text-align:center;padding:28px 16px}
 .ust{display:flex;justify-content:space-between;align-items:center}main.is{padding-top:14px}.kutular button{background:#F3F4F2;min-height:96px;border-radius:22px;font-size:14px}.kutular svg{width:32px;height:32px}.kimlik{border-radius:28px}
 .mesafe{display:flex;gap:10px}.mesafe span{flex:1;background:#fff;border-radius:12px;padding:8px 12px;font-size:12px;color:#555}.mesafe b{display:block;font-size:19px;color:#111}
+.satir{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #E3E6E1;padding:4px 0 18px;color:#111;font:inherit}
+.satir .fiyat{width:76px;flex-shrink:0;font-size:22px;font-weight:800;padding-top:12px}
+.satir .govde{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+.satir .bas{background:#F3F4F2;border-radius:18px;padding:12px 14px;font-size:14px}.satir .paket{font-size:15px}
+.nokta small{font-size:14px;font-weight:500;color:#7A837E}.rozet.tur{background:#12372A;color:#fff}
+.yuvarlak{width:56px;height:56px;border-radius:50%;border:0;background:#fff;color:#12372A;box-shadow:0 4px 14px #0003;display:flex;align-items:center;justify-content:center;flex-shrink:0;padding:0}
+.yuvarlak svg{width:26px;height:26px}
+.yuvarlak.yuzen{position:fixed;left:16px;bottom:calc(96px + env(safe-area-inset-bottom));background:#9ACD32;z-index:6}
+main.harita{padding:0;gap:0}.hcerceve{position:relative;height:calc(100dvh - 222px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:340px}
+#yer.tam{height:100%;min-height:0;border-radius:0}
+.hcerceve .sol{position:absolute;left:16px;bottom:36px}
+.sagdugme{position:absolute;right:16px;bottom:36px;display:flex;flex-direction:column;gap:12px}
+.altpanel{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:28px 28px 0 0;box-shadow:0 -6px 20px #0002;padding:18px 16px 14px;display:flex;flex-direction:column;gap:10px}
+.altpanel .yuvarlak.kapat{position:absolute;right:16px;top:-70px}.altpanel .mesafe span{background:#F3F4F2}
+.eylem{display:flex;gap:10px}.eylem .btn{flex:1}.yuvarlak.cerceve{border:2px solid #9ACD32;box-shadow:none}

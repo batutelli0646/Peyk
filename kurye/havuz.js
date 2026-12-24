@@ -1,0 +1,29 @@
+// Açık işler: liste, tam ekran harita ve seçilen işin alt paneli
+const ikonYol={harita:'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14',liste:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
+  yenile:'M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5',konum:'M21 3L3 10.5l7 3 3 7z',kapat:'M6 6l12 12M18 6L6 18'};
+const yIkon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${ikonYol[k]}"/></svg>`;
+const yuvarlak=(a,k,ad,sinif='')=>`<button class="yuvarlak ${sinif}" data-a="${a}" aria-label="${ad}">${yIkon(k)}</button>`;
+const turRozet=o=>o.tur==='standart'?'':`<span class="rozet tur">${TUR[o.tur]}</span>`;
+// her adresin altında yol mesafesi
+function mesafeNotu(m,i){const x=i?m.yol?.bacak[i-1]:m.alim;
+  if(!i&&!S.konum)return'<small>Alıma uzaklık için konum iznini aç</small>';
+  return`<small>${i?'Bir önceki adresten':'Konumundan bu adrese'} ${x!=null?'yaklaşık '+kmYaz(x):rotaHata?'—':'…'}</small>`}
+const mesafeliAdresler=(o,hesapla)=>{const l=noktalar(o),m=hesapla?mesafe(o):null;
+  return l.map((d,i)=>`<div class="nokta"><i>${i+1}</i><div><b>${adresYaz(d)}</b>${m?mesafeNotu(m,i):''}</div></div>`).join('')};
+// satıra dokununca iş ayrıntısı açılır; yol hesabı yalnız ilk 10 iş için yapılır (Google kotası)
+const isSatiri=(o,n)=>`<button class="satir" data-a="alt" data-id="is:${o.id}"><div class="fiyat">${tl(o.ucret)}</div><div class="govde"><div class="bas"><div class="row"><b>${noktalar(o).length} adres</b><span>${turRozet(o)} ${rozet(o)}</span></div><span class="mut">#${o.id}</span><span>Alım: ${alimZamani(o)}</span></div>${mesafeliAdresler(o,n<10)}<span class="paket">${paket(o)}</span></div></button>`;
+function havuzListe(){const l=S.havuz||[];let gun='';
+  const satirlar=l.map((o,n)=>{const t=gunAdi(o.olusturma),b=t===gun?'':`<span class="gun">${t}</span>`;gun=t;return b+isSatiri(o,n)}).join('');
+  return(rotaHata?`<span class="err">${rotaHata}</span>`:'')+(satirlar||bos('Şu an açık iş yok. Yeni iş geldiğinde burada görünür.'))+yuvarlak('gorunum','harita','Haritada gör','yuzen')}
+const seciliIs=()=>(S.havuz||[]).find(o=>o.id===S.secili);
+function havuzHarita(){const o=seciliIs();
+  return`<div class="hcerceve"><div id="yer" class="tam"></div>${o?secimPaneli(o):`${yuvarlak('gorunum','liste','Listeye dön','sol')}<div class="sagdugme">${yuvarlak('yenile','yenile','Yenile')}${yuvarlak('konumum','konum','Konumuma git')}</div>`}</div>`}
+function secimPaneli(o){const l=noktalar(o);
+  return`<div class="altpanel">${yuvarlak('secimkapat','kapat','Kapat','kapat')}<div class="row"><b class="big2">${tl(o.ucret)}</b><span>${turRozet(o)} ${rozet(o)}</span></div><span><b>${l.length} adres</b> · ${esc(l[0].ilce)} → ${esc(l.at(-1).ilce)}</span>${mesafeSatiri(o)}<div class="eylem">${yuvarlak('alt" data-id="is:'+o.id,'liste','İş ayrıntısı','cerceve')}${btn('basvur','İşi al',1,o.id)}</div></div>`}
+// haritada gösterilecekler: seçili iş varsa rotası, yoksa tüm açık işler
+function havuzHaritaBilgi(ben){const o=seciliIs();
+  if(o){const l=noktalar(o),yol=rotaCizgisi(o),m=mesafe(o),toplam=m.teslim!=null?m.teslim+(m.alim||0):null;
+    const imler=l.map((d,i)=>({lat:+d.lat,lon:+d.lon,yazi:String(i+1)})).concat(ben);
+    if(toplam!=null&&yol.length){const orta=yol[Math.floor(yol.length/2)];imler.push({lat:orta.lat,lon:orta.lng,yazi:kmYaz(toplam),acik:1})}
+    return{ad:'sec:'+o.id,imler,cizgi:yol,alt:260}}
+  return{ad:'havuz',imler:(S.havuz||[]).map(x=>{const d=x.duraklar[0],n=x.duraklar.length;return{lat:+d.lat,lon:+d.lon,yazi:tl(x.ucret)+(n>2?' · '+n+' adres':''),is:x.id}}).concat(ben),cizgi:[]}}

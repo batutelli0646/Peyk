@@ -30,10 +30,12 @@ ekran(){S.sekme??='bekleyen';const a=S.alt;
   return {isler:gonderiEkran,profil:profilEkran,destek:destekEkran}[S.tab]()},
 async islem(a,id){
   if(a==='sekme'){S.sekme=id;S.harita=false}
-  else if(a==='gorunum'){S.harita=!S.harita;if(S.harita)konumAl()}
+  else if(a==='secimkapat')S.secili=0;
+  else if(a==='konumum'){konumAl();if(S.konum&&kh){kh.setCenter({lat:S.konum.lat,lng:S.konum.lon});kh.setZoom(14)}else toast('Konum alınamadı: telefonun konum iznini aç')}
+  else if(a==='gorunum'){S.secili=0;S.harita=!S.harita;scrollTo(0,0);if(S.harita)konumAl()}
   else if(a==='donem')S.donem=id;
   else if(a==='musait'){const acik=!S.me.musait;await cagir('musaitlik',{p:acik},acik?'Çevrimiçisin':'Çevrimdışısın');if(acik)konumAl()}
-  else if(a==='basvur'){const r=await cagir('basvur',{p_id:+id},'İş senin');if(!r.error){S.sekme='aktif';S.alt='';S.harita=false}else await yukle()}
+  else if(a==='basvur'){const r=await cagir('basvur',{p_id:+id},'İş senin');if(!r.error){S.sekme='aktif';S.alt='';S.harita=false;S.secili=0}else await yukle()}
   else if(a==='birak'){if(S.draft.birak!==+id)S.draft.birak=+id;else{delete S.draft.birak;await cagir('birak',{p_id:+id},'İş bırakıldı')}}
   else if(a==='vardim')await cagir('vardim',{p_durak:+id});
   else if(a==='cek')fotoCek(id);
