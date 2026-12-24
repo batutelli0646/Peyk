@@ -1,24 +1,30 @@
-let gorulen,konumDenendi=false;
+let gorulen,onceAktif,konumDenendi=false,kanitSahibi;
+// teslim alanın adı ve fotoğrafı iş tamamlanana kadar telefonda saklanır
+const kanitAnahtar=()=>'peyk-kanit:'+S.me.id;
+function kanitSakla(){try{localStorage.setItem(kanitAnahtar(),JSON.stringify(Object.fromEntries(Object.entries(S.draft).filter(([k])=>/^(alan|foto)\d+$/.test(k)))))}catch(e){}}
+function kanitOku(){if(!S.me||kanitSahibi===S.me.id)return;kanitSahibi=S.me.id;try{Object.assign(S.draft,JSON.parse(localStorage.getItem(kanitAnahtar()))||{})}catch(e){}}
 function konumAl(){navigator.geolocation?.getCurrentPosition(p=>{S.konum={lat:p.coords.latitude,lon:p.coords.longitude};draw()},()=>{},{maximumAge:60000,timeout:10000})}
 setInterval(()=>{if(!document.hidden&&S.konum)konumAl()},60000);
 // fotoğraf küçültülür (en çok 1000 px, JPEG); girdi #app dışında durur ki ekran yenilenince kaybolmasın
 let fotoGirdi;
 function fotoCek(id){fotoGirdi?.remove();const g=fotoGirdi=document.createElement('input');g.type='file';g.accept='image/*';g.capture='environment';g.hidden=true;g.id='fotoGirdi';
   g.onchange=()=>{const d=g.files[0];if(!d)return;const im=new Image(),u=URL.createObjectURL(d);
-    im.onload=()=>{const o=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*o);c.height=Math.round(im.height*o);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);S.draft['foto'+id]=c.toDataURL('image/jpeg',.7);g.remove();draw(true)};
+    im.onload=()=>{const o=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*o);c.height=Math.round(im.height*o);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);S.draft['foto'+id]=c.toDataURL('image/jpeg',.7);kanitSakla();g.remove();draw(true)};
     im.onerror=()=>toast('Fotoğraf okunamadı');im.src=u};
   document.body.append(g);g.click()}
 const APP={ad:'kurye',tab:'isler',renk:'#3F6212',logo:['#12372A','#fff'],hos:['#12372A','#fff'],zemin:'background:#9ACD32',rozet:'KURYE',slogan:'Kendi işinin kuryesi ol.',
 nav:[['isler','box','Gönderiler'],['profil','user','Profil'],['destek','chat','Destek']],
 navEk:()=>`<button class="anahtar ${S.me.musait?'on':''}" data-a="musait" aria-pressed="${S.me.musait}"><i></i>${S.me.musait?'Çevrimiçi':'Çevrimdışı'}</button>`,
 kapi(){if(S.me.rol!=='kurye')return `<h1>Bu hesap kurye değil.</h1><span class="mut">Çıkış yapıp başka bir e-postayla "Yeni hesap aç" de.</span>`;if(!S.me.onay)return onayBekle()},
-async ek(){const r=await Promise.all([sb.rpc('havuz'),hepsi('birakma','id'),sb.from('kurye_bilgi').select('*'),sb.rpc('belge_ozet')]);const h=r.find(x=>x.error);if(h)throw h.error;
-  const[havuz,birakma,bilgi,belge]=r.map(x=>x.data);Object.assign(S,{havuz,birakma,bilgi,belge});S.sekme??='bekleyen';
+async ek(){const r=await Promise.all([sb.rpc('havuz'),hepsi('birakma','id'),sb.from('kurye_bilgi').select('*'),sb.rpc('belge_ozet'),hepsi('bakiye_yukleme','id'),sb.rpc('puan_ortalamam')]);const h=r.find(x=>x.error);if(h)throw h.error;
+  const[havuz,birakma,bilgi,belge,yukleme,puan]=r.map(x=>x.data);Object.assign(S,{havuz,birakma,bilgi,belge,yukleme,puan});S.sekme??='bekleyen';
   if(!konumDenendi){konumDenendi=true;konumAl()}},
-yeni(){const l=(S.havuz||[]).map(o=>o.id);if(gorulen&&S.me.musait&&l.some(x=>!gorulen.has(x))){toast('Yeni iş var');navigator.vibrate&&navigator.vibrate(300)}gorulen=new Set([...(gorulen||[]),...l])},
+yeni(){const is=aktifler().map(o=>o.id);for(const id of onceAktif||[])if(S.siparis.find(o=>o.id===id)?.durum==='iptal'){toast('İş #'+id+' iptal edildi');navigator.vibrate&&navigator.vibrate(300)}onceAktif=is;
+  const l=(S.havuz||[]).map(o=>o.id);if(gorulen&&S.me.musait&&l.some(x=>!gorulen.has(x))){toast('Yeni iş var');navigator.vibrate&&navigator.vibrate(300)}gorulen=new Set([...(gorulen||[]),...l])},
 haritaVerisi:()=>haritaBilgi(),
 sonra(){haritaTak()},
-ekran(){S.sekme??='bekleyen';const a=S.alt;
+degisti(){if(S.me)kanitSakla()},
+ekran(){kanitOku();S.sekme??='bekleyen';const a=S.alt;
   if(a.startsWith('is:'))return ayrinti(+a.slice(3));
   if(a==='mesajlar')return geri('Mesajlar')+`<main>${sohbet(S.me.id)}</main>`;
   if(a==='bilgi')return bilgiEkran();
@@ -35,12 +41,13 @@ async islem(a,id){
   else if(a==='konumum'){konumAl();if(S.konum&&kh){kh.setCenter({lat:S.konum.lat,lng:S.konum.lon});kh.setZoom(14)}else toast('Konum alınamadı: telefonun konum iznini aç')}
   else if(a==='gorunum'){S.secili=0;S.kume=null;S.harita=!S.harita;scrollTo(0,0);if(S.harita)konumAl()}
   else if(a==='donem')S.donem=id;
+  else if(a==='sirala')S.sira=id;
   else if(a==='musait'){const acik=!S.me.musait;await cagir('musaitlik',{p:acik},acik?'Çevrimiçisin':'Çevrimdışısın');if(acik)konumAl()}
   else if(a==='basvur'){const r=await cagir('basvur',{p_id:+id},'İş senin');if(!r.error){S.sekme='aktif';S.alt='';S.harita=false;S.secili=0}else await yukle()}
   else if(a==='birak'){if(S.draft.birak!==+id)S.draft.birak=+id;else{delete S.draft.birak;await cagir('birak',{p_id:+id},'İş bırakıldı')}}
   else if(a==='vardim')await cagir('vardim',{p_durak:+id});
   else if(a==='cek')fotoCek(id);
-  else if(a==='bitir'){const r=await cagir('durak_tamamla',{p_durak:+id,p_ad:String(val('alan'+id)),p_foto:S.draft['foto'+id]||''},'Kaydedildi');if(!r.error){delete S.draft['alan'+id];delete S.draft['foto'+id]}}
+  else if(a==='bitir'){const r=await cagir('durak_tamamla',{p_durak:+id,p_ad:String(val('alan'+id)),p_foto:S.draft['foto'+id]||''},'Kaydedildi');if(!r.error){delete S.draft['alan'+id];delete S.draft['foto'+id];kanitSakla()}}
   else if(a==='kaydet'){const r=await cagir('profil_guncelle',{p_ad:val('p_ad',S.me.ad),p_tel:val('p_tel',S.me.tel)},'Kaydedildi');if(!r.error){delete S.draft.p_ad;delete S.draft.p_tel}}
   else if(a==='bilgikaydet'){const eski=S.bilgi.find(x=>x.kullanici===S.me.id)||{};const r=await cagir('kurye_bilgi_kaydet',{p:{...eski,...S.draft.b}},'Kaydedildi');if(!r.error)delete S.draft.b}
   else if(a==='adressec')haritaAc({},'Adresin',r=>{koy('b.adres',[r.mahalle&&r.mahalle+' Mah.',r.adres,r.bina&&'No '+r.bina,r.kat&&'Kat '+r.kat,r.daire&&'Daire '+r.daire,r.ilce&&r.ilce+'/İstanbul'].filter(Boolean).join(', '));draw(true)});

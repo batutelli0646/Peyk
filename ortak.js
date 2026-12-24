@@ -20,12 +20,15 @@ const chip=(t,w)=>`<span class="chip ${w?'w':''}">${t}</span>`;
 const row=(a,b)=>`<div class="row"><span class="mut">${a}</span><b style="text-align:right">${b}</b></div>`;
 const steps=n=>`<div class="steps">${[0,1,2,3].map(i=>`<span class="${i<n?'on':''}"></span>`).join('')}</div>`;
 const bos=t=>`<div class="card mut">${t}</div>`;
-const DURUM={bekliyor:'Atama bekliyor',teklif:'Kuryeye teklif edildi',kabul:'Kurye alıma gidiyor',alindi:'Paket yolda',teslim:'Teslim edildi',iptal:'İptal'};
+const DURUM={bekliyor:'Atama bekliyor',kabul:'Kurye alıma gidiyor',alindi:'Paket yolda',teslim:'Teslim edildi',iptal:'İptal'};
 const logo=(c,a,s)=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><path d="M18 8h38a30 30 0 0 1 0 60H40V46h16a8 8 0 0 0 0-16H18z" fill="${c}"/><path d="M18 30L40 46v46L18 76z" fill="${a}"/></svg>`;
 const head=(t,s)=>`<header><div><h1>${t}</h1><span class="sub">${s}</span></div>${logo(APP.logo[0],APP.logo[1],38)}</header>`;
 const TUR={standart:'1-2 saat',oncelikli:'Öncelikli 60 dk',aynigun:'Aynı gün',ileri:'İleri tarihli'};
 const zaman=t=>t?new Date(t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'}):'';
-const duraklar=o=>S.durak.filter(d=>d.siparis_id===o.id).sort((a,b)=>a.sira-b.sira);
+const duraklar=o=>S.durak.filter(d=>d.siparis_id===o.id).map(d=>d.tel||!S.gizli?.[d.id]?d:{...d,tel:S.gizli[d.id]}).sort((a,b)=>a.sira-b.sira);
+// kurye bakiyesi (sunucudaki bakiye() ile aynı hesap)
+const bakiye=k=>(S.yukleme||[]).filter(y=>y.kurye===k).reduce((t,y)=>t+y.tutar,0)-S.siparis.filter(o=>o.kurye===k&&['kabul','alindi','teslim'].includes(o.durum)&&!o.komisyon_odendi).reduce((t,o)=>t+o.komisyon,0)-(S.birakma||[]).filter(b=>b.kurye===k&&!b.ceza_odendi).reduce((t,b)=>t+(b.ceza||0),0);
+const bakiyeYaz=n=>(n<0?'−':'')+tl(Math.abs(n));
 const tamAdres=d=>[d.adres,d.bina&&'No '+d.bina,d.kat&&'Kat '+d.kat,d.daire&&'Daire '+d.daire,d.ilce].filter(Boolean).join(', ');
 const rota=(o,ek)=>`<div class="rota">${duraklar(o).map(d=>`<div class="${d.bitis?'bitti':''}"><b>${esc(tamAdres(d))}</b>${d.ad?`<span class="mut">${esc(d.ad)}</span>`:''}${d.talimat?`<span class="mut">Not: ${esc(d.talimat)}</span>`:''}${d.bitis?`<span class="chip">${d.sira?'Teslim':'Alındı'}: ${zaman(d.bitis)}</span>${kanit(d)}`:d.varis?`<span class="chip w">Kurye adreste: ${zaman(d.varis)}</span>`:''}${ek?ek(d,o):''}</div>`).join('')}</div>`;
 const kanit=d=>d.teslim_alan?`<span>${d.sira?'Teslim alan':'Teslim eden'}: <b>${esc(d.teslim_alan)}</b></span><button class="btn" data-a="foto" data-id="${d.id}">Fotoğrafı gör</button>`:'';

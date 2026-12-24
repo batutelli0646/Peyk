@@ -16,13 +16,11 @@ const menu=l=>`<div class="liste">${l.map(([k,t])=>`<button data-a="alt" data-id
 const kimNo=()=>'PK-'+String(parseInt(S.me.id.replace(/-/g,'').slice(0,8),16)%1000000).padStart(6,'0');
 const basHarf=()=>`<span class="bas-harf">${esc((S.me.ad||'?').trim().charAt(0).toLocaleUpperCase('tr'))}</span>`;
 const cezalar=()=>(S.birakma||[]).filter(b=>b.kurye===S.me.id&&b.ceza>0);
-// cari borç: ödenmemiş komisyon + iş bırakma cezaları
-const borc=()=>toplam(bitenler().filter(o=>!o.komisyon_odendi),o=>o.komisyon)+toplam(cezalar().filter(b=>!b.ceza_odendi),b=>b.ceza);
 
 function profilEkran(){const d=donem('bugun');return `<div class="ust"><h1>Profil</h1><button class="ikon" data-a="alt" data-id="ayarlar" aria-label="Ayarlar">⚙</button></div><main class="is">
 <div class="kim">${basHarf()}<div><b style="font-size:19px">${esc(S.me.ad)}</b><br><span class="mut">${S.me.arac==='araba'?'Arabalı':'Motorlu'} kurye · ${kimNo()}</span></div></div>
 <div class="kutular">${[['kimlik','kart','Kimlik'],['cuzdan','wallet','Cüzdan'],['istatistik','grafik','İstatistikler']].map(([k,i,t])=>`<button data-a="alt" data-id="${k}">${ikon(i)}${t}</button>`).join('')}</div>
-<div class="card"><b style="font-size:17px">Bugün</b><span class="mut">Kazanç (nakit)</span><span class="big">${tl(toplam(d.is,o=>o.ucret))}</span></div>${sayaclar(d)}${menu([['bilgi','Bilgi ve kurallar'],['ayarlar','Ayarlar']])}</main>`}
+<div class="card"><b style="font-size:17px">Bugün</b><span class="mut">Kazanç (nakit)</span><span class="big">${tl(toplam(d.is,o=>o.ucret))}</span></div>${S.puan?.adet?`<div class="card">${row('Ortalama puanın','★ '+S.puan.ort+' ('+S.puan.adet+')')}</div>`:''}<div class="card">${row('Bakiyen',bakiyeYaz(bakiye(S.me.id)))}</div>${sayaclar(d)}${menu([['bilgi','Bilgi ve kurallar'],['ayarlar','Ayarlar']])}</main>`}
 
 function istatistik(){const k=S.donem||'ay',d=donem(k),gun=Math.max(0,Math.floor((Date.now()-new Date(S.me.olusturma))/864e5));
   const aylar=[...Array(6)].map((_,i)=>{const t=new Date(gunKey(Date.now()).slice(0,7)+'-15T12:00:00+03:00');t.setUTCMonth(t.getUTCMonth()-5+i);const a=gunKey(t).slice(0,7);return{ad:t.toLocaleDateString('tr-TR',{month:'short'}),v:toplam(bitenler().filter(o=>gunKey(o.teslim_zamani||o.olusturma).startsWith(a)),o=>o.ucret)}}),en=Math.max(1,...aylar.map(a=>a.v));
@@ -31,10 +29,11 @@ function istatistik(){const k=S.donem||'ay',d=donem(k),gun=Math.max(0,Math.floor
   <div class="card"><b>Son 6 ay</b><div class="cubuklar">${aylar.map(a=>`<div title="${tl(a.v)}"><b style="height:${Math.round(a.v/en*100)}%"></b>${a.ad}</div>`).join('')}</div><span class="mut">En yüksek ay: ${tl(Math.max(...aylar.map(a=>a.v)))}</span></div>${sayaclar(d)}</main>`}
 
 function cuzdan(){let gun='';
-  const l=bitenler().map(o=>({zaman:o.teslim_zamani||o.olusturma,o})).concat(cezalar().map(c=>({zaman:c.zaman,c}))).sort((a,b)=>new Date(b.zaman)-new Date(a.zaman)).slice(0,60);
-  const kart=({o,c})=>c?`<div class="card"><div class="row"><b>Gönderi #${c.siparis_id}</b><span class="eksi">−${tl(c.ceza)}</span></div><span class="mut">İş bırakma cezası · ${c.ceza_odendi?'ödendi':'ödenmedi'}</span></div>`
-    :`<div class="card"><div class="row"><b>Gönderi #${o.id}</b><span class="arti">+${tl(o.ucret)}</span></div><div class="row"><span class="mut">Komisyon · ${o.komisyon_odendi?'ödendi':'ödenmedi'}</span><span class="eksi">−${tl(o.komisyon)}</span></div></div>`;
-  return geri('Cüzdan')+`<main><div class="card"><span class="mut">Cari borcun</span><span class="big">${tl(borc())}</span><span class="mut">Komisyon ve iş bırakma cezaları burada toplanır. Ödemen işlenince borç düşer.</span></div>
+  const l=bitenler().concat(aktifler()).map(o=>({zaman:o.teslim_zamani||o.olusturma,o})).concat(cezalar().map(c=>({zaman:c.zaman,c})),(S.yukleme||[]).map(y=>({zaman:y.zaman,y}))).sort((a,b)=>new Date(b.zaman)-new Date(a.zaman)).slice(0,60);
+  const kart=({o,c,y})=>y?`<div class="card"><div class="row"><b>${y.tutar>0?'Bakiye yükleme':'Bakiye düzeltme'}</b><span class="${y.tutar>0?'arti':'eksi'}">${y.tutar>0?'+':''}${bakiyeYaz(y.tutar)}</span></div></div>`
+    :c?`<div class="card"><div class="row"><b>Gönderi #${c.siparis_id}</b><span class="eksi">−${tl(c.ceza)}</span></div><span class="mut">İş bırakma cezası</span></div>`
+    :`<div class="card"><div class="row"><b>Gönderi #${o.id}</b><span class="eksi">−${tl(o.komisyon)}</span></div><span class="mut">Komisyon · ücret ${tl(o.ucret)}</span></div>`;
+  return geri('Cüzdan')+`<main><div class="card"><span class="mut">Bakiyen</span><span class="big">${bakiyeYaz(bakiye(S.me.id))}</span><span class="mut">Komisyon bu bakiyeden düşer; en fazla eksi 100 liraya inebilir. Yükleme için destekten yaz.</span></div>
   ${l.map(x=>{const t=gunAdi(x.zaman),b=t===gun?'':`<span class="gun">${t}</span>`;gun=t;return b+kart(x)}).join('')||bos('Henüz hareket yok.')}</main>`}
 
 const kimlik=()=>geri('Kimlik')+`<main><div class="card kimlik"><b style="font-size:22px">peyk</b>${basHarf()}<b style="font-size:22px">${esc(S.me.ad)}</b><span class="mut">Kurye</span></div><div class="card">${row('Kimlik no',kimNo())}${row('Bölge','İstanbul')}${row('Telefon',esc(S.me.tel||'-'))}${row('Araç',S.me.arac==='araba'?'Araba':'Motor')}</div></main>`;

@@ -40,3 +40,6 @@ main.harita{padding:0;gap:0}.hcerceve{position:relative;height:calc(100dvh - 203
 .kumeliste{display:flex;flex-direction:column;gap:8px;max-height:34dvh;overflow:auto}.kumeliste button{display:flex;align-items:center;gap:12px;border:0;border-radius:16px;background:#F3F4F2;padding:12px 14px;font:inherit;color:#111;text-align:left}.kumeliste button b{font-size:20px}.kumeliste button span:first-of-type{flex:1}
 .kumeliste button{border-left:8px solid}.kumeliste .rozetler{flex-direction:column;align-items:stretch;text-align:center}.kumeliste small{display:block;font-size:13px;color:#6B746F}
 .renkler{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:10px;background:#fff;border-radius:99px;padding:7px 12px;box-shadow:0 3px 10px #0002;font-size:12px;font-weight:700;white-space:nowrap;z-index:2}.renkler span{display:flex;align-items:center;gap:5px}.renkler i{width:11px;height:11px;border-radius:50%;border:1px solid #12372A66}
+
+.kalan{display:block;font-size:12px;font-weight:600;color:#3F6212;white-space:nowrap}
+.satir .fiyat .kalan{white-space:normal;line-height:1.25;max-width:76px}

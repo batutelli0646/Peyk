@@ -43,3 +43,6 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
 #takip{position:fixed;inset:0;z-index:2000;background:#fff;display:none;flex-direction:column;max-width:480px;margin:auto}
 #takip .tm{flex:1;min-height:200px}
 #takip .tb{display:flex;flex-direction:column;gap:8px;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+
+.yildizlar{display:flex;gap:4px;justify-content:center}.yildizlar button{background:none;border:0;font-size:32px;min-width:48px;min-height:48px;color:#c3c9c5}.yildizlar button.on{color:#e0a100}
+.kayitli{display:flex;gap:8px;align-items:center}.kayitli .btn{flex:1;text-align:left}
