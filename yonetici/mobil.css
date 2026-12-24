@@ -1,0 +1,15 @@
+.yap{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid #E3E6E1;border-left:6px solid #12372A;border-radius:12px;padding:7px 8px 7px 10px;flex-shrink:0}.yap.k{border-left-color:#E4532B}.yap.s{border-left-color:#E0A100}
+.yap>div{display:flex;flex-direction:column;flex:1;min-width:0}.yap button{flex:none;width:auto;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid #E3E6E1;background:#fff;color:#12372A;font:700 12px 'Plus Jakarta Sans',system-ui,sans-serif}
+.karolar{display:grid;grid-template-columns:1fr 1fr;gap:8px}.karo{text-align:left;border:1px solid #E3E6E1;border-radius:18px;padding:11px 12px;display:flex;flex-direction:column;gap:2px;background:#fff;color:#12372A;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+.karo strong{font-size:28px}.karo small{color:#55645D;font-size:11px}.karo.koyu{background:#12372A;color:#fff}.karo.koyu strong{color:#9ACD32}.karo.koyu small{color:#B7CBC0}
+.mhero{background:#12372A;color:#fff;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:2px}.mhero b{font-size:38px}
+.saatler{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;align-items:end;height:80px}.saatler i{display:block;background:#9ACD32;border-radius:3px;min-height:2px}
+.hmain #cyer{height:44vh;min-height:240px}
+.piller{display:flex;gap:8px;overflow-x:auto;flex-shrink:0}.piller button{flex:none;min-width:112px;text-align:left;border:1px solid #E3E6E1;border-radius:12px;background:#fff;color:#12372A;padding:8px 10px;display:flex;flex-direction:column;font:13px 'Plus Jakarta Sans',system-ui,sans-serif}.piller small{font-size:11px;color:#55645D}
+.ekle-d{border:0;border-radius:99px;background:#9ACD32;color:#12372A;min-height:38px;padding:0 14px;font:800 12px 'Plus Jakarta Sans',system-ui,sans-serif}
+.pano{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;align-items:flex-start;flex-shrink:0}
+.sutun-m{flex:0 0 86%;scroll-snap-align:start;background:#E9EEE9;border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.hizlar{display:flex;flex-direction:column;gap:6px}.hizlar button{display:flex;justify-content:space-between;align-items:center;min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #E3E6E1;background:#fff;color:#12372A;font:700 13px 'Plus Jakarta Sans',system-ui,sans-serif}.hizlar button.on{border:2px solid #12372A;background:#E6EFE9}
+.avatar{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#12372A;color:#fff;font-style:normal;margin-right:8px}
+.bolum[data-b^="kr:"]>div>.card{border:0;padding:0}.bolum[data-b^="kr:"]>div>.card>.row:first-child{display:none}
+.secim.cipler button{min-height:40px}

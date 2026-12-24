@@ -30,6 +30,7 @@ APP.ekran=()=>{
   if(PC.matches&&S.alt==='musteriler'){S.tab='musteri';S.alt=''}
   if(PC.matches&&S.alt==='harita'){S.tab='operasyon';S.alt=''}
   if(!PC.matches&&!TEL_SEKME.includes(S.tab)){S.tab='ozet'}
+  if(PC.matches)S.tab={harita:'operasyon',para:'komisyon',rakam:'rapor'}[S.tab]||S.tab;
   const a=S.alt,ozel=a.startsWith('d:')?siparisAyrinti(+a.slice(2)):a.startsWith('k:')?(k=>geri('Kurye')+`<main>${sonIslem()}${k?kuryeKart(k):bos('Kurye bulunamadı.')}</main>`)(S.profil.find(p=>p.id===a.slice(2))):a==='ara'?pcArama():null;
   if(!PC.matches)return ozel??telEkran();
   if(ozel!==null)return pcKabuk(ozel,a.startsWith('k:')?'dar':'');
