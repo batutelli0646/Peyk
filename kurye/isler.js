@@ -15,7 +15,7 @@ const rozet=o=>`<span class="rozetler">${turRozet(o.tur)}<span class="rozet ${o.
 const paket=o=>[o.agirlik+' kg’a kadar',o.arac==='motor'&&'en çok 40×40×40 cm',o.icerik,o.yukleme&&'Yükleme/boşaltma'].filter(Boolean).map(esc).join(' · ');
 const adresYaz=d=>esc(d.bina!==undefined?tamAdres(d):d.adres+', '+d.ilce);
 const noktaListe=(o,en=9)=>{const l=noktalar(o);return l.slice(0,en).map((d,i)=>`<div class="nokta ${d.bitis?'bitti':''}"><i>${d.bitis?'✓':i+1}</i><div><b>${adresYaz(d)}</b></div></div>`).join('')+(l.length>en?`<span class="mut">+${l.length-en} adres daha</span>`:'')};
-const kalan=o=>`<span class="kalan">Sana kalan ${tl(o.ucret-o.komisyon)}${o.veresiye||!o.ucret?' · nakit alma':''}</span>`;
+const kalan=o=>`<span class="kalan">Sana kalan ${tl(o.ucret-o.komisyon)}${o.veresiye||!o.ucret?' · müşteriden para alma':''}</span>`;
 const isOzet=(o,alt='')=>`<div class="card"><div class="row"><b class="big2">${tl(o.ucret)}</b>${rozet(o)}</div>${kalan(o)}<div class="bas"><div class="row"><b>${noktalar(o).length} adres</b><span class="mut">#${o.id}</span></div><span class="mut">Alım: ${alimZamani(o)}</span></div>${noktaListe(o,3)}<span class="mut">${paket(o)}</span>${alt}</div>`;
 
 const sekmeler=()=>`<div class="sekme">${[['bekleyen','Bekleyen'],['aktif','Aktif'],['biten','Tamamlanan']].map(([k,t])=>`<button class="${S.sekme===k?'on':''}" data-a="sekme" data-id="${k}">${t}${k==='aktif'&&aktifler().length?' ('+aktifler().length+')':''}</button>`).join('')}</div>`;
