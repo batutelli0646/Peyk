@@ -4,19 +4,6 @@ const YSEKIL={uyari:'M12 3l10 18H2zM12 10v5M12 18h.1',mesaj:'M4 4h16v12H9l-5 4z'
 const ysim=(k,s=24)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="${YSEKIL[k]}"/></svg>`;
 const telBag=(tel,ic,sinif)=>tel?`<a class="${sinif}" href="tel:${esc(String(tel).replace(/[^\d+]/g,''))}">${ic}</a>`:`<button class="${sinif}" disabled>${ic}</button>`;
 
-// Y01 · açılış: yalnız seni bekleyen işler
-function anaEkran(){const y=yapilacaklar(),n=(y.match(/class="yap /g)||[]).length;
-  return `<header><div><h1>Yönetim</h1><span class="sub">${n?n+' şey seni bekliyor':'Her şey yolunda'}</span></div><button class="ekle-d" data-a="alt" data-id="yeni">+ İş</button></header><main>${sonIslem()}${bildirimKutu()}${y||'<div class="card mut">Bekleyen bir işin yok.</div>'}</main>`}
-
-// Y10 · menü kutuları
-function menuEkran(){const l=S.siparis,bek=l.filter(o=>o.durum==='bekliyor').length,yol=l.filter(suren).length,kur=kuryeHepsi(),son={};for(const m of S.mesaj)son[m.kullanici]=m;
-  const yanit=Object.values(son).filter(m=>!m.destekten).length,ko=kur.filter(k=>!k.onay&&belgeTamam(k)).length,io=S.isletme.filter(i=>i.durum==='bekliyor').length,bugun=donemOzeti(l,g=>g===gunu(Date.now()));
-  const k=(tab,sinif,ad,deger,ik,tur='tab')=>`<button class="karo ${sinif}" ${tur==='tab'?`data-tab="${tab}"`:`data-a="alt" data-id="${tab}"`}><b>${ad}</b>${deger!==''?`<strong>${deger}</strong>`:''}${ik?`<img src="../ikonlar/${ik}.svg" alt="">`:''}</button>`;
-  return mgeri('Menü')+`<main><div class="bento">${k('atama','buyuk','İşler',bek+' bekliyor · '+yol+' yolda','koli')}${k('harita','','Harita','','harita')}${k('kurye','','Kuryeler',kur.filter(x=>x.onay).length,'kask')}
-  ${k('para','','Para',bakiyeYaz(bugun.komisyon),'para')}${k('destek','','Destek',yanit+' yanıtsız','destek')}${(ko||!io?k(ko?'kurye':'destek','','Onaylar',ko+io,'onay'):k('isl:'+S.isletme.find(i=>i.durum==='bekliyor').kullanici,'','Onaylar',io,'onay','alt'))}${k('ayar','','Fiyat ayarları','','fiyat')}
-  ${k('rakam','','Rapor',bugun.teslim+' teslim','rapor')}${k('karne','','Kurye karnesi','','karne','alt')}${k('musteriler','','Müşteriler',S.profil.filter(p=>p.rol==='musteri'&&!p.silindi).length,'musteri','alt')}</div>${k('yeni','genis','Yeni iş (telefonla gelen)','','','alt')}
-  ${icNot()}${btn('cikis','Çıkış yap')}</main>`}
-
 // Y02 · harita ve altında geciken iş
 const beklemeSirasi=()=>S.siparis.filter(o=>o.durum==='bekliyor').sort((a,b)=>gecikme(b)-gecikme(a));
 function enYakin(o){const d=duraklar(o)[0];if(!d?.lat)return null;

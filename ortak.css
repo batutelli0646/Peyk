@@ -52,3 +52,7 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
 button,a.btn{transition:scale .18s ease-out}
 button:not(:disabled):active,a.btn:active{scale:.93;transition:none}
 .serit{padding:8px 14px;padding-top:calc(8px + env(safe-area-inset-top));text-align:center;font-weight:700;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}.serit+header{padding-top:12px}.duyurular>div{margin-top:8px}
+
+.zil{position:relative;flex:none;margin-left:auto;width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:#12372A;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(18,55,42,.12)}
+.zil i{position:absolute;top:2px;right:0;min-width:18px;height:18px;border-radius:9px;background:#C0462B;color:#fff;font:800 11px/18px 'Plus Jakarta Sans',system-ui,sans-serif;font-style:normal;padding:0 4px}
+.card.bil.yeni{border-left:5px solid #9ACD32}

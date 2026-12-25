@@ -44,11 +44,10 @@ function aramaSonuc(){const q=String(val('ara')).trim().toLocaleLowerCase('tr');
     +(kisi.length?`<b>Kişiler · ${kisi.length}</b>`+kisi.slice(0,20).map(p=>satir(esc(p.ad),(p.rol==='kurye'?'Kurye':'Müşteri')+' · '+esc(p.tel||'-'),(p.rol==='kurye'?'k:':'m:')+p.id)).join(''):'')
     ||bos('Sonuç yok.')}
 const aramaKutu=()=>field('ara','İş no, isim ya da telefon','','type="search"');
-const aramaEkran=()=>mgeri('Arama')+`<main>${aramaKutu()}<div id="asonuc">${aramaSonuc()||'<span class="mut">Aramak için yazmaya başla.</span>'}</div></main>`;
 
 // 4 · iş panosu
 function panoEkran(){const l=S.siparis.slice().reverse(),sut=(ad,liste)=>`<section class="sutun-m"><div class="row"><b>${ad}</b>${chip(liste.length)}</div>${liste.slice(0,S.draft.adet||20).map(isSatiri).join('')||'<span class="mut">İş yok.</span>'}${liste.length>(S.draft.adet||20)?btn('dahafazla','Daha fazla'):''}</section>`;
-  return mgeri('İşler',git('yeni','+ Yeni iş','ekle-d'))+`<main>${sonIslem()}${aramaKutu()}<div id="asonuc">${aramaSonuc()}</div><div class="pano" ${String(val('ara')).trim()?'hidden':''}>${sut('Bekleyen',l.filter(o=>o.durum==='bekliyor'))}${sut('Yolda',l.filter(suren))}${sut('Bugün biten',l.filter(o=>o.durum==='teslim'&&bugunMu(o.teslim_zamani)||o.durum==='iptal'&&bugunMu(o.olusturma)))}</div><span class="mut" style="text-align:center" ${String(val('ara')).trim()?'hidden':''}>Sütunlar arasında yana kaydır</span></main>`}
+  return mgeri('İşler')+`<main>${sonIslem()}<div class="pano">${sut('Bekleyen',l.filter(o=>o.durum==='bekliyor'))}${sut('Yolda',l.filter(suren))}${sut('Bugün biten',l.filter(o=>o.durum==='teslim'&&bugunMu(o.teslim_zamani)||o.durum==='iptal'&&bugunMu(o.olusturma)))}</div><span class="mut" style="text-align:center">Sütunlar arasında yana kaydır</span></main>`}
 
 // 5 · kurye merkezli
 function kuryeEkran(){const f=S.draft.kf||'hepsi',l=kuryeHepsi().filter(k=>f==='hepsi'||(f==='musait'?k.onay&&k.musait:bakiye(k.id)<0));
@@ -78,24 +77,23 @@ function yeniEkran(){const f=S.draft.y||{},tur=f.tur||'standart',es=eskiMusteri(
   <div class="two">${pick('y.a.ilce','Alım ilçesi')}${pickMah('y.a.mahalle',val('y.a.ilce'))}</div>${field('y.a1','Alım adresi')}
   <div class="two">${pick('y.b.ilce','Teslim ilçesi')}${pickMah('y.b.mahalle',val('y.b.ilce'))}</div>${field('y.a2','Teslim adresi')}
   <div class="two">${field('y.alici','Alıcı telefonu','','inputmode="tel"')}${sec('y.arac','Araç',[['motor','Motor'],['araba','Araba']],'motor')}</div>
-  <b>Hız</b><div class="hizlar">${[['standart','3 saat'],['oncelikli','Acil'],['aynigun','Aynı gün'],['ileri','İleri tarih']].map(([k,t])=>`<button class="${k===tur?'on':''}" data-a="hiz" data-id="${k}"><span>${t}</span><b>${fiyatlar[k]?tl(fiyatlar[k]):'—'}</b></button>`).join('')}</div>${tur==='ileri'?field('y.planli','Alım günü ve saati','','type="datetime-local"'):''}
+  <b>Hız</b><div class="hizlar">${[['oncelikli','Acil'],['standart','3 saat'],['aynigun','Aynı gün'],['ileri','İleri tarih']].map(([k,t])=>`<button class="${k===tur?'on':''}" data-a="hiz" data-id="${k}"><span>${t}</span><b>${fiyatlar[k]?tl(fiyatlar[k]):'—'}</b></button>`).join('')}</div>${tur==='ileri'?field('y.planli','Alım günü ve saati','','type="datetime-local"'):''}
   <div class="two">${sec('y.kurye','Kurye',[['','Havuza at'],...kur.filter(k=>tur!=='oncelikli'||k.arac==='motor').map(k=>[k.id,esc(k.ad)])],'')}${field('y.ucret','Ücret (boşsa otomatik)','','inputmode="numeric"')}</div>
   ${btn('ekle','İşi oluştur',1)}</main>`}
 
 const masaEkran=APP.ekran,masaIslem=APP.islem,masaSonra=APP.sonra;
-APP.nav=[['ozet','home','Ana'],['ara','ara','Arama'],['duyuru','duyuru','Duyurular'],['menu','list','Menü']];
 const masaDegisti=APP.degisti;
-APP.degisti=()=>{const e=$('asonuc');if(!PC.matches&&e&&!S.alt){const q=String(val('ara')).trim();e.innerHTML=aramaSonuc()||(S.tab==='ara'?'<span class="mut">Aramak için yazmaya başla.</span>':'');document.querySelectorAll('.pano,.pano+span').forEach(x=>x.hidden=!!q)}if(!PC.matches&&S.alt==='yeni')fiyatBak();masaDegisti&&masaDegisti()};
+APP.degisti=()=>{const e=$('asonuc');if(!PC.matches&&e&&!S.alt){const q=String(val('ara')).trim();e.innerHTML=aramaSonuc();document.querySelectorAll('.evici').forEach(x=>x.hidden=!!q)}if(!PC.matches&&S.alt==='yeni')fiyatBak();masaDegisti&&masaDegisti()};
 APP.ekran=()=>{if(PC.matches)return masaEkran();
   if(S.alt==='harita'){S.alt='';S.tab='harita'}
   if(S.alt==='yeni')return yeniEkran();
   if(S.alt==='karne')return karneEkran();
-  if(S.tab==='duyuru'&&!S.alt)return duyuruEkran();
+  if(S.tab==='duyuru'&&!S.alt)return menuyeDon(duyuruEkran());
   if(S.alt.startsWith('isl:'))return isletmeEkran(S.alt.slice(4));
   if(S.alt.startsWith('is:'))return isEkran(+S.alt.slice(3));
   if(S.alt)return masaEkran();
-  const e={ozet:anaEkran,rakam:rakamEkran,harita:haritaEkran,atama:panoEkran,kurye:kuryeEkran,para:paraEkran,menu:menuEkran,ara:aramaEkran}[S.tab];
-  return e?e():masaEkran()};
+  const e={ozet:anaEkran,menu:anaEkran,rakam:rakamEkran,harita:haritaEkran,atama:panoEkran,kurye:kuryeEkran,para:paraEkran}[S.tab];
+  const h=e?e():masaEkran();return S.tab==='ozet'||S.tab==='menu'?h:menuyeDon(h)};
 APP.sonra=()=>{masaSonra&&masaSonra();if(!PC.matches){fiyatBak();if(S.tab==='harita'&&!S.alt&&!S.konumlar)konumAlYonetici()}};
 async function konumAlYonetici(){S.konumlar=[];const r=await sb.rpc('yonetici_konumlar');if(!r.error){S.konumlar=r.data;draw()}}
 setInterval(()=>{if(S.me&&!PC.matches&&S.tab==='harita'&&!S.alt&&!document.hidden)konumAlYonetici()},10000);

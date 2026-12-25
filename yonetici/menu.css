@@ -1,0 +1,18 @@
+/* Telefon menüsü: alt şerit yok, kutular sıralanabilir */
+@media(max-width:999px){
+body:not(.pc) #app>nav{display:none}
+body:not(.pc) main{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.alt-bas{gap:10px}.alt-bas>div,.alt-bas>h1{flex:1;min-width:0}
+.alt-bas .ikon{flex:none}
+.evici{display:flex;flex-direction:column;gap:10px}.evici[hidden]{display:none}
+.evici>*{flex-shrink:0}
+body:not(.pc) .ince-ara label{display:block;font-size:0;padding:0 12px;min-height:0;border-radius:14px}
+body:not(.pc) .ince-ara input[data-k=ara]{display:block;width:100%;height:42px;min-height:0;margin:0;padding:0;font-size:16px}
+.bek-satir{display:flex;justify-content:space-between;align-items:center;min-height:44px;border:0;border-radius:14px;background:#fff;color:#12372A;padding:0 14px;font:inherit;border-left:5px solid #9ACD32}
+.bek-satir.acil{border-left-color:#C0462B}.bek-satir i{font-style:normal}
+.bento{grid-auto-flow:row dense}
+.bento .karo{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;transition:transform .15s}
+.bento .karo img{pointer-events:none}
+.bento .karo.tutuldu{transform:scale(1.06);box-shadow:0 14px 28px rgba(18,55,42,.35);outline:3px solid #9ACD32;z-index:2}
+.menu-ipucu{text-align:center}
+}
