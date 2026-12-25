@@ -1,5 +1,9 @@
 // Duyurular (üst şerit, mesaj, zamanlama, şablonlar) ve kurye karnesi
 const UYG_AD={musteri:'Müşteri uygulaması',kurye:'Kurye uygulaması'};
+// uygulamanın renklerine uyan 12 hazır ikili: [ad, arka plan, yazı]
+const RENKLER=[['Fıstık','#9ACD32','#12372A'],['Koyu yeşil','#12372A','#F4F4F0'],['Gece fıstık','#12372A','#9ACD32'],['Açık fıstık','#DDF0B5','#12372A'],['Krem','#E8EBDD','#12372A'],['Yaprak','#3F7D12','#FFFFFF'],
+  ['Çam','#2E7D5B','#FFFFFF'],['Sarı','#F2C94C','#12372A'],['Açık sarı','#FFE9B0','#5A3B00'],['Kırmızı','#C0462B','#FFFFFF'],['Pembe uyarı','#FBE0D8','#8E2A14'],['Antrasit','#2B2F2E','#F4F4F0']];
+const sablonSatiri=(u,a)=>`<div class="sablonlar">${(S.sablon||[]).filter(x=>!x.uygulama||x.uygulama===u).map(x=>`<button data-a="${a}" data-id="${x.id}">${esc(x.baslik)}</button>`).join('')}</div>`;
 const dUyg=()=>S.draft.dapp||'musteri';
 const panoTaslak=u=>{const p=(S.panolar||[]).find(x=>x.uygulama===u)||{},d=S.draft.pn?.[u]||{};return{uygulama:u,metin:d.metin??p.metin??'',acik:d.acik??p.acik??false,boyut:+(d.boyut??p.boyut??15),yazi:d.yazi??p.yazi??'#12372A',zemin:d.zemin??p.zemin??'#9ACD32'}};
 function duyuruEkran(){const u=dUyg(),p=panoTaslak(u),k='pn.'+u+'.',m='du.'+u+'.',kisiler=S.profil.filter(x=>x.rol===u&&!x.silindi),
@@ -7,10 +11,10 @@ function duyuruEkran(){const u=dUyg(),p=panoTaslak(u),k='pn.'+u+'.',m='du.'+u+'.
   kime=d=>d.kime?esc(S.profil.find(x=>x.id===d.kime)?.ad||'?'):'Herkese',
   kart=(d,zm,yazi)=>`<div class="card"><div class="row"><b>${esc(d.baslik)}</b><span class="mut">${kime(d)}</span></div><span class="mut">${esc(d.metin)}</span><span class="mut">${zm}</span>${btn('dsil',S.draft.dsil===d.id?'Emin misin?':yazi,0,d.id)}</div>`;
   return mgeri('Duyurular')+`<main><div class="secim cipler">${Object.entries(UYG_AD).map(([x,t])=>`<button class="${x===u?'on':''}" data-a="dapp" data-id="${x}">${t}</button>`).join('')}</div>
-  <div class="card"><b>Mesaj gönder</b><span class="mut">Hazır şablonlar</span><div class="secim cipler sar">${(S.sablon||[]).map(x=>`<button data-a="sablon" data-id="${x.id}">${esc(x.baslik)}</button>`).join('')}</div>
+  <div class="card"><b>Mesaj gönder</b><span class="mut">Hazır şablonlar</span>${sablonSatiri(u,'sablon')}
   ${field(m+'baslik','Başlık','','maxlength="60"')}${field(m+'metin','Mesaj','','maxlength="300"')}${sec(m+'kime','Kime',[['',u==='kurye'?'Tüm kuryeler':'Tüm müşteriler'],...kisiler.map(x=>[x.id,esc((x.ad||'İsimsiz')+(x.tel?' · '+x.tel:''))])],'')}${field(m+'planli','İleri bir zamanda gitsin (boş bırakırsan hemen)','','type="datetime-local"')}
   ${btn('dgonder',S.draft.donay===u?'Emin misin? Tekrar dokun':'Gönder',1,u)}${btn('sablonekle','Şablon olarak kaydet',0,u)}</div>
-  <div class="card"><b>Üst şerit</b>${p.metin?seritHtml(p):''}${field(k+'metin','Yazı (en çok 2 satır)',p.metin,'maxlength="120"')}${sec(k+'boyut','Yazı boyutu',[[13,'Küçük'],[15,'Orta'],[18,'Büyük'],[21,'Çok büyük']],p.boyut)}<div class="two">${field(k+'yazi','Yazı rengi',p.yazi,'type="color"')}${field(k+'zemin','Arka plan',p.zemin,'type="color"')}</div>${btn('panoyayin',p.acik?'Güncelle':'Şeridi yayınla',1,u)}${p.acik?btn('panokapat','Şeridi kaldır',0,u):'<span class="mut">Şu an kapalı.</span>'}</div>
+  <div class="card"><b>Duyuru bandı</b><span class="mut">Ana sayfada "Merhaba" yazısının altında görünür.</span>${p.metin?seritHtml(p):''}${sablonSatiri(u,'seritsablon')}${field(k+'metin','Yazı (en çok 2 satır)',p.metin,'maxlength="120"')}${sec(k+'boyut','Yazı boyutu',[[13,'Küçük'],[15,'Orta'],[18,'Büyük'],[21,'Çok büyük']],p.boyut)}<span class="mut">Renk</span><div class="renkler12">${RENKLER.map(([ad,z,y],i)=>`<button data-a="renk" data-id="${i}" style="background:${z};color:${y}" aria-label="${ad}" aria-pressed="${p.zemin.toUpperCase()===z&&p.yazi.toUpperCase()===y}">Aa</button>`).join('')}</div>${btn('panoyayin',p.acik?'Güncelle':'Bandı yayınla',1,u)}${p.acik?btn('panokapat','Bandı kaldır',0,u):'<span class="mut">Şu an kapalı.</span>'}</div>
   ${bekleyen.length?`<b>Zamanlanan · ${bekleyen.length}</b>${bekleyen.map(d=>kart(d,'Gidecek: '+zaman(d.planli),'Vazgeç')).join('')}`:''}
   <b>Gönderilenler</b>${giden.map(d=>kart(d,zaman(d.gonderildi),'Sil')).join('')||bos('Henüz duyuru yok.')}
   <details class="card"><summary>Şablonları düzenle</summary>${(S.sablon||[]).map(x=>`<div class="row"><span>${esc(x.baslik)}</span>${btn('sablonsil',S.draft.ssil===x.id?'Emin misin?':'Sil',0,x.id)}</div>`).join('')}</details></main>`}
@@ -20,8 +24,10 @@ APP.sonra=()=>{oncekiSonra&&oncekiSonra();ornekBak()};
 APP.degisti=()=>{oncekiDegisti&&oncekiDegisti();clearTimeout(ornekSure);ornekSure=setTimeout(ornekBak,500)};
 async function yayinIslem(a,id){const u=dUyg();
   if(a==='dapp'){S.draft.dapp=id;delete S.draft.donay}
-  if(a==='panoyayin'||a==='panokapat'){const p=panoTaslak(id);if(a==='panoyayin'&&!p.metin.trim())return toast('Şerit yazısını yaz');const r=await cagir('pano_kaydet',{p:{...p,acik:a==='panoyayin'}},a==='panoyayin'?'Şerit yayında':'Şerit kaldırıldı');if(!r.error)delete S.draft.pn?.[id]}
+  if(a==='panoyayin'||a==='panokapat'){const p=panoTaslak(id);if(a==='panoyayin'&&!p.metin.trim())return toast('Duyuru yazısını yaz');const r=await cagir('pano_kaydet',{p:{...p,acik:a==='panoyayin'}},a==='panoyayin'?'Duyuru yayında':'Duyuru kaldırıldı');if(!r.error)delete S.draft.pn?.[id]}
   if(a==='sablon'){const x=S.sablon.find(s=>s.id===+id);koy('du.'+u+'.baslik',x.baslik);koy('du.'+u+'.metin',x.metin)}
+  if(a==='seritsablon'){const x=S.sablon.find(s=>s.id===+id);koy('pn.'+u+'.metin',x.metin.slice(0,120))}
+  if(a==='renk'){const[,z,y]=RENKLER[+id];koy('pn.'+u+'.zemin',z);koy('pn.'+u+'.yazi',y)}
   if(a==='sablonekle')await cagir('sablon_kaydet',{p_baslik:val('du.'+id+'.baslik'),p_metin:val('du.'+id+'.metin')},'Şablon kaydedildi');
   if(a==='sablonsil'){if(S.draft.ssil!==+id)S.draft.ssil=+id;else{delete S.draft.ssil;await cagir('sablon_sil',{p_id:+id},'Şablon silindi')}}
   if(a==='dgonder'){const f=S.draft.du?.[id]||{};if(!String(f.baslik||'').trim()||!String(f.metin||'').trim())return toast('Başlık ve mesaj yaz');
