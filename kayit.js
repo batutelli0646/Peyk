@@ -1,21 +1,12 @@
 // Şifresiz kayıt, e-posta bağlantısıyla geri giriş, kullanım şartları ve kişisel veri metni (müşteri ve kurye)
 const kuryeMi=()=>APP.ad==='kurye';
-const SARTLAR={
-musteri:[['Hizmet','Peyk, İstanbul içinde gönderini bağımsız çalışan kuryelere ulaştırır. Bu sürüm denemedir.'],
-['İptal','Paket kuryeye teslim edilene kadar ücretsiz iptal edebilirsin. Teslim edildikten sonra iptal edilmez; sorun olursa destekten yaz.'],
-['Bildirim ve e-posta','İzin verirsen iş durumunu telefonuna bildiririz. Teslimat bitince gönderi özeti e-posta adresine gider.'],['Ödeme','Ücreti kuryeye nakit ödersin. Onaylı işletme hesapları haftalık toplu öder. Uygulamada kartla ödeme yoktur.'],
-['Senin sorumluluğun','Adres ve telefonları doğru yazarsın. “Gönderilemeyecek ürünler” listesindeki hiçbir şeyi göndermezsin.']],
-kurye:[['Çalışma','Bağımsız çalışırsın; vergi, fatura ve gerekli belgeler senin sorumluluğundadır. Belgelerin onaylanmadan hesabın açılmaz.'],
-['İş bırakma cezası','Aldığın işi paketi teslim almadan bırakırsan bakiyenden 100 ₺ ceza düşer. Paketi teslim aldıktan sonra iş bırakılamaz.'],
-['Bakiye ve komisyon','Komisyon bakiyenden düşer. Bakiye en fazla eksi 100 ₺ olabilir.'],
-['Gizlilik','Müşteri adı, adresi ve telefonunu yalnız o teslimat için kullanırsın.']]};
-const KVKK=[['Hangi bilgiler','Ad, soyad, telefon, e-posta, gönderi adresleri, alıcı bilgileri, teslimatta ad ve fotoğraf. Kuryelerde ayrıca kimlik, adli sicil, vergi, ehliyet ve ruhsat belgeleri, IBAN ve iş sırasındaki konum.'],
-['Ne için','Hesap açmak, gönderiyi taşımak, teslimatı kanıtlamak, destek vermek ve yasal yükümlülükler için.'],
-['Kim görür','Süren işte müşteri ile kurye birbirinin telefonunu görür; iş bitince gizlenir. Belgeleri yalnız sahibi ve yönetici görür.'],
-['Nerede tutulur','Veriler yurt dışındaki sunucularda (Supabase, Frankfurt) tutulur; harita ve adres işlemleri için Google Haritalar kullanılır.'],
-['Hakların','Bilgilerini öğrenme, düzeltme ve silinmesini isteme hakkın vardır. Destek ekranından yazabilirsin.']];
-const sartMetni=()=>{const blok=(t,l)=>`<div class="card"><b>${t}</b>${l.map(([a,b])=>`<span><b>${a}:</b> ${b}</span>`).join('')}</div>`;
-return`<span class="mut">Taslak metin: gerçek kullanımdan önce avukat tarafından gözden geçirilecek. Şimdilik deneme bilgisi gir.</span>${blok('Kullanım şartları',SARTLAR[kuryeMi()?'kurye':'musteri'])}${blok('Kişisel veriler (KVKK)',KVKK)}`};
+// metinler.js'te olmayan, uygulamanın işleyişine ait kurallar
+const EK={
+musteri:[['Ödeme','Ücreti kuryeye nakit ödersin. Onaylı işletme hesapları haftalık toplu öder. Uygulamada kartla ödeme yoktur.'],['Bildirim ve e-posta','İzin verirsen iş durumunu telefonuna bildiririz. Teslimat bitince gönderi özeti e-posta adresine gider.']],
+kurye:[['İş bırakma cezası','Aldığın işi paketi teslim almadan bırakırsan bakiyenden 100 ₺ ceza düşer. Paketi teslim aldıktan sonra iş bırakılamaz.'],['Bakiye ve komisyon','Komisyon bakiyenden düşer. Bakiye en fazla eksi 100 ₺ olabilir.']]};
+const YER=['Verilerin tutulduğu yer','Veriler yurt dışındaki sunucularda (Supabase, Frankfurt) tutulur; harita ve adres işlemleri için Google Haritalar kullanılır.'];
+const sartMetni=()=>{const k=kuryeMi()?'kurye':'musteri',kv=METIN[k+'Kvkk'];
+return`<span class="mut">Taslak metin: gerçek kullanımdan önce avukat tarafından gözden geçirilecek. Şimdilik deneme bilgisi gir.</span>${metinKarti(METIN[k+'Soz'])}${metinKarti({baslik:'Uygulama kuralları',m:EK[k]})}${metinKarti({baslik:kv.baslik,m:[...kv.m,YER]})}`};
 const sartOnayKutusu=()=>`${onay('sartlar','Kullanım şartlarını ve KVKK metnini okudum, kabul ediyorum')}${btn('k-oku','Metni oku')}`;
 
 function kayitEkran(){

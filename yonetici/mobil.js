@@ -21,13 +21,14 @@ function yapilacaklar(){const son={};for(const m of S.mesaj)son[m.kullanici]=m;c
   const a=alacakli();if(a.length)l.push(['y','İşletme tahsilatı',a.length+' işletme · '+tl(a.reduce((t,x)=>t+x.l.reduce((u,o)=>u+o.ucret,0),0)),'sekme','para','Gör']);
   return l.map(([r,a,b,tur,hedef,yazi])=>`<div class="yap ${r}"><div><b>${a}</b><span class="mut">${b}</span></div><button ${tur==='alt'?`data-a="alt" data-id="${hedef}"`:`data-tab="${hedef}"`}>${yazi}</button></div>`).join('')}
 
+const icNot=()=>`<details class="card"><summary>Gizlilik ve veri güvenliği notu</summary>${metinKarti(METIN.yonetici)}</details>`;
 // 9 · kutu menü
 function anaEkran(){const l=S.siparis,bek=l.filter(o=>o.durum==='bekliyor').length,yol=l.filter(suren).length,kur=kuryeHepsi().filter(k=>k.onay),bugun=donemOzeti(l,g=>g===gunu(Date.now())),y=yapilacaklar(),
   son={};for(const m of S.mesaj)son[m.kullanici]=m;const yanit=Object.values(son).filter(m=>!m.destekten).length;
   const karo=(hedef,a,v,d,sinif='',tur='tab')=>`<button class="karo ${sinif}" ${tur==='tab'?`data-tab="${hedef}"`:`data-a="alt" data-id="${hedef}"`}><b>${a}</b><strong>${v}</strong><small>${d}</small></button>`;
   return mgeri('Yönetim')+`<main>${sonIslem()}${bildirimKutu()}${y?`<b>Yapılacaklar</b>${y}`:'<div class="card mut">Bekleyen bir işin yok.</div>'}
   <div class="karolar">${karo('atama','İşler',bek+yol,bek+' bekleyen · '+yol+' yolda','koyu')}${karo('kurye','Kuryeler',kur.filter(k=>k.musait).length,'müsait / '+kur.length)}${karo('destek','Destek',yanit,'yanıt bekliyor')}${karo('para','Para',bakiyeYaz(bugun.komisyon),'bugün komisyon')}${karo('rakam','Rakamlar',bugun.teslim,'bugün teslim')}${karo('ayar','Fiyatlar',tl(S.ayar.acilis),'açılış · '+tl(S.ayar.km)+'/km')}${karo('musteriler','Müşteriler',S.profil.filter(p=>p.rol==='musteri'&&!p.silindi).length,'indirim tanımla','','alt')}${karo('yeni','Yeni iş','+','telefonla gelen','','alt')}</div>
-  ${btn('cikis','Çıkış yap')}</main>`}
+  ${icNot()}${btn('cikis','Çıkış yap')}</main>`}
 
 // 3 · rakam paneli
 function rakamEkran(){const l=S.siparis,tur=S.draft.donem||'gun',[[buAd,buUy],[onAd,onUy]]=donemler(tur),bu=donemOzeti(l,buUy),once=donemOzeti(l,onUy),fark=bu.komisyon-once.komisyon,
