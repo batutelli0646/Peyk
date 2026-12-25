@@ -22,12 +22,12 @@ const cezalar=()=>(S.birakma||[]).filter(b=>b.kurye===S.me.id&&b.ceza>0);
 function profilEkran(){const d=donem('bugun');return `<div class="ust"><h1>Profil</h1><button class="ikon" data-a="alt" data-id="ayarlar" aria-label="Ayarlar">⚙</button></div><main class="is">
 <div class="kim">${basHarf()}<div><b style="font-size:17px">${esc(S.me.ad)}</b><br><span class="mut">${S.me.arac==='araba'?'Arabalı':'Motorlu'} kurye · ${kimNo()}</span></div></div>
 <div class="kutular">${[['kimlik','kart','Kimlik'],['cuzdan','wallet','Cüzdan'],['istatistik','grafik','İstatistikler']].map(([k,i,t])=>`<button data-a="alt" data-id="${k}">${ikon(i)}${t}</button>`).join('')}</div>
-${bildirimKutu()}<div class="card"><b style="font-size:15px">Bugün</b><span class="mut">Kazanç</span><span class="big">${tl(toplam(d.is,o=>o.ucret))}</span></div>${S.puan?.adet?`<div class="card">${row('Ortalama puanın','★ '+S.puan.ort+' ('+S.puan.adet+')')}</div>`:''}<div class="card">${row('Bakiyen',bakiyeYaz(bakiye(S.me.id)))}</div>${sayaclar(d)}${menu([['destek','Destek'],['bilgi','Bilgi ve kurallar'],['ayarlar','Ayarlar']])}</main>`}
+${bildirimKutu()}<div class="card"><b style="font-size:15px">Bugün</b><span class="mut">Sana kalan</span><span class="big">${tl(toplam(d.is,o=>o.ucret-o.komisyon))}</span></div>${S.puan?.adet?`<div class="card">${row('Ortalama puanın','★ '+S.puan.ort+' ('+S.puan.adet+')')}</div>`:''}<div class="card">${row('Bakiyen',bakiyeYaz(bakiye(S.me.id)))}</div>${sayaclar(d)}${menu([['destek','Destek'],['bilgi','Bilgi ve kurallar'],['ayarlar','Ayarlar']])}</main>`}
 
 function istatistik(){const k=S.donem||'ay',d=donem(k),gun=Math.max(0,Math.floor((Date.now()-new Date(S.me.olusturma))/864e5));
   const aylar=[...Array(6)].map((_,i)=>{const t=new Date(gunKey(Date.now()).slice(0,7)+'-15T12:00:00+03:00');t.setUTCMonth(t.getUTCMonth()-5+i);const a=gunKey(t).slice(0,7);return{ad:t.toLocaleDateString('tr-TR',{month:'short'}),v:toplam(bitenler().filter(o=>gunKey(o.teslim_zamani||o.olusturma).startsWith(a)),o=>o.ucret)}}),en=Math.max(1,...aylar.map(a=>a.v));
   return geri('İstatistikler')+`<main><div class="secim cipler">${[['bugun','Bugün'],['hafta','Hafta'],['ay','Ay'],['tum','Tüm zamanlar']].map(([v,t])=>`<button style="min-height:44px" class="${k===v?'on':''}" data-a="donem" data-id="${v}">${t}</button>`).join('')}</div>
-  <div class="card">${row('Peyk ile',gun+' gündür')}<span class="mut">Toplam gelir</span><span class="big">${tl(toplam(d.is,o=>o.ucret))}</span>${row('Komisyon','−'+tl(toplam(d.is,o=>o.komisyon)))}${row('Sana kalan',tl(toplam(d.is,o=>o.ucret-o.komisyon)))}</div>
+  <div class="card">${row('Peyk ile',gun+' gündür')}<span class="mut">Toplam gelir</span><span class="big">${tl(toplam(d.is,o=>o.ucret))}</span>${row('Komisyon',(k=>(k<0?'+':'−')+tl(Math.abs(k)))(toplam(d.is,o=>o.komisyon)))}${row('Sana kalan',tl(toplam(d.is,o=>o.ucret-o.komisyon)))}</div>
   <div class="card"><b>Son 6 ay</b><div class="cubuklar">${aylar.map(a=>`<div title="${tl(a.v)}"><b style="height:${Math.round(a.v/en*100)}%"></b>${a.ad}</div>`).join('')}</div><span class="mut">En yüksek ay: ${tl(Math.max(...aylar.map(a=>a.v)))}</span></div>${sayaclar(d)}</main>`}
 
 function cuzdan(){let gun='';
@@ -35,7 +35,7 @@ function cuzdan(){let gun='';
   const kart=({o,c,y})=>y?`<div class="card"><div class="row"><b>${y.tutar>0?'Bakiye yükleme':'Sana ödeme / düzeltme'}</b><span class="${y.tutar>0?'arti':'eksi'}">${y.tutar>0?'+':''}${bakiyeYaz(y.tutar)}</span></div></div>`
     :c?`<div class="card"><div class="row"><b>Gönderi #${c.siparis_id}</b><span class="eksi">−${tl(c.ceza)}</span></div><span class="mut">İş bırakma cezası</span></div>`
     :o.veresiye?`<div class="card"><div class="row"><b>Gönderi #${o.id}</b><span class="arti">${o.durum==='teslim'?'+'+tl(o.ucret-o.komisyon):'teslimde'}</span></div><span class="mut">İşletme işi · senin payın</span></div>`
-    :`<div class="card"><div class="row"><b>Gönderi #${o.id}</b><span class="eksi">−${tl(o.komisyon)}</span></div><span class="mut">Komisyon · ücret ${tl(o.ucret)}</span></div>`;
+    :`<div class="card"><div class="row"><b>Gönderi #${o.id}</b><span class="${o.komisyon<0?'':'eksi'}">${o.komisyon<0?'+':'−'}${tl(Math.abs(o.komisyon))}</span></div><span class="mut">Komisyon · ücret ${tl(o.ucret)}</span></div>`;
   return geri('Cüzdan')+`<main><div class="card"><span class="mut">Bakiyen</span><span class="big">${bakiyeYaz(bakiye(S.me.id))}</span><span class="mut">Komisyon bu bakiyeden düşer; en fazla eksi 100 liraya inebilir. Yükleme için destekten yaz.</span></div>
   ${l.map(x=>{const t=gunAdi(x.zaman),b=t===gun?'':`<span class="gun">${t}</span>`;gun=t;return b+kart(x)}).join('')||bos('Henüz hareket yok.')}</main>`}
 
