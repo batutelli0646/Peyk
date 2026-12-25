@@ -22,7 +22,7 @@ function durakSatir(d,i,n){if(acikMi(i))return durakKart(d,i,n).replace(/<\/div>
 // "Ne zaman?": yana kaydırılan kartlar, seçilenin açıklaması altında
 function zamanKartlari(){const f=form(),y=S.ayar;
   const ek=f.tur==='aynigun'?' %'+(f.arac==='araba'?y.aynigun_indirim_araba??y.aynigun_indirim:y.aynigun_indirim)+' indirimli. 13:00’ten sonra verilirse ertesi gün 18:00’e kadar teslim edilir.':'';
-  return `<div class="zaman" onscroll="S.zx=this.scrollLeft">${HIZMET.map(([t,ad])=>`<button class="${f.tur===t?'on':''}" data-a="sec" data-id="tur:${t}">${simge(t)}<b>${ad}</b><strong id="fy-${t}">${kartFiyati(t)}</strong></button>`).join('')}</div><span class="mut zaman-not">${HIZMET.find(h=>h[0]===f.tur)?.[2]||''}${ek}</span>`}
+  return `<div class="zaman" onscroll="S.zx=this.scrollLeft">${HIZMET.filter(([t])=>!(f.arac==='araba'&&t==='oncelikli')).map(([t,ad])=>`<button class="${f.tur===t?'on':''}" data-a="sec" data-id="tur:${t}">${simge(t)}<b>${ad}</b><strong id="fy-${t}">${kartFiyati(t)}</strong></button>`).join('')}</div><span class="mut zaman-not">${HIZMET.find(h=>h[0]===f.tur)?.[2]||''}${ek}</span>`}
 // adresler girilmeden önce motorun başlangıç fiyatı görünür
 const kartFiyati=t=>S.fiyatlar?.[t]?.ucret!=null?tl(S.fiyatlar[t].ucret):form().arac==='araba'&&t!=='oncelikli'?'':baslangic(t==='ileri'?'standart':t)+'+';
 // yeniden çizimde kaydırma yeri korunur, seçili kart görünür kalır
