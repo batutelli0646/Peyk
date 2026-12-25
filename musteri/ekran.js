@@ -16,6 +16,6 @@ function durakSatir(d,i,n){if(acikMi(i))return durakKart(d,i,n).replace(/<\/div>
   const ad=i?'Teslimat adresi'+(n>2?' '+i:''):'Alım adresi',ozet_=[d.adres,d.mahalle,d.ilce].filter(Boolean).join(', ');
   return `<button class="adres-satir" data-a="durakac" data-id="${i}"><i class="${i?'son':''}"></i><span><small>${ad}</small><b>${esc(ozet_||'Adres yaz ya da haritadan seç')}</b>${d.tel&&ozet_?`<small>${esc([d.ad,d.tel].filter(Boolean).join(' · '))}</small>`:''}</span></button>`}
 function zamanKartlari(){const f=form(),y=S.ayar;
-  const alt={standart:'Kurye aldıktan sonra 3 saat',oncelikli:'Kurye aldıktan sonra 60 dk · yalnız motor',aynigun:'13:00’e kadar ver, 18:00’e kadar teslim · %'+y.aynigun_indirim+' indirimli',ileri:'Gün ve saati sen seç'};
+  const alt={standart:'Kurye aldıktan sonra 3 saat',oncelikli:'Kurye aldıktan sonra 60 dk · yalnız motor',aynigun:'13:00’e kadar ver, 18:00’e kadar teslim · %'+(form().arac==='araba'?y.aynigun_indirim_araba??y.aynigun_indirim:y.aynigun_indirim)+' indirimli',ileri:'Gün ve saati sen seç'};
   return `<div class="zaman">${HIZMET.map(([t,ad])=>`<button class="${f.tur===t?'on':''}" data-a="sec" data-id="tur:${t}"><span><b>${t==='standart'?'3 saat içinde':ad}</b><small>${alt[t]}</small></span><strong id="fy-${t}">${kartFiyati(t)}</strong></button>`).join('')}</div>`}
 const kartFiyati=t=>S.fiyatlar?.[t]?.ucret!=null?tl(S.fiyatlar[t].ucret):'';
