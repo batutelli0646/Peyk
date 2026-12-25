@@ -14,3 +14,4 @@
 .bolum[data-b^="kr:"]>div>.card{border:0;padding:0}.bolum[data-b^="kr:"]>div>.card>.row:first-child{display:none}
 .secim.cipler button{min-height:40px}
 #asonuc{display:flex;flex-direction:column;gap:6px;flex-shrink:0}#asonuc:empty,.pano[hidden]{display:none}
+.cipler.sar{flex-wrap:wrap}input[type=color]{height:40px;padding:2px}

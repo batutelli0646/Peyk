@@ -36,5 +36,5 @@ function ozetPanel(){
 <div class="card" style="background:#12372A;color:#fff"><span>${buAd}: komisyon</span><span class="big">${tl(bu.komisyon)}</span><span>${bu.teslim} teslim · ciro ${tl(bu.ciro)}</span></div>
 <div class="card">${sutun('',buAd,onAd)}${[['Gelen iş','gelen'],['Teslim','teslim'],['İptal','iptal'],['Ciro','ciro'],['Komisyon','komisyon']].map(([t,k])=>{const f=k==='ciro'||k==='komisyon'?tl:x=>x;return sutun(t,f(bu[k]),f(once[k]))}).join('')}</div>
 <div class="two"><div class="card"><span class="mut">Bekleyen</span><b class="big">${bekleyen.length}</b></div><div class="card"><span class="mut">Yolda</span><b class="big">${l.filter(o=>['kabul','alindi'].includes(o.durum)).length}</b></div></div>
-<div class="card">${row('Müsait kurye',kur.filter(k=>k.onay&&k.musait&&!k.silindi).length+' / '+kur.filter(k=>k.onay&&!k.silindi).length)}${veresiye.length?row('İşletmelerden alacak',tl(veresiye.reduce((t,o)=>t+o.ucret,0))):''}</div>`;
+<div class="card">${row('Müsait kurye',kur.filter(k=>k.onay&&k.musait&&!k.silindi).length+' / '+kur.filter(k=>k.onay&&!k.silindi).length)}${(a=>a>0?row('İşletmelerden alacak',tl(a)):'')(veresiye.reduce((t,o)=>t+o.ucret,0)+S.isletme.reduce((t,i)=>t+cariEk(i.kullanici),0))}</div>`;
 }

@@ -36,7 +36,7 @@ function ozetListe(l){const bugun=new Date().toLocaleDateString('sv',{timeZone:'
 // özet listesi: her iş tek satır, dokununca açılır; yoldaki işler açık gelir
 function isSatiri(o){const suren=['kabul','alindi'].includes(o.durum);return bolum('i:'+o.id,`${tl(o.ucret)} <span class="mut">No. ${o.id}</span>`,`${o.durum==='teslim'&&o.teslim_zamani?`<span class="mut">Teslim: ${zaman(o.teslim_zamani)}</span>`:''}${rota(o)}<span class="mut">${ozet(o)}</span>${suren?`<div class="two">${btn('iptal',S.draft.iptal===o.id?'Emin misin?':'İptal',0,o.id)}${btn('bitti','Teslim edildi',1,o.id)}</div>`:''}${duzenleDugme(o)}`,`${DURUM[o.durum]}${o.kurye_ad?' · '+esc(o.kurye_ad):''}`,suren)}
 const APP={ad:'yonetici',
-async ek(){const[r,b,y,p,g,tk]=await Promise.all([sb.from('kurye_bilgi').select('*'),hepsi('birakma','id'),hepsi('bakiye_yukleme','id'),hepsi('puan','siparis_id'),sb.rpc('gizli_teller'),hepsi('tekrar','id')]);S.tekrarlar=tk.data||[];S.bilgi=r.data||[];S.birakma=b.data||[];S.yukleme=y.data||[];S.puanlar=p.data||[];S.gizli=g.data||{};S.belge=(await sb.rpc('belge_ozet')).data||[];S.islemler=(await sb.rpc('islemler')).data||[]},
+async ek(){const[r,b,y,p,g,tk,ch,dy,sb_,pn]=await Promise.all([sb.from('kurye_bilgi').select('*'),hepsi('birakma','id'),hepsi('bakiye_yukleme','id'),hepsi('puan','siparis_id'),sb.rpc('gizli_teller'),hepsi('tekrar','id'),hepsi('cari_hareket','id'),hepsi('duyuru','id'),hepsi('sablon','id'),sb.from('pano').select('*')]);S.tekrarlar=tk.data||[];S.cari=ch.data||[];S.duyurular=dy.data||[];S.sablon=sb_.data||[];S.panolar=pn.data||[];S.bilgi=r.data||[];S.birakma=b.data||[];S.yukleme=y.data||[];S.puanlar=p.data||[];S.gizli=g.data||{};S.belge=(await sb.rpc('belge_ozet')).data||[];S.islemler=(await sb.rpc('islemler')).data||[]},
 tab:'ozet',renk:'#9ACD32',logo:['#fff','#9ACD32'],hos:['#12372A','#9ACD32'],rozet:'YÖNETİCİ',tekGiris:1,slogan:'Operasyonu tek ekrandan yönet.',nav:[['ozet','home','Özet'],['atama','map','İşler'],['kurye','user','Kuryeler'],['destek','chat','Destek'],['ayar','ayar','Ayarlar']],
 kapi(){if(S.me.rol!=='yonetici')return `<h1>Bu hesap henüz yönetici değil.</h1><span class="mut">Supabase SQL Editor'da yetki satırını çalıştır, sonra aşağıdan yeniden kontrol et.</span>`},
 sonra(){canliTak()},
@@ -58,6 +58,7 @@ async islem(a,id){
 if(a==='gerial'){if(S.draft.gerial!==+id)S.draft.gerial=+id;else{delete S.draft.gerial;await cagir('geri_al',{p_islem:+id},'Geri alındı')}return}
 if(a==='donem')S.draft.donem=id;
 if(a==='mtab')S.draft.mtab=id;
+await yayinIslem(a,id);
 if(a==='engel'){if(S.draft.engel!==id)S.draft.engel=id;else{delete S.draft.engel;const e=!S.profil.find(p=>p.id===id)?.engelli;await cagir('musteri_engelle',{p_id:id,p_engel:e},e?'Müşteri engellendi':'Engel kaldırıldı')}}
 if(a==='tekrarsil'){if(S.draft.tsil!==+id)S.draft.tsil=+id;else{delete S.draft.tsil;await cagir('tekrar_sil',{p_id:+id},'Tekrar durduruldu')}}
 if(a==='belgered'){if(S.draft.bred!==id)S.draft.bred=id;else{delete S.draft.bred;const[k,t]=id.split(':');await cagir('belge_reddet',{p_kurye:k,p_tur:t},'Belge reddedildi, kuryeden yeniden istendi')}}
@@ -78,7 +79,7 @@ if(a==='ekle'){const f=S.draft.y||{};if(!f.who?.trim()||!f.a1?.trim()||!f.a2?.tr
 if(a==='onayla'||a==='kapat')await cagir('kurye_onay',{p_id:id,p_onay:a==='onayla'});
 if(a==='arac'){const[k,v]=id.split(':');await cagir('kurye_arac',{p_id:k,p_arac:v})}
 if(a==='yukle'){const n=tamSayi(val('yk.'+id));if(n===null)return toast(SAYI_HATA);if(!n)return toast('Tutar yaz');const r=await cagir('bakiye_yukle',{p_kurye:id,p_tutar:n},'Bakiye güncellendi');if(!r.error)delete S.draft.yk?.[id]}
-if(a==='tahsilis'){if(S.draft.tahsil!==id)S.draft.tahsil=id;else{delete S.draft.tahsil;await cagir('isletme_tahsil',{p_musteri:id,p_son:Math.max(...S.siparis.filter(o=>o.musteri===id&&o.durum==='teslim').map(o=>o.id))},'İşaretlendi')}}
+if(a==='tahsilis'){if(S.draft.tahsil!==id)S.draft.tahsil=id;else{delete S.draft.tahsil;await cagir('isletme_tahsil',{p_musteri:id,p_son:Math.max(0,...S.siparis.filter(o=>o.musteri===id&&o.durum==='teslim').map(o=>o.id))},'İşaretlendi')}}
 if(a==='isonay'||a==='red')await cagir('isletme_karar',{p_id:id,p_onay:a==='isonay'},'Kaydedildi');
 if(a==='kodekle'){const k=S.draft.k||{};if([k.yuzde,k.tavan].some(x=>String(x||'').trim()&&tamSayi(x)===null))return toast(SAYI_HATA);const r=await cagir('indirim_kaydet',{p_kod:k.kod||'',p_yuzde:tamSayi(k.yuzde)||0,p_tavan:tamSayi(k.tavan)||100,p_ilk:!!k.ilk,p_aktif:true},'Kod oluşturuldu');if(!r.error)delete S.draft.k}
 if(a==='kodac'){const i=S.indirim.find(x=>x.kod===id);await cagir('indirim_kaydet',{p_kod:i.kod,p_yuzde:i.yuzde,p_tavan:i.tavan,p_ilk:i.ilk_gonderi,p_aktif:!i.aktif})}
@@ -95,9 +96,11 @@ if(a==='ayar'){if([...Object.values(S.draft.a||{}),...Object.values(S.draft.g||{
 <script src="../bildirim.js"></script>
 <script src="../ses.js"></script>
 <script src="../metinler.js"></script>
+<script src="../duyuru.js"></script>
 <script src="yeni-ekran.js"></script>
 <script src="cari.js"></script>
 <script src="mobil.js"></script>
+<script src="yayin.js"></script>
 <script src="masaustu.js"></script>
 <script src="masaustu-sayfa.js"></script>
 <script src="../ortak.js"></script>

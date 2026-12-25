@@ -3,7 +3,7 @@
 const suren=o=>['kabul','alindi'].includes(o.durum);
 const bugunMu=t=>t&&gunu(t)===gunu(Date.now());
 const kuryeHepsi=()=>S.profil.filter(p=>p.rol==='kurye'&&!p.silindi);
-const alacakli=()=>S.isletme.map(i=>({i,l:S.siparis.filter(o=>o.musteri===i.kullanici&&o.veresiye&&o.durum==='teslim'&&!o.tahsil_zamani)})).filter(x=>x.l.length);
+const alacakli=()=>S.isletme.map(i=>{const l=S.siparis.filter(o=>o.musteri===i.kullanici&&o.veresiye&&o.durum==='teslim'&&!o.tahsil_zamani);return{i,l,tutar:l.reduce((t,o)=>t+o.ucret,0)+cariEk(i.kullanici)}}).filter(x=>x.tutar>0);
 const gecikme=o=>Math.floor((Date.now()-(o.planli?Date.parse(o.planli)-3600000:Date.parse(o.olusturma)))/60000);
 const ilceler=o=>{const d=duraklar(o);return d.length?esc(d[0].ilce)+' → '+esc(d[d.length-1].ilce):'-'};
 const git=(hedef,yazi,sinif='')=>`<button class="${sinif}" data-a="alt" data-id="${hedef}">${yazi}</button>`;
@@ -12,13 +12,14 @@ const mgeri=(t,sag='')=>`<header><div><h1>${t}</h1></div>${sag||logo(APP.logo[0]
 // 1 · yapılacaklar
 function yapilacaklar(){const son={};for(const m of S.mesaj)son[m.kullanici]=m;const l=[];
   for(const o of acilKuryesiz())l.push(['k','Acil iş: motorlu kurye yok','#'+o.id+' · '+ilceler(o)+' · '+tl(o.ucret),'alt','is:'+o.id,'Gör']);
-  for(const o of S.siparis.filter(o=>o.durum==='bekliyor'&&gecikme(o)>15))l.push(['k',gecikme(o)+' dakikadır alınmadı','#'+o.id+' · '+ilceler(o)+' · '+tl(o.ucret),'alt','is:'+o.id,'Ata']);
+  for(const o of S.siparis.filter(o=>o.durum==='bekliyor'&&gecikme(o)>=15))l.push(['k',gecikme(o)+' dakikadır alınmadı','#'+o.id+' · '+ilceler(o)+' · '+tl(o.ucret),'alt','is:'+o.id,'Ata']);
   for(const m of Object.values(son).filter(m=>!m.destekten))l.push(['k','Destek mesajı',esc((S.profil.find(p=>p.id===m.kullanici)?.ad||'?')+': '+m.metin.slice(0,40)),'alt','s:'+m.kullanici,'Yanıtla']);
   for(const k of kuryeHepsi().filter(k=>!k.onay&&belgeTamam(k)))l.push(['s','Kurye başvurusu',esc(k.ad)+' · belgeler tamam','alt','k:'+k.id,'İncele']);
   for(const i of S.isletme.filter(i=>i.durum==='bekliyor'))l.push(['s','İşletme başvurusu',esc(i.unvan),'alt','isl:'+i.kullanici,'İncele']);
   for(const p of S.profil.filter(p=>p.silme_talebi&&!p.veri_silindi&&!p.saklandi&&!p.silinecek))l.push(['s','Silinen hesap: karar ver',esc(p.ad),'sekme','destek','Gör']);
-  for(const k of kuryeHepsi().filter(k=>bakiye(k.id)<0))l.push(['s','Komisyon borcu',esc(k.ad)+' · '+tl(-bakiye(k.id)),'alt','k:'+k.id,'Gör']);
-  const a=alacakli();if(a.length)l.push(['y','İşletme tahsilatı',a.length+' işletme · '+tl(a.reduce((t,x)=>t+x.l.reduce((u,o)=>u+o.ucret,0),0)),'sekme','para','Gör']);
+  for(const k of kuryeHepsi().filter(k=>bakiye(k.id)<0))l.push(['s',bakiye(k.id)<=-80?'Bakiye sınıra yaklaştı':'Komisyon borcu',esc(k.ad)+' · '+tl(-bakiye(k.id)),'alt','k:'+k.id,'Gör']);
+  for(const p of (S.puan||[]).filter(p=>p.yildiz<=2&&Date.now()-Date.parse(p.zaman)<3*864e5))l.push(['k','Düşük puan · '+p.yildiz+'★',esc((S.profil.find(x=>x.id===p.kurye)?.ad||'?')+(p.yorum?': '+p.yorum.slice(0,40):'')),'alt','k:'+p.kurye,'Gör']);
+  const a=alacakli();if(a.length)l.push(['y','İşletme tahsilatı',a.length+' işletme · '+tl(a.reduce((t,x)=>t+x.tutar,0)),'sekme','para','Gör']);
   return l.map(([r,a,b,tur,hedef,yazi])=>`<div class="yap ${r}"><div><b>${a}</b><span class="mut">${b}</span></div><button ${tur==='alt'?`data-a="alt" data-id="${hedef}"`:`data-tab="${hedef}"`}>${yazi}</button></div>`).join('')}
 
 const icNot=()=>`<details class="card"><summary>Gizlilik ve veri güvenliği notu</summary>${metinKarti(METIN.yonetici)}</details>`;
@@ -57,9 +58,9 @@ function kuryeEkran(){const f=S.draft.kf||'hepsi',l=kuryeHepsi().filter(k=>f==='
 
 // 8 · kasa
 function paraEkran(){const hafta=donemOzeti(S.siparis,donemler('hafta')[0][1]),al=alacakli(),borc=kuryeHepsi().filter(k=>bakiye(k.id)<0),ode=kuryeHepsi().filter(k=>bakiye(k.id)>0),
-  t=al.reduce((x,a)=>x+a.l.reduce((u,o)=>u+o.ucret,0),0)-borc.reduce((x,k)=>x+bakiye(k.id),0),satir=(a,b,d,r)=>`<div class="yap ${r}"><div><b>${a}</b><span class="mut">${b}</span></div>${d}</div>`;
+  t=al.reduce((x,a)=>x+a.tutar,0)-borc.reduce((x,k)=>x+bakiye(k.id),0),satir=(a,b,d,r)=>`<div class="yap ${r}"><div><b>${a}</b><span class="mut">${b}</span></div>${d}</div>`;
   return mgeri('Para')+`<main>${sonIslem()}<div class="mhero"><span>Bu hafta komisyon</span><b>${bakiyeYaz(hafta.komisyon)}</b><span>ciro ${tl(hafta.ciro)} · ${hafta.teslim} teslim</span></div>
-  <b>Alınacaklar · ${tl(t)}</b>${al.map(({i,l})=>satir(esc(i.unvan),l.length+' iş · '+tl(l.reduce((u,o)=>u+o.ucret,0))+' · en eski '+zaman(l[0].teslim_zamani),btn('tahsilis',S.draft.tahsil===i.kullanici?'Aldın mı?':'Ödeme alındı',0,i.kullanici),'y')).join('')}${borc.map(k=>satir(esc(k.ad),'Komisyon borcu',git('k:'+k.id,tl(-bakiye(k.id))),'k')).join('')||(al.length?'':bos('Alacak yok.'))}
+  <b>Alınacaklar · ${tl(t)}</b>${al.map(({i,l,tutar})=>satir(esc(i.unvan),l.length+' iş · '+tl(tutar)+(l.length?' · en eski '+zaman(l[0].teslim_zamani):''),btn('tahsilis',S.draft.tahsil===i.kullanici?'Aldın mı?':'Ödeme alındı',0,i.kullanici),'y')).join('')}${borc.map(k=>satir(esc(k.ad),'Komisyon borcu',git('k:'+k.id,tl(-bakiye(k.id))),'k')).join('')||(al.length?'':bos('Alacak yok.'))}
   <b>Kuryelere ödenecek · ${tl(ode.reduce((x,k)=>x+bakiye(k.id),0))}</b>${ode.map(k=>satir(esc(k.ad),'Bakiye',git('k:'+k.id,tl(bakiye(k.id))),'s')).join('')||bos('Ödeme yok.')}</main>`}
 
 // 10 · telefonla iş girişi
@@ -82,12 +83,14 @@ function yeniEkran(){const f=S.draft.y||{},tur=f.tur||'standart',es=eskiMusteri(
   ${btn('ekle','İşi oluştur',1)}</main>`}
 
 const masaEkran=APP.ekran,masaIslem=APP.islem,masaSonra=APP.sonra;
-APP.nav=[['ozet','home','Ana'],['ara','ara','Arama'],['menu','list','Menü']];
+APP.nav=[['ozet','home','Ana'],['ara','ara','Arama'],['duyuru','duyuru','Duyurular'],['menu','list','Menü']];
 const masaDegisti=APP.degisti;
 APP.degisti=()=>{const e=$('asonuc');if(!PC.matches&&e&&!S.alt){const q=String(val('ara')).trim();e.innerHTML=aramaSonuc()||(S.tab==='ara'?'<span class="mut">Aramak için yazmaya başla.</span>':'');document.querySelectorAll('.pano,.pano+span').forEach(x=>x.hidden=!!q)}if(!PC.matches&&S.alt==='yeni')fiyatBak();masaDegisti&&masaDegisti()};
 APP.ekran=()=>{if(PC.matches)return masaEkran();
   if(S.alt==='harita'){S.alt='';S.tab='harita'}
   if(S.alt==='yeni')return yeniEkran();
+  if(S.alt==='karne')return karneEkran();
+  if(S.tab==='duyuru'&&!S.alt)return duyuruEkran();
   if(S.alt.startsWith('isl:'))return isletmeEkran(S.alt.slice(4));
   if(S.alt.startsWith('is:'))return isEkran(+S.alt.slice(3));
   if(S.alt)return masaEkran();
