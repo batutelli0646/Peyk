@@ -61,7 +61,7 @@ function draw(zorla){
   const e=document.activeElement;if(!zorla&&e&&/INPUT|SELECT|TEXTAREA/.test(e.tagName)&&e.type!=='checkbox')return;
   son=h;$('app').innerHTML=h;APP.sonra&&APP.sonra();
 }
-let yukluyor=false;
+let yukluyor=null;
 // sunucu tek seferde en çok 1000 satır verir: hepsi parça parça okunur
 async function hepsi(tablo,sirala){let l=[];for(let i=0;;i+=1000){const r=await sb.from(tablo).select('*').order(sirala).range(i,i+999);if(r.error)return r;l=l.concat(r.data);if(r.data.length<1000)return{data:l}}}
 // Açılışta, kendi işleminden sonra ve 5 dakikada bir her şey; arada yalnız değişen kayıtlar okunur
@@ -77,32 +77,41 @@ async function degisenler(){
     for(const x of r[i].data)if(m.get(x.id)?.degisti!==x.degisti){m.set(x.id,x);yeni=true}
     if(yeni)S[n]=[...m.values()].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);return yeni});
 }
+// Aynı anda tek okuma: arka plan turu atlanır, işlem sonrası okuma sırasını bekler
 async function yukle(tam){
-  if(!S.oturum||yukluyor)return;yukluyor=true;
+  if(!S.oturum||(yukluyor&&!tam))return;
+  while(yukluyor)await yukluyor;
+  yukluyor=oku(tam);
+  try{await yukluyor}finally{yukluyor=null}
+}
+async function oku(tam){
   try{
     let degisen=null;
-    if(!tam&&S.me&&Date.now()-sonTam<300000)degisen=await degisenler();
+    if((tam==='hizli'||(!tam&&Date.now()-sonTam<300000))&&S.me)degisen=await degisenler();
     // profil değiştiyse (onay, bakiye, başvuru) yan tablolar için tam okuma
     if(degisen&&!degisen.includes('profil')){
-      if(APP.ek&&degisen.includes('siparis'))await APP.ek();else if(APP.her)await APP.her();
+      if(APP.ek&&(tam==='hizli'||degisen.includes('siparis')))await APP.ek();else if(APP.her)await APP.her();
       if(degisen.length){const onceki=S.me;if(onceki&&APP.yeni)APP.yeni()}else if(APP.her&&APP.yeni)APP.yeni();
     }else{
       const t=[['profil','id'],['siparis','id'],['durak','id'],['ilce','ad'],['ayar','id'],['mesaj','id'],['isletme','kullanici'],['indirim','kod']];
-      const r=await Promise.all(t.map(([n,o])=>hepsi(n,o)));
+      // ana tablolar, yan tablolar ve bildirim durumu aynı anda okunur
+      const[r]=await Promise.all([Promise.all(t.map(([n,o])=>hepsi(n,o))),APP.ek&&APP.ek(),window.aboneMi&&aboneMi()]);
       const hata=r.find(x=>x.error);if(hata)throw hata.error;
       if(!S.oturum)return;
       const[p,s,d,i,a,m,is,ind]=r.map(x=>x.data);
-      if(APP.ek)await APP.ek();
-      if(window.aboneMi)await aboneMi();
       Object.assign(S,{profil:p,siparis:s,durak:d,ilce:i,ayar:a[0],mesaj:m,isletme:is,indirim:ind});
       sonTam=Date.now();
       const onceki=S.me;S.me=p.find(x=>x.id===S.oturum.user.id)||null;S.hata=S.me?'':'Profil bulunamadı: kurulum metni kayıttan önce çalıştırılmalı.';
       if(onceki&&APP.yeni)APP.yeni();
     }
   }catch(e){S.hata=/does not exist|schema cache|Could not find/i.test(e.message)?'Veritabanı güncellemesi bekleniyor: birkaç dakika sonra tekrar dene.':'Sunucuya ulaşılamadı: '+cevir(e);if(S.me)toast(S.hata)}
-  finally{yukluyor=false;draw()}
+  finally{draw()}
 }
-async function cagir(ad,p,ok){const{data,error}=await sb.rpc(ad,p);if(error){toast(cevir(error));return{error}}if(ok)toast(ok);await yukle(true);draw(true);return{data}}
+// Bu işlemlerden sonra yalnız değişenler okunup ekran hemen güncellenir; tam okuma arkadan gelir.
+// İş alma/bırakma gibi görünen kayıtları değiştirenler ve ayar işlemleri tam okumayı bekler.
+const HIZLI=['yeni_gonderi','iptal_et','vardim','durak_tamamla','mesaj_gonder','puan_ver','adres_kaydet','adres_sil','tekrar_ekle','tekrar_sil','musaitlik','belge_yukle','kurye_arac_sec','kurye_bilgi_kaydet'];
+async function cagir(ad,p,ok){const{data,error}=await sb.rpc(ad,p);if(error){toast(cevir(error));return{error}}if(ok)toast(ok);
+  const h=HIZLI.includes(ad);await yukle(h?'hizli':true);draw(true);if(h)yukle(true);return{data}}
 
 // iPhone'da basılma animasyonu (:active) ancak dokunma dinleyicisi varken çalışır
 document.addEventListener('touchstart',()=>{},{passive:true});
