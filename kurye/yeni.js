@@ -1,4 +1,4 @@
-// Yeni kurye ekranları: sık liste satırı, sıradaki adım, sürüş modu, rota ve kazanç
+// Yeni kurye ekranları: sık liste satırı, sıradaki adım, rota ve kazanç
 const net=o=>o.ucret-o.komisyon;
 const ilceYolu=o=>{const l=noktalar(o);return l.length?esc(l[0].ilce)+' → '+esc(l.at(-1).ilce):'Adres bilgisi yok'};
 const telLink=d=>d.tel?`<a class="btn" href="tel:${esc(d.tel.replace(/[^\d+]/g,''))}">${d.sira?'Alıcıyı ara':'Göndericiyi ara'}</a>`:'';
@@ -24,12 +24,6 @@ function adimEkran(o){const l=duraklar(o),sira=l.find(d=>!d.bitis);
   <span class="mut">Müşteri seni haritada görebilsin diye uygulama açık kalsın.</span>
   <div class="dip sabit"><div class="row"><span class="mut">${sonYazi(o)}</span></div>${sira&&!sira.varis?btn('vardim','Adrese vardım',1,sira.id):''}</div>`}
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset?.b){(S.draft.ac||={})[d.dataset.b]=d.open}},true);
-
-// 7 · eldivenle sürüş: koyu zemin, üç dev düğme
-function surusEkran(o){const d=duraklar(o).find(x=>!x.bitis);if(!d)return'';
-  return `<div id="surus"><div class="row"><b>#${o.id} · ${turBilgi(o.tur)[0]}</b>${sayac(o)}</div>
-  <div class="hedef"><span>${d.sira?'Teslimat':'Alım'}</span><h1>${esc(d.ilce)}</h1><b>${esc([d.adres,d.bina&&'No '+d.bina,d.kat&&'Kat '+d.kat,d.daire&&'Daire '+d.daire].filter(Boolean).join(', '))}</b>${d.ad?`<span>${esc(d.ad)}</span>`:''}${d.talimat?`<span>Not: ${esc(d.talimat)}</span>`:''}</div>
-  <div class="devler">${tarif(d)}${telLink(d)}${d.varis?btn('surusbit','Teslim adımına geç',1):btn('vardim','Vardım',1,d.id)}${btn('surusbit','Kapat')}</div></div>`}
 
 // 6 · rota: tüm aktif işlerin kalan durakları; bir işin durakları kendi sırasını korur
 function rotaSirasi(){const kuyruk=aktifler().map(o=>({o,l:duraklar(o).filter(d=>!d.bitis)})).filter(x=>x.l.length),s=[];let yer=S.konum;

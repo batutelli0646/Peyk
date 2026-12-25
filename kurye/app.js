@@ -13,7 +13,7 @@ function fotoCek(id){fotoGirdi?.remove();const g=fotoGirdi=document.createElemen
     im.onerror=()=>toast('Fotoğraf okunamadı');im.src=u};
   document.body.append(g);g.click()}
 const APP={ad:'kurye',tab:'ana',renk:'#3F6212',logo:['#12372A','#fff'],hos:['#12372A','#fff'],zemin:'background:#9ACD32',rozet:'KURYE',slogan:'Kendi işinin kuryesi ol.',
-nav:[['ana','home','Ana'],['isler','box','İşler'],['rotam','map','Rotam'],['kazanc','wallet','Kazanç'],['profil','user','Profil']],
+get nav(){return surusMod?[['ana','home','Ana'],['isler','box','İşler'],['rotam','map','Rota'],['profil','list','Daha']]:[['ana','home','Ana'],['isler','box','İşler'],['rotam','map','Rotam'],['kazanc','wallet','Kazanç'],['profil','user','Profil']]},
 navEk:()=>`<button class="anahtar ${S.me.musait?'on':''}" data-a="musait" aria-pressed="${S.me.musait}"><i></i>${S.me.musait?'Çevrimiçi':'Çevrimdışı'}</button>`,
 kapi(){if(S.me.rol!=='kurye')return `<h1>Bu hesap kurye değil.</h1><span class="mut">Çıkış yapıp başka bir e-postayla "Kurye olarak başvur" de.</span>`;if(!S.me.onay)return onayBekle()},
 async ek(){const r=await Promise.all([sb.rpc('havuz'),hepsi('birakma','id'),sb.from('kurye_bilgi').select('*'),sb.rpc('belge_ozet'),hepsi('bakiye_yukleme','id'),sb.rpc('puan_ortalamam')]);const h=r.find(x=>x.error);if(h)throw h.error;
@@ -24,7 +24,7 @@ yeni(){const is=aktifler().map(o=>o.id);for(const id of onceAktif||[])if(S.sipar
   const l=(S.havuz||[]).map(o=>o.id);if(gorulen&&S.me.musait&&l.some(x=>!gorulen.has(x))){toast('Yeni iş var');sesCal('K');navigator.vibrate&&navigator.vibrate(300)}gorulen=new Set([...(gorulen||[]),...l])},
 haritaVerisi:()=>haritaBilgi(),
 yenilendi:()=>S.me.musait?'Yenilendi · '+(S.havuz||[]).length+' açık iş':'Yenilendi · çevrimdışısın',
-sonra(){haritaTak();panelSonra();document.body.classList.toggle('anasayfa',S.tab==='ana'&&!S.alt&&!S.surus)},
+sonra(){haritaTak();panelSonra();const sm=surusAnda();document.body.classList.toggle('surus',sm);document.body.classList.toggle('anasayfa',S.tab==='ana'&&!S.alt&&!sm);surusSigdir()},
 degisti(){if(S.me)kanitSakla()},
 ekran(){kanitOku();S.sekme??='bekleyen';const a=S.alt;
   if(a.startsWith('is:'))return ayrinti(+a.slice(3));
@@ -35,13 +35,14 @@ ekran(){kanitOku();S.sekme??='bekleyen';const a=S.alt;
   if(a==='cuzdan')return cuzdan();
   if(a==='kimlik')return kimlik();
   if(a)return ayarEkran(a)||'';
-  const s=S.surus&&aktifler().find(o=>o.id===S.surus);return (s?surusEkran(s):'')+{ana:kuryeAna,isler:gonderiEkran,rotam:rotamEkran,kazanc:kazancEkran,profil:profilEkran}[S.tab]()},
+  return {ana:()=>surusAnda()?surusEkran(surusIsi()):kuryeAna(),isler:gonderiEkran,rotam:rotamEkran,kazanc:kazancEkran,profil:profilEkran}[S.tab]()},
 async islem(a,id){
   if(a!=='listeal')delete S.draft.al;
   if(a==='sekme'){S.sekme=id;S.harita=false}
   else if(a==='listeal'){if(S.draft.al!==+id)S.draft.al=+id;else{delete S.draft.al;await APP.islem('basvur',id)}}
-  else if(a==='surus'){S.surus=acikIs()?.id;scrollTo(0,0)}
-  else if(a==='surusbit')S.surus=0;
+  else if(a==='surus'){surusAyarla(true);S.surus=acikIs()?.id;S.tab='ana';S.alt='';konumAl();scrollTo(0,0)}
+  else if(a==='surusbit'){surusAyarla(false);S.surus=0;scrollTo(0,0)}
+  else if(a==='surusayar'){surusAyarla(!surusMod);S.surus=0}
   else if(a==='adimharita'){S.adimHarita=!S.adimHarita;S.panelKucuk=false;scrollTo(0,0)}
   else if(a==='rotaac'){S.tab='isler';S.alt='';S.sekme='aktif';S.isAcik=+id;S.adimHarita=false;scrollTo(0,0)}
   else if(a==='isac'){S.isAcik=+id;S.panelKucuk=false}

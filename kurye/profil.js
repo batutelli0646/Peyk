@@ -22,7 +22,7 @@ const cezalar=()=>(S.birakma||[]).filter(b=>b.kurye===S.me.id&&b.ceza>0);
 function profilEkran(){return `<div class="ust"><h1>Profil</h1></div><main class="is">
 <div class="kim">${basHarf()}<div><b style="font-size:17px">${esc(S.me.ad)}</b><br><span class="mut">${S.me.arac==='araba'?'Arabalı':'Motorlu'} kurye · ${kimNo()}</span></div></div>
 <div class="kutular">${[['kimlik','kart','Kimlik'],['cuzdan','wallet','Cüzdan']].map(([k,i,t])=>`<button data-a="alt" data-id="${k}">${ikon(i)}${t}</button>`).join('')}</div>
-${bildirimKutu()}${S.puan?.adet?`<div class="card">${row('Ortalama puanın','★ '+S.puan.ort+' ('+S.puan.adet+')')}</div>`:''}${menu([['destek','Destek'],['bilgi','Bilgi ve kurallar'],['ayarlar','Ayarlar']])}</main>`}
+${bildirimKutu()}${S.puan?.adet?`<div class="card">${row('Ortalama puanın','★ '+S.puan.ort+' ('+S.puan.adet+')')}</div>`:''}${surusMod?'<button class="btn" data-tab="kazanc">Kazanç</button>':''}${menu([['destek','Destek'],['bilgi','Bilgi ve kurallar'],['ayarlar','Ayarlar']])}</main>`}
 
 function istatistik(){const k=S.donem||'ay',d=donem(k),gun=Math.max(0,Math.floor((Date.now()-new Date(S.me.olusturma))/864e5));
   const aylar=[...Array(6)].map((_,i)=>{const t=new Date(gunKey(Date.now()).slice(0,7)+'-15T12:00:00+03:00');t.setUTCMonth(t.getUTCMonth()-5+i);const a=gunKey(t).slice(0,7);return{ad:t.toLocaleDateString('tr-TR',{month:'short'}),v:toplam(bitenler().filter(o=>gunKey(o.teslim_zamani||o.olusturma).startsWith(a)),o=>o.ucret)}}),en=Math.max(1,...aylar.map(a=>a.v));
@@ -42,7 +42,7 @@ function cuzdan(){let gun='';
 const kimlik=()=>geri('Kimlik')+`<main><div class="card kimlik"><b style="font-size:20px">peyk</b>${basHarf()}<b style="font-size:20px">${esc(S.me.ad)}</b><span class="mut">Kurye</span></div><div class="card">${row('Kimlik no',kimNo())}${row('Bölge','İstanbul')}${row('Telefon',esc(S.me.tel||'-'))}${row('Araç',S.me.arac==='araba'?'Araba':'Motor')}</div></main>`;
 
 function ayarEkran(alt){const b=(S.bilgi||[]).find(x=>x.kullanici===S.me.id)||{},geri_=t=>geriAlt(t,'ayarlar');
-  if(alt==='ayarlar')return geri('Ayarlar')+`<main>${menu([['kisisel','Kişisel bilgiler'],['adres','Adres bilgileri'],['vergi','Vergi bilgileri'],['iban','IBAN numarası'],['eposta','E-posta'],['sartlar','Şartlar ve KVKK'],['calisma','Çalışma şekli'],['belge','Belgelerim']])}<div class="card">${row('Şehir','İstanbul')}</div>${btn('cikis','Çıkış yap')}</main>`;
+  if(alt==='ayarlar')return geri('Ayarlar')+`<main>${menu([['kisisel','Kişisel bilgiler'],['adres','Adres bilgileri'],['vergi','Vergi bilgileri'],['iban','IBAN numarası'],['eposta','E-posta'],['sartlar','Şartlar ve KVKK'],['calisma','Çalışma şekli'],['belge','Belgelerim']])}${btn('surusayar','Sürüş modu: '+(surusMod?'Açık':'Kapalı'),surusMod)}<div class="card">${row('Şehir','İstanbul')}</div>${btn('cikis','Çıkış yap')}</main>`;
   if(alt==='kisisel')return geri_('Kişisel bilgiler')+`<main>${field('p_ad','Ad soyad',S.me.ad)}${field('p_tel','Telefon',S.me.tel,'inputmode="tel"')}${btn('kaydet','Kaydet',1)}${btn('hesapsil',S.draft.silOnay?'Emin misin? Hesabın kapanır, tekrar dokun':'Hesabımı sil')}</main>`;
   if(alt==='adres')return geri_('Adres bilgileri')+`<main>${btn('adressec','Haritadan seç / konumumu bul')}${field('b.adres','Açık adresin',b.adres)}${btn('bilgikaydet','Kaydet',1)}</main>`;
   if(alt==='vergi')return geri_('Vergi bilgileri')+`<main>${field('b.vergi_no','Vergi veya T.C. kimlik no',b.vergi_no,'inputmode="numeric" maxlength="11"')}${field('b.vergi_dairesi','Vergi dairesi',b.vergi_dairesi)}${btn('bilgikaydet','Kaydet',1)}</main>`;

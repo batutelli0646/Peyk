@@ -1,0 +1,22 @@
+/* sürüş modu */
+body.surus{background:#0B1F17}
+body.surus nav{background:#12372A;border-top:2px solid #9ACD3233}
+body.surus nav button,body.surus nav button[style]{color:#fff!important;font-size:15px;font-weight:800;min-height:64px}
+body.surus nav button[style*="color"]{color:#9ACD32!important}
+body.surus nav button svg{width:28px;height:28px}
+body.surus nav .anahtar{display:none}
+body.surus .serit{display:none}
+.sekran{box-sizing:border-box;width:100%;min-width:0;max-width:480px;margin:0 auto;min-height:calc(100dvh - 82px - env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px;padding:calc(14px + env(safe-area-inset-top)) 18px 18px;color:#fff;font-family:Figtree,system-ui,sans-serif}
+.sbas{display:flex;justify-content:space-between;align-items:center;font-size:22px;font-weight:800;color:#9ACD32}
+.sbas button{border:0;background:#1C4433;color:#fff;border-radius:99px;min-height:44px;padding:0 18px;font:700 15px Figtree,system-ui,sans-serif}
+.sekran .sayac{font-size:22px;color:#9ACD32}.sekran .sayac.gec{color:#FF9B8A}
+.sekran h1{margin:0;font-size:52px;line-height:1.05;color:#fff;overflow-wrap:anywhere}
+.sadres{font-size:28px;line-height:1.3}.sadres small{display:block;font-size:18px;color:#cfe0d6;margin-top:4px}
+.skm{min-width:0;display:flex;justify-content:space-between;gap:4px;white-space:nowrap;overflow:hidden;font-size:18px;font-weight:800;color:#9ACD32}
+.skm i{font-style:normal;color:#fff;opacity:.6}.skm .top{color:#fff}
+.stahsil{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px;border:3px solid #9ACD32;border-radius:18px;padding:12px 14px;font-size:22px}
+.stahsil b{font-size:34px}
+.sekran .stus{flex-shrink:0;display:flex;align-items:center;justify-content:center;height:72px;border-radius:18px;background:#1C4433;color:#fff;font-size:26px;font-weight:800;text-decoration:none}
+.sekran .stus.beyaz{margin-top:auto;background:#fff;color:#0B1F17}
+.kaydir{position:relative;flex-shrink:0;height:92px;box-sizing:border-box;border-radius:99px;background:#1C4433;border:3px solid #9ACD32;display:flex;align-items:center;justify-content:center;padding-left:70px;font-size:28px;font-weight:800;touch-action:none;user-select:none;-webkit-user-select:none}
+.kaydir i{position:absolute;left:6px;top:6px;width:74px;height:74px;border-radius:50%;background:#9ACD32;color:#0B1F17;display:flex;align-items:center;justify-content:center;font-size:48px;font-style:normal;cursor:grab}

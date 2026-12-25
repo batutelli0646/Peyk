@@ -12,12 +12,6 @@
 .adim>div{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0;overflow-wrap:anywhere}.adim.simdi>div>b{font-size:17px}
 details.card{display:block}details.card>summary{cursor:pointer;min-height:28px}details.card>*+*{margin-top:8px}
 .dip.sabit{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));background:#fff;margin:0 -12px;padding:8px 12px}
-/* sürüş modu */
-#surus{position:fixed;inset:0;z-index:2500;max-width:480px;margin:auto;background:#0B241B;color:#fff;display:flex;flex-direction:column;gap:12px;padding:calc(20px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom));overflow:auto}
-#surus .sayac{color:#9ACD32}#surus .sayac.gec{color:#FF9B8A}
-#surus .hedef{display:flex;flex-direction:column;gap:8px;margin-top:12px;font-size:17px}#surus h1{font-size:40px;line-height:1.1}#surus .hedef b{font-size:21px}
-#surus .devler{margin-top:auto;display:flex;flex-direction:column;gap:10px}
-#surus .btn{min-height:76px;border-radius:22px;font-size:22px;background:#1C4A3A;color:#fff;border:0}#surus a.btn:first-child{background:#fff;color:#12372A}#surus .btn.p{background:#9ACD32;color:#12372A}#surus .btn:last-child{min-height:48px;font-size:16px;background:transparent}
 /* rota */
 #yer.rotaharita{height:200px;min-height:0;border-radius:16px;overflow:hidden;flex-shrink:0;position:relative}
 .durak{display:flex;gap:10px;align-items:center;border:1px solid #E3E6E1;border-radius:14px;padding:8px 10px;flex-shrink:0}.durak.simdi{border:2px solid #12372A}
