@@ -2,7 +2,7 @@
 const PC=matchMedia('(min-width:1000px)');
 const pcSinif=()=>document.body.classList.toggle('pc',PC.matches);
 pcSinif();PC.addEventListener('change',()=>{pcSinif();draw(true)});
-const TEL_SEKME=['ozet','atama','kurye','destek','ayar','harita','para','rakam','menu'];
+const TEL_SEKME=['ozet','atama','kurye','destek','ayar','harita','para','rakam','menu','ara'];
 const MENU=[['ozet','home','Özet'],['operasyon','map','Harita'],['siparisler','box','Siparişler'],['atama','plus','Yeni iş'],['kurye','user','Kuryeler'],['belge','list','Belgeler'],['musteri','isyeri','Müşteri'],['komisyon','wallet','Para'],['rapor','grafik','Rapor'],['destek','chat','Destek'],['ayar','ayar','Ayar']];
 const kisiAd=id=>S.profil.find(p=>p.id===id)?.ad||'?';
 const kuryeler=()=>S.profil.filter(p=>p.rol==='kurye'&&!p.silindi);

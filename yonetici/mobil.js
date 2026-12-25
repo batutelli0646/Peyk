@@ -33,9 +33,21 @@ function rakamEkran(){const l=S.siparis,tur=S.draft.donem||'gun',[[buAd,buUy],[o
   <div class="card"><b>Saatlere göre iş</b><div class="saatler">${saatler.map((v,h)=>`<i title="${h}:00 · ${v}" style="height:${Math.round(v/en*100)}%"></i>`).join('')}</div><div class="row mut"><span>00</span><span>12</span><span>23</span></div></div>
   <div class="card">${row('En yoğun ilçe',ilce?esc(ilce[0])+' · '+ilce[1]:'-')}${row('En çok teslim',kurye?esc(kurye[0])+' · '+kurye[1]:'-')}</div></main>`}
 
+// arama: iş numarası, isim, telefon, ilçe ya da adres
+function aramaSonuc(){const q=String(val('ara')).trim().toLocaleLowerCase('tr');if(!q)return '';
+  const no=q.replace(/^#/,''),rakam=/^[\d\s+()#-]+$/.test(q)?q.replace(/\D/g,'').replace(/^90/,'0'):'',uy=s=>String(s||'').toLocaleLowerCase('tr').includes(q),tel=s=>rakam.length>=4&&String(s||'').replace(/\D/g,'').includes(rakam);
+  const isler=S.siparis.filter(o=>String(o.id)===no||uy(o.gonderen)||uy(o.kurye_ad)||duraklar(o).some(d=>uy(d.ad)||tel(d.tel)||uy(d.ilce)||uy(d.adres))).reverse(),
+    kisi=S.profil.filter(p=>!p.silindi&&p.rol!=='yonetici'&&(uy(p.ad)||tel(p.tel)));
+  const satir=(a,b,hedef)=>`<div class="yap"><div><b>${a}</b><span class="mut">${b}</span></div><button data-a="alt" data-id="${hedef}">Aç</button></div>`;
+  return (isler.length?`<b>İşler · ${isler.length}</b>`+isler.slice(0,30).map(o=>satir('#'+o.id+' · '+ilceler(o),DURUM[o.durum]+' · '+tl(o.ucret)+' · '+esc(o.gonderen||duraklar(o)[0]?.ad||''),'is:'+o.id)).join(''):'')
+    +(kisi.length?`<b>Kişiler · ${kisi.length}</b>`+kisi.slice(0,20).map(p=>satir(esc(p.ad),(p.rol==='kurye'?'Kurye':'Müşteri')+' · '+esc(p.tel||'-'),(p.rol==='kurye'?'k:':'m:')+p.id)).join(''):'')
+    ||bos('Sonuç yok.')}
+const aramaKutu=()=>field('ara','İş no, isim ya da telefon','','type="search"');
+const aramaEkran=()=>mgeri('Arama')+`<main>${aramaKutu()}<div id="asonuc">${aramaSonuc()||'<span class="mut">Aramak için yazmaya başla.</span>'}</div></main>`;
+
 // 4 · iş panosu
 function panoEkran(){const l=S.siparis.slice().reverse(),sut=(ad,liste)=>`<section class="sutun-m"><div class="row"><b>${ad}</b>${chip(liste.length)}</div>${liste.slice(0,S.draft.adet||20).map(isSatiri).join('')||'<span class="mut">İş yok.</span>'}${liste.length>(S.draft.adet||20)?btn('dahafazla','Daha fazla'):''}</section>`;
-  return mgeri('İşler',git('yeni','+ Yeni iş','ekle-d'))+`<main>${sonIslem()}<div class="pano">${sut('Bekleyen',l.filter(o=>o.durum==='bekliyor'))}${sut('Yolda',l.filter(suren))}${sut('Bugün biten',l.filter(o=>o.durum==='teslim'&&bugunMu(o.teslim_zamani)||o.durum==='iptal'&&bugunMu(o.olusturma)))}</div><span class="mut" style="text-align:center">Sütunlar arasında yana kaydır</span></main>`}
+  return mgeri('İşler',git('yeni','+ Yeni iş','ekle-d'))+`<main>${sonIslem()}${aramaKutu()}<div id="asonuc">${aramaSonuc()}</div><div class="pano" ${String(val('ara')).trim()?'hidden':''}>${sut('Bekleyen',l.filter(o=>o.durum==='bekliyor'))}${sut('Yolda',l.filter(suren))}${sut('Bugün biten',l.filter(o=>o.durum==='teslim'&&bugunMu(o.teslim_zamani)||o.durum==='iptal'&&bugunMu(o.olusturma)))}</div><span class="mut" style="text-align:center" ${String(val('ara')).trim()?'hidden':''}>Sütunlar arasında yana kaydır</span></main>`}
 
 // 5 · kurye merkezli
 function kuryeEkran(){const f=S.draft.kf||'hepsi',l=kuryeHepsi().filter(k=>f==='hepsi'||(f==='musait'?k.onay&&k.musait:bakiye(k.id)<0));
@@ -47,15 +59,17 @@ function kuryeEkran(){const f=S.draft.kf||'hepsi',l=kuryeHepsi().filter(k=>f==='
 function paraEkran(){const hafta=donemOzeti(S.siparis,donemler('hafta')[0][1]),al=alacakli(),borc=kuryeHepsi().filter(k=>bakiye(k.id)<0),ode=kuryeHepsi().filter(k=>bakiye(k.id)>0),
   t=al.reduce((x,a)=>x+a.l.reduce((u,o)=>u+o.ucret,0),0)-borc.reduce((x,k)=>x+bakiye(k.id),0),satir=(a,b,d,r)=>`<div class="yap ${r}"><div><b>${a}</b><span class="mut">${b}</span></div>${d}</div>`;
   return mgeri('Para')+`<main>${sonIslem()}<div class="mhero"><span>Bu hafta komisyon</span><b>${bakiyeYaz(hafta.komisyon)}</b><span>ciro ${tl(hafta.ciro)} · ${hafta.teslim} teslim</span></div>
-  <b>Alınacaklar · ${tl(t)}</b>${al.map(({i,l})=>satir(esc(i.unvan),l.length+' iş · '+tl(l.reduce((u,o)=>u+o.ucret,0)),btn('tahsilis',S.draft.tahsil===i.kullanici?'Aldın mı?':'Ödeme alındı',0,i.kullanici),'y')).join('')}${borc.map(k=>satir(esc(k.ad),'Komisyon borcu',git('k:'+k.id,tl(-bakiye(k.id))),'k')).join('')||(al.length?'':bos('Alacak yok.'))}
+  <b>Alınacaklar · ${tl(t)}</b>${al.map(({i,l})=>satir(esc(i.unvan),l.length+' iş · '+tl(l.reduce((u,o)=>u+o.ucret,0))+' · en eski '+zaman(l[0].teslim_zamani),btn('tahsilis',S.draft.tahsil===i.kullanici?'Aldın mı?':'Ödeme alındı',0,i.kullanici),'y')).join('')}${borc.map(k=>satir(esc(k.ad),'Komisyon borcu',git('k:'+k.id,tl(-bakiye(k.id))),'k')).join('')||(al.length?'':bos('Alacak yok.'))}
   <b>Kuryelere ödenecek · ${tl(ode.reduce((x,k)=>x+bakiye(k.id),0))}</b>${ode.map(k=>satir(esc(k.ad),'Bakiye',git('k:'+k.id,tl(bakiye(k.id))),'s')).join('')||bos('Ödeme yok.')}</main>`}
 
 // 10 · telefonla iş girişi
 const yeniP=(tur)=>{const f=S.draft.y||{},d=k=>({adres:mahEkle(f[k]?.mahalle,f[k==='a'?'a1':'a2']),ilce:f[k]?.ilce||''});
-  return{arac:tur==='oncelikli'?'motor':f.arac||'motor',tur,duraklar:[{...d('a'),ad:f.who||'',tel:f.gtel||''},{...d('b'),tel:f.alici||''}]}};
+  return{arac:tur==='oncelikli'?'motor':f.arac||'motor',tur,planli:tur==='ileri'&&f.planli?f.planli+':00+03:00':'',duraklar:[{...d('a'),ad:f.who||'',tel:f.gtel||''},{...d('b'),tel:f.alici||''}]}};
 let fiyatIz='',fiyatlar={};
-async function fiyatBak(){const f=S.draft.y||{};if(S.alt!=='yeni'||!f.a?.ilce||!f.b?.ilce)return;const iz=JSON.stringify([f.a.ilce,f.b.ilce,f.arac]);if(iz===fiyatIz)return;fiyatIz=iz;fiyatlar={};
-  await Promise.all(['standart','oncelikli','aynigun'].map(async t=>{const r=await sb.rpc('hesapla',{p:yeniP(t)});if(!r.error)fiyatlar[t]=r.data.ucret}));draw(true)}
+async function fiyatBak(){const f=S.draft.y||{};if(S.alt!=='yeni'||!f.a?.ilce||!f.b?.ilce)return;const iz=JSON.stringify([f.a.ilce,f.b.ilce,f.arac,f.planli]);if(iz===fiyatIz)return;fiyatIz=iz;fiyatlar={};
+  await Promise.all(['standart','oncelikli','aynigun',...(f.planli?['ileri']:[])].map(async t=>{const r=await sb.rpc('hesapla',{p:yeniP(t)});if(!r.error)fiyatlar[t]=r.data.ucret}));
+  // ekran yeniden çizilmez: açık tarih seçici ya da yazılan kutu kapanmasın
+  if(iz===fiyatIz)for(const b of document.querySelectorAll('.hizlar button'))b.querySelector('b').textContent=fiyatlar[b.dataset.id]?tl(fiyatlar[b.dataset.id]):'—'}
 function eskiMusteri(){const tel=S.draft.y?.gtel||'';if(tel.length<10)return null;return S.siparis.slice().reverse().map(o=>duraklar(o)[0]).find(d=>d&&d.tel===tel)}
 function yeniEkran(){const f=S.draft.y||{},tur=f.tur||'standart',es=eskiMusteri(),kur=kuryeHepsi().filter(k=>k.onay&&k.musait);
   return geri('Yeni iş')+`<main>${sonIslem()}<div class="two">${field('y.gtel','Gönderici telefonu','','inputmode="tel"')}${field('y.who','Firma veya kişi')}</div>
@@ -63,18 +77,20 @@ function yeniEkran(){const f=S.draft.y||{},tur=f.tur||'standart',es=eskiMusteri(
   <div class="two">${pick('y.a.ilce','Alım ilçesi')}${pickMah('y.a.mahalle',val('y.a.ilce'))}</div>${field('y.a1','Alım adresi')}
   <div class="two">${pick('y.b.ilce','Teslim ilçesi')}${pickMah('y.b.mahalle',val('y.b.ilce'))}</div>${field('y.a2','Teslim adresi')}
   <div class="two">${field('y.alici','Alıcı telefonu','','inputmode="tel"')}${sec('y.arac','Araç',[['motor','Motor'],['araba','Araba']],'motor')}</div>
-  <b>Hız</b><div class="hizlar">${[['standart','3 saat'],['oncelikli','Acil'],['aynigun','Aynı gün']].map(([k,t])=>`<button class="${k===tur?'on':''}" data-a="hiz" data-id="${k}"><span>${t}</span><b>${fiyatlar[k]?tl(fiyatlar[k]):'—'}</b></button>`).join('')}</div>
+  <b>Hız</b><div class="hizlar">${[['standart','3 saat'],['oncelikli','Acil'],['aynigun','Aynı gün'],['ileri','İleri tarih']].map(([k,t])=>`<button class="${k===tur?'on':''}" data-a="hiz" data-id="${k}"><span>${t}</span><b>${fiyatlar[k]?tl(fiyatlar[k]):'—'}</b></button>`).join('')}</div>${tur==='ileri'?field('y.planli','Alım günü ve saati','','type="datetime-local"'):''}
   <div class="two">${sec('y.kurye','Kurye',[['','Havuza at'],...kur.filter(k=>tur!=='oncelikli'||k.arac==='motor').map(k=>[k.id,esc(k.ad)])],'')}${field('y.ucret','Ücret (boşsa otomatik)','','inputmode="numeric"')}</div>
   ${btn('ekle','İşi oluştur',1)}</main>`}
 
 const masaEkran=APP.ekran,masaIslem=APP.islem,masaSonra=APP.sonra;
-APP.nav=[['ozet','home','Özet'],['atama','box','İşler'],['harita','map','Harita'],['kurye','user','Kurye'],['menu','list','Menü']];
+APP.nav=[['ozet','home','Ana'],['ara','ara','Arama'],['menu','list','Menü']];
+const masaDegisti=APP.degisti;
+APP.degisti=()=>{const e=$('asonuc');if(!PC.matches&&e&&!S.alt){const q=String(val('ara')).trim();e.innerHTML=aramaSonuc()||(S.tab==='ara'?'<span class="mut">Aramak için yazmaya başla.</span>':'');document.querySelectorAll('.pano,.pano+span').forEach(x=>x.hidden=!!q)}if(!PC.matches&&S.alt==='yeni')fiyatBak();masaDegisti&&masaDegisti()};
 APP.ekran=()=>{if(PC.matches)return masaEkran();
   if(S.alt==='harita'){S.alt='';S.tab='harita'}
   if(S.alt==='yeni')return yeniEkran();
   if(S.alt.startsWith('is:'))return isEkran(+S.alt.slice(3));
   if(S.alt)return masaEkran();
-  const e={ozet:anaEkran,rakam:rakamEkran,harita:haritaEkran,atama:panoEkran,kurye:kuryeEkran,para:paraEkran,menu:menuEkran}[S.tab];
+  const e={ozet:anaEkran,rakam:rakamEkran,harita:haritaEkran,atama:panoEkran,kurye:kuryeEkran,para:paraEkran,menu:menuEkran,ara:aramaEkran}[S.tab];
   return e?e():masaEkran()};
 APP.sonra=()=>{masaSonra&&masaSonra();if(!PC.matches){fiyatBak();if(S.tab==='harita'&&!S.alt&&!S.konumlar)konumAlYonetici()}};
 async function konumAlYonetici(){S.konumlar=[];const r=await sb.rpc('yonetici_konumlar');if(!r.error){S.konumlar=r.data;draw()}}
@@ -91,6 +107,7 @@ APP.islem=async(a,id)=>{
     if(!f.who?.trim()||!f.a1?.trim()||!f.a2?.trim()||!f.a?.mahalle||!f.b?.mahalle)return toast('Müşteri, adresler, ilçe ve mahalle gerekli');
     if(![f.gtel,f.alici].every(t=>/^0\d{10}$/.test(t||'')))return toast('Gönderici ve alıcı telefonu 0 ile başlayan 11 hane olmalı');
     if(String(f.ucret||'').trim()&&!(tamSayi(f.ucret)>0))return toast(SAYI_HATA);
+    if(f.tur==='ileri'&&!f.planli)return toast('Alım günü ve saatini seç');
     const r=await cagir('yeni_gonderi',{p:{...yeniP(f.tur||'standart'),ucret:String(f.ucret||'').trim()?String(tamSayi(f.ucret)):''}},'İş oluşturuldu');
     if(r.error)return;if(f.kurye)await cagir('kurye_degistir',{p_id:r.data,p_kurye:f.kurye},'Kurye atandı');
     delete S.draft.y;fiyatIz='';fiyatlar={};S.alt='';S.tab='atama';return}

@@ -13,3 +13,4 @@
 .avatar{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#12372A;color:#fff;font-style:normal;margin-right:8px}
 .bolum[data-b^="kr:"]>div>.card{border:0;padding:0}.bolum[data-b^="kr:"]>div>.card>.row:first-child{display:none}
 .secim.cipler button{min-height:40px}
+#asonuc{display:flex;flex-direction:column;gap:6px;flex-shrink:0}#asonuc:empty,.pano[hidden]{display:none}
