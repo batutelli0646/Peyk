@@ -23,7 +23,7 @@ function menuEkran(){const l=S.siparis,bek=l.filter(o=>o.durum==='bekliyor').len
 const beklemeSirasi=()=>S.siparis.filter(o=>o.durum==='bekliyor').sort((a,b)=>gecikme(b)-gecikme(a));
 function enYakin(o){const d=duraklar(o)[0];if(!d?.lat)return null;
   const uygun=kuryeHepsi().filter(k=>k.onay&&k.musait&&(o.tur!=='oncelikli'||k.arac==='motor')&&(o.arac!=='araba'||k.arac==='araba')&&!S.siparis.some(x=>x.kurye===k.id&&suren(x)));
-  return uygun.map(k=>{const y=(S.konumlar||[]).find(x=>x.kurye===k.id);return y&&{k,u:Math.hypot(y.lat-d.lat,(y.lon-d.lon)*.75)}}).filter(Boolean).sort((a,b)=>a.u-b.u)[0]?.k||null}
+  return uygun.map(k=>{const y=(S.konumlar||[]).find(x=>x.kurye===k.id&&Date.now()-Date.parse(x.zaman)<6e5);return y&&{k,u:Math.hypot(y.lat-d.lat,(y.lon-d.lon)*.75)}}).filter(Boolean).sort((a,b)=>a.u-b.u)[0]?.k||null}
 function haritaEkran(){const o=beklemeSirasi()[0],kur=kuryeHepsi().filter(k=>k.onay),yolda=kur.filter(k=>S.siparis.some(x=>x.kurye===k.id&&suren(x))),gec=beklemeSirasi().filter(x=>gecikme(x)>15).length;
   const d=o?duraklar(o)[0]:null;
   return mgeri('Harita')+`<main class="hmain"><div class="row hcip">${chip('Yolda '+yolda.length)}${chip('Boşta '+kur.filter(k=>k.musait&&!yolda.includes(k)).length)}${chip('Bekleyen '+beklemeSirasi().length)}${gec?chip('Geciken '+gec,1):''}</div><div id="cyer"></div>

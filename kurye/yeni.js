@@ -46,5 +46,5 @@ function kazancEkran(){const hafta=donem('hafta'),bugun=gunKey(Date.now()),g=Dat
   const hareket=bitenler().map(o=>({z:o.teslim_zamani||o.olusturma,a:'#'+o.id+' · '+ilceYolu(o),b:o.veresiye||!o.ucret?'Payın bakiyene eklendi':'Nakit '+tl(o.ucret)+' · komisyon '+tl(o.komisyon),v:tl(net(o))}))
     .concat(cezalar().map(c=>({z:c.zaman,a:'#'+c.siparis_id,b:'İş bırakma cezası',v:'−'+tl(c.ceza),eksi:1}))).sort((a,b)=>new Date(b.z)-new Date(a.z)).slice(0,8);
   return ust('Kazanç')+`<main class="is"><div class="hero"><span>Bu hafta sana kalan</span><b>${tl(toplam(hafta.is,net))}</b><span>${hafta.is.length} teslimat · bugün ${tl(toplam(donem('bugun').is,net))}</span><div class="haftalik">${gunler.map(x=>`<div class="${x.k===bugun?'bugun':''}" title="${tl(x.v)}"><i style="height:${Math.round(x.v/en*100)}%"></i>${x.ad}</div>`).join('')}</div></div>
-  <div class="card">${row('Bakiyen',bakiyeYaz(bakiye(S.me.id)))}<div class="two">${btn('alt','Cüzdan',0,'cuzdan')}${btn('alt','İstatistikler',0,'istatistik')}</div></div>
+  ${btn('alt','İstatistikler',0,'istatistik')}
   ${hareket.map(h=>`<div class="hareket"><div><b>${h.a}</b><span class="mut">${h.b}</span></div><b class="${h.eksi?'eksi':'arti'}">${h.v}</b></div>`).join('')||bos('Henüz hareket yok.')}</main>`}

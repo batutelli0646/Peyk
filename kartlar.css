@@ -9,3 +9,10 @@ body.anasayfa{background:#F4F4F0}body.anasayfa header{background:#F4F4F0}
 .anakart i{flex:none;width:min(118px,14dvh);height:min(118px,14dvh);border-radius:24px;background:#F1F4F2;display:flex;align-items:center;justify-content:center}
 .anakart i img{width:92%;height:92%}
 .anakart:first-child i{background:#F4F4F0}
+
+/* kurye ana: kartların altında dört küçük kısayol */
+.anakartlar.kurye{min-height:max(480px,calc(100dvh - 270px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
+.anakartlar.kurye .anakart{min-height:96px}
+.kisalar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:none}
+.kisalar button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:68px;padding:10px 4px;border:0;border-radius:18px;background:#fff;color:#12372A;box-shadow:0 2px 0 rgba(18,55,42,.14)}
+.kisalar b{font-size:12px}.kisalar small{font-size:11px;font-weight:700;color:#3F7D12}

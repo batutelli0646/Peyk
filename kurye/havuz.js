@@ -20,7 +20,7 @@ function havuzListe(){
   const dugme=(k,t)=>`<button style="min-height:44px" class="${(S.sira||'yakin')===k?'on':''}" data-a="sirala" data-id="${k}">${t}</button>`;
   const satirlar=siraliIsler().map(isSatiri).join('');
   const acil=aktifler().some(o=>o.tur==='oncelikli')?'<span class="mut">Elinde acil iş var: yalnız gün içi ve ileri tarihli işler görünür.</span>':'';
-  return `<div class="secim cipler">${dugme('yakin','En yakın')}${dugme('ucret','En yüksek ücret')}${dugme('km','₺/km')}</div><span class="mut">Bakiyen: <b>${bakiyeYaz(bakiye(S.me.id))}</b></span>`+acil+(satirlar||bos('Şu an açık iş yok. Yeni iş geldiğinde burada görünür.'))+yuvarlak('gorunum','harita','Haritada gör','yuzen')}
+  return `<div class="secim cipler">${dugme('yakin','En yakın')}${dugme('ucret','En yüksek ücret')}${dugme('km','₺/km')}</div>`+acil+(satirlar||bos('Şu an açık iş yok. Yeni iş geldiğinde burada görünür.'))+yuvarlak('gorunum','harita','Haritada gör','yuzen')}
 const seciliIs=()=>(S.havuz||[]).find(o=>o.id===S.secili);
 function havuzHarita(){const o=seciliIs();
   return`<div class="hcerceve"><div id="yer" class="tam"></div><div class="renkler">${Object.values(TURLER).map(([ad,zemin])=>`<span><i style="background:${zemin}"></i>${ad}</span>`).join('')}</div>${o?secimPaneli(o):kumedekiler().length?kumePaneli():`${yuvarlak('gorunum','liste','Listeye dön','sol')}<div class="sagdugme">${yuvarlak('yenile','yenile','Yenile')}${yuvarlak('konumum','konum','Konumuma git')}</div>`}</div>`}

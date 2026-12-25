@@ -52,7 +52,7 @@ kurye:()=>[
 ['Hesap, belgeler ve konum',[
 ['Hesabım ne zaman açılır?','Beş belge tamamlanıp yönetici onayladıktan sonra.'],
 ['Faturayı kim keser?','Bağımsız çalıştığınız için faturayı kendi şirketinizden düzenlersiniz; ayrıntı için muhasebecinize danışınız.'],
-['Konumum ne zaman paylaşılır?','Aktif iş varken ve uygulama açıkken; yalnız ilgili müşteri ve operasyon görür. Telefon ayarlarından tarayıcıya konum izni veriniz.'],
+['Konumum ne zaman paylaşılır?','Uygulama açıkken: çevrimiçiyken operasyon görür; aktif işte ilgili müşteri de görür. Telefon ayarlarından tarayıcıya konum izni veriniz.'],
 ['Belgelerimi kim görür?','Yalnız siz ve yönetici.'],
 ['Müşterinin telefonu neden gizlendi?','İş tamamlandığında numaralar gizlenir.']]]]};
 const acikSoru=new Set();

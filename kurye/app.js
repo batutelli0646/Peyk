@@ -52,6 +52,7 @@ async islem(a,id){
   else if(a==='gorunum'){S.secili=0;S.kume=null;S.harita=!S.harita;scrollTo(0,0);if(S.harita)konumAl()}
   else if(a==='donem')S.donem=id;
   else if(a==='sirala')S.sira=id;
+  else if(a==='anagit'){S.alt='';if(id==='bekleyen'||id==='aktif'){S.tab='isler';S.sekme=id;S.harita=false}else S.tab=id;scrollTo(0,0)}
   else if(a==='musait'){const acik=!S.me.musait;await cagir('musaitlik',{p:acik},acik?'Çevrimiçisin':'Çevrimdışısın');if(acik)konumAl()}
   else if(a==='basvur'){const r=await cagir('basvur',{p_id:+id},'İş senin');if(!r.error){S.adimHarita=false;S.isAcik=+id;S.panelKucuk=false;S.sekme='aktif';S.alt='';S.harita=false;S.secili=0}else await yukle()}
   else if(a==='birak'){if(S.draft.birak!==+id)S.draft.birak=+id;else{delete S.draft.birak;await cagir('birak',{p_id:+id},'İş bırakıldı')}}

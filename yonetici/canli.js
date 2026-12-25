@@ -1,9 +1,9 @@
-// Canlı harita: kuryelerin son bildirdiği konum (kurye uygulaması açıkken ve işi varken gönderir)
+// Canlı harita: kuryelerin son bildirdiği konum (kurye uygulaması açıkken, çevrimiçiyken ya da işi varken gönderir)
 let ch,chKutu,chImler=[],chSigdi=false,chIz='';
 const dakika=t=>{const d=Math.round((Date.now()-Date.parse(t))/60000);return d<1?'az önce':d<60?d+' dk önce':Math.floor(d/60)+' sa önce'};
 function canliListe(){return(S.konumlar||[]).map(k=>({...k,p:S.profil.find(x=>x.id===k.kurye),is:S.siparis.filter(o=>o.kurye===k.kurye&&['kabul','alindi'].includes(o.durum))})).filter(k=>k.p).sort((a,b)=>b.zaman.localeCompare(a.zaman))}
 function canliEkran(){const l=canliListe();
-  return geri('Canlı harita')+`<main><div id="cyer"></div><span class="mut">Konum, kuryenin uygulaması ekranda açıkken ve üzerinde iş varken güncellenir.</span>${l.map((k,i)=>`<div class="card"><div class="row"><b>${i+1}. ${esc(k.p.ad)}</b>${chip(dakika(k.zaman),Date.now()-Date.parse(k.zaman)>300000)}</div>${k.is.map(o=>btn('alt',(o.durum==='kabul'?'Alıma gidiyor':'Paket yolda')+' · #'+o.id,0,'is:'+o.id)).join('')||'<span class="mut">Üzerinde iş yok.</span>'}</div>`).join('')||bos('Henüz konum bildiren kurye yok.')}</main>`}
+  return geri('Canlı harita')+`<main><div id="cyer"></div><span class="mut">Konum, kuryenin uygulaması ekranda açıkken, çevrimiçiyken ya da üzerinde iş varken güncellenir.</span>${l.map((k,i)=>`<div class="card"><div class="row"><b>${i+1}. ${esc(k.p.ad)}</b>${chip(dakika(k.zaman),Date.now()-Date.parse(k.zaman)>300000)}</div>${k.is.map(o=>btn('alt',(o.durum==='kabul'?'Alıma gidiyor':'Paket yolda')+' · #'+o.id,0,'is:'+o.id)).join('')||'<span class="mut">Üzerinde iş yok.</span>'}</div>`).join('')||bos('Henüz konum bildiren kurye yok.')}</main>`}
 async function canliTak(){const yer=$('cyer');if(!yer)return;
   try{await gYukle()}catch(e){yer.textContent='Harita yüklenemedi';return}
   if(!yer.isConnected)return;

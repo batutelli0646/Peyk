@@ -146,7 +146,7 @@ document.addEventListener('click',async ev=>{
   finally{mesgul=false;b.disabled=false;draw(true)}
 });
 // adres elle değişirse haritadan alınan eski konum geçersizdir (mahalle ilk kez seçiliyorsa konum kalır)
-function konumEskidi(k,v){if(!k.startsWith('f.duraklar.')||!(k.endsWith('.adres')||k.endsWith('.mahalle'))||val(k)===v||(k.endsWith('.mahalle')&&!val(k)))return;const on=k.slice(0,k.lastIndexOf('.')+1);koy(on+'lat','');koy(on+'lon','')}
+function konumEskidi(k,v){if(!(k.startsWith('f.duraklar.')||k.startsWith('yeniAdres.'))||!(k.endsWith('.adres')||k.endsWith('.mahalle'))||val(k)===v||(k.endsWith('.mahalle')&&!val(k)))return;const on=k.slice(0,k.lastIndexOf('.')+1);koy(on+'lat','');koy(on+'lon','')}
 // bir kutuya yazarken başka bir seçim kendiliğinden değiştiyse bu otomatik doldurmadır: geri al
 function otomatikDoldurma(t){const a=document.activeElement;if(t.tagName!=='SELECT'||!a||a===t||a.tagName!=='INPUT'||a.type==='checkbox')return false;t.value=String(val(t.dataset.k));return true}
 const telMi=k=>k==='tel'||k==='p_tel'||/\.(g?tel|alici)$/.test(k);

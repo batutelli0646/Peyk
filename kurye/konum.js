@@ -1,9 +1,9 @@
-// Aktif iş varken konum sunucuya yazılır: izleyen müşteri varsa 10 sn'de bir, yoksa dakikada bir.
+// Çevrimiçiyken ya da aktif iş varken konum sunucuya yazılır: izleyen müşteri varsa 10 sn'de bir, yoksa dakikada bir.
 // Tarayıcı kapalı ya da arka plandaki uygulamadan konum alamaz.
 let konumSon=0,konumMesgul=false;
 async function konumGonder(){
   if(konumMesgul||document.hidden||!S.me||S.me.rol!=='kurye')return;
-  if(!aktifler().length){konumSon=0;return}
+  if(!aktifler().length&&!(S.me.musait&&S.me.onay)){konumSon=0;return}
   konumMesgul=true;
   try{const{data}=await sb.rpc('izleniyor');
     if(Date.now()-konumSon<(data?9000:59000))return;
