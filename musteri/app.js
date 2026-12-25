@@ -32,12 +32,12 @@ function puanKutu(o){const p=(S.puanlar||[]).find(x=>x.siparis_id===o.id);if(p)r
 return`<div class="yildizlar">${[1,2,3,4,5].map(v=>`<button class="${v<=n?'on':''}" data-a="yildiz" data-id="${o.id}:${v}" aria-label="${v} yıldız">★</button>`).join('')}</div>${n?field('yorum'+o.id,'Yorumun (isteğe bağlı)')+btn('puanla','Puanı gönder',1,o.id):''}`}
 function yeniEkran(){const f=form();if(f.tur==='oncelikli'&&f.arac!=='motor'){f.arac='motor';f.agirlik=2}const n=f.duraklar.length,y=S.ayar;
 return head('Yeni gönderi','İstanbul içi')+`<main>
+${zamanKartlari()}${f.tur==='ileri'?field('f.planli','Alım günü ve saati','','type="datetime-local"'):''}
 ${f.duraklar.map((d,i)=>durakSatir(d,i,n)).join('')}
 <div class="two">${n<(isletmeli()?51:6)&&f.tur!=='oncelikli'?btn('ekle','+ Adres ekle'):'<span></span>'}${n>3?btn('sirala','Kısa rotaya diz'):n===2?btn('takas','Adresleri değiştir'):'<span></span>'}</div>
 <b style="font-size:15px">Ne gönderiyorsun?</b><div class="secim cipler">${['Evrak','Koli','Yemek','Hediye','Çiçek','Giyim','Elektronik'].map(t=>`<button style="min-width:0;min-height:44px;flex:0 0 auto" class="${f.icerik===t?'on':''}" data-a="icerik" data-id="${t}">${t}</button>`).join('')}</div>${field('f.icerik','İçinde ne var?')}
 ${field('f.deger','Ürünün değeri (₺)','','inputmode="numeric"')}<span class="mut">Güvence bedeli değerin %${String((y.guvence_binde??16)/10).replace('.',',')}’sı. En çok ${tl(y.guvence_ust??20000)} güvenceye alınır; değer yazmazsan güvence olmaz.</span>
 ${secim('arac',[['motor','Motor','20 kg, 40×40×40 cm'],...(f.tur==='oncelikli'?[]:[['araba','Araba','200 kg’a kadar']])])}${sec('f.agirlik','Ağırlık',(f.arac==='motor'?[2,5,10,15,20]:[20,50,100,200]).map(k=>{return[k,k+' kg’a kadar']}),2)}${btn('alt','Gönderilemeyecek ürünler',0,'yasak')}${f.arac==='araba'?onay('f.yukleme','Yükleme / boşaltma gerekiyor'):''}
-<b style="font-size:15px">Ne zaman?</b>${zamanKartlari()}${f.tur==='ileri'?field('f.planli','Alım günü ve saati','','type="datetime-local"'):''}${f.tur==='aynigun'?'<span class="mut">13:00’ten sonra verilen aynı gün gönderileri ertesi gün 18:00’e kadar teslim edilir.</span>':''}
 <b style="font-size:15px">Ödeme</b>${isletmeli()?'<div class="card mut">İşletme hesabı: nakit ödemezsin, ücret haftalık hesabına yazılır.</div>':sec('f.odeyen','Nakit ödemeyi kim yapacak?',[['gonderen','Gönderen (alımda)'],['alici','Alıcı (teslimde)']],'gonderen')}${field('f.kod','İndirim kodu','','autocapitalize="characters"')}
 <div class="card alt"><div id="fiyat">${fiyatHtml()}</div>${btn('olustur','Kurye çağır',1)}</div>${btn('temizle','Formu temizle')}</main>`}
 
@@ -59,6 +59,7 @@ function destek(){return head('Destek','Bize yaz')+`<main><b>Sık sorulan sorula
 const APP={ad:'musteri',
 async ek(){const r=await Promise.all([hepsi('adres','id'),hepsi('puan','siparis_id'),sb.rpc('kurye_telleri'),sb.rpc('gizli_teller'),hepsi('tekrar','id')]);const h=r.find(x=>x.error);if(h)throw h.error;const[a,p,t,g,tk]=r.map(x=>x.data);Object.assign(S,{adresler:a,puanlar:p,tel:t,gizli:g,tekrarlar:tk.filter(x=>x.musteri===S.oturum.user.id)})},
 tab:'ana',renk:'#12372A',logo:['#12372A','#9ACD32'],hos:['#12372A','#9ACD32'],slogan:'Paketin yola çıksın.',nav:[['ana','home','Ana sayfa'],['liste','box','Gönderiler'],['yeni','plus','Yeni gönderi'],['destek','chat','Destek'],['profil','user','Profil']],
+sonra(){zamanKaydir()},
 degisti(){if(S.tab==='yeni'){taslakSakla();fiyatla()}else if(S.alt==='biten'){const d=document.createElement('div');d.innerHTML=liste();$('gliste').innerHTML=d.querySelector('#gliste').innerHTML}},
 ekran(){if(S.alt&&S.alt!=='biten'){const h=profilAlt();if(h)return h}
 if(S.tab==='yeni'){fiyatla();return yeniEkran()}

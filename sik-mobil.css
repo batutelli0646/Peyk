@@ -18,8 +18,6 @@ input,select{min-height:26px}
 .kimlik{padding:14px 12px;border-radius:18px}.bas-harf{width:48px;height:48px;font-size:19px}
 .cubuklar{height:104px}
 .selam{font-size:19px}
-.kutular4{gap:8px}.hizmet{min-height:92px;padding:11px 12px;gap:3px;border-radius:16px}.hizmet b{font-size:16px}.hizmet span{font-size:18px}
 .adres-satir{min-height:48px;padding:7px 12px}
-.zaman{gap:6px}.zaman button{min-height:54px;padding:8px 14px;border-radius:14px}.zaman b{font-size:15px}.zaman strong{font-size:21px}
 .card.tekrar{padding:8px 10px}
 .hcerceve{height:calc(100dvh - 178px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
