@@ -58,38 +58,3 @@ body.pc .welcome{max-width:440px;margin:0 auto;min-height:100vh}
 .pk .yeni>main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;max-width:860px}
 .pk .ayar>main>b,.pk .ayar>main>.mut,.pk .ayar>main>[data-a=ayar],.pk .ayar>main>.card:has([data-a=gerial]),.pk .yeni>main>b,.pk .yeni>main>.card,.pk .yeni>main>[data-a]{grid-column:1/-1}
 .pk .ayar>main>b{margin-top:10px}
-
-/* Gece modu (yalnız bilgisayar paneli; giriş ekranı açık renk kalır) */
-body.pc:has(.pk){background:#0D1512}
-.pk{grid-template-columns:104px minmax(0,1fr);color:#E9F1ED;color-scheme:dark}
-.pk aside{background:#0D1512;border-right:1px solid #253730;padding:18px 10px;align-items:stretch;gap:4px}
-.pk .marka{justify-content:center;padding:0 0 14px}
-.pk aside button{flex-direction:column;gap:4px;font-size:11px;padding:8px 4px;text-align:center;position:relative;color:#9DB3A8}
-.pk aside button:hover{background:#16221D}
-.pk aside .say{position:absolute;top:4px;right:8px;margin:0;padding:0 6px;font-size:10px}
-.pk .ust{background:#0D1512;border:0;padding:20px 28px 4px}
-.pk .ust span{color:#9DB3A8}
-.pk .ara input{background:#16221D;border:1px solid #253730;color:#E9F1ED}
-.pk .govde>header{color:#E9F1ED}
-.pk .card,.pk label,.pk .btn,.pk .tablo button,.pk .secim button,.pk .sohbet .o{background:#16221D;border-color:#253730;color:#E9F1ED}
-.pk label .card,.pk .card label,.pk .card .btn{background:#1B2A24}
-.pk input,.pk select,.pk textarea,.pk select option,.pk .liste button{color:#E9F1ED}
-.pk select option{background:#16221D}
-.pk .mut,.pk .sub,.pk label,.pk .tablo th,.pk .sutunlar>div{color:#9DB3A8}
-.pk .tik{color:#E9F1ED}
-.pk .btn.p,.pk .sohbet .ben,.pk .secim button.on{background:#9ACD32;border-color:#9ACD32;color:#12372A}
-.pk .btn.p:disabled{opacity:.6}
-.pk .btn.uyari{color:#F2C879;border-color:#6B5524}
-.pk .chip{background:#24382F;color:#CFE3D8}.pk .chip.w{background:#4A3A17;color:#F6D48F}
-.pk .err{color:#FF9C9C}
-.pk .tablo th,.pk .tablo td{border-color:#253730}
-.pk .tablo tr:hover td{background:#1B2A24}
-.pk .kutu4 polyline{stroke:#9ACD32}
-.pk .vurgu{color:#9ACD32}
-.pk .sutunlar i{background:#2F5A45}.pk .sutunlar>div:last-child i{background:#9ACD32}
-.pk .rota>div{border-color:#9ACD32}.pk .rota>div:last-child{border-color:transparent}
-.pk .rota>div::before{border-color:#9ACD32;background:#16221D}.pk .rota>div.bitti::before{background:#9ACD32}
-.pk .rota .chip{color:#CFE3D8}
-.pk .mini #cyer{height:220px!important;min-height:220px;border-radius:14px;margin:0}
-.pk .iki>.card{align-self:stretch}
-.pk aside button.on,.pk aside button.on:hover{background:#9ACD32;color:#12372A}

@@ -66,7 +66,9 @@ function paraEkran(){const hafta=donemOzeti(S.siparis,donemler('hafta')[0][1]),a
 const yeniP=(tur)=>{const f=S.draft.y||{},d=k=>({adres:mahEkle(f[k]?.mahalle,f[k==='a'?'a1':'a2']),ilce:f[k]?.ilce||''});
   return{arac:tur==='oncelikli'?'motor':f.arac||'motor',tur,planli:tur==='ileri'&&f.planli?f.planli+':00+03:00':'',duraklar:[{...d('a'),ad:f.who||'',tel:f.gtel||''},{...d('b'),tel:f.alici||''}]}};
 let fiyatIz='',fiyatlar={};
-async function fiyatBak(){const f=S.draft.y||{};if(S.alt!=='yeni'||!f.a?.ilce||!f.b?.ilce)return;const iz=JSON.stringify([f.a.ilce,f.b.ilce,f.arac,f.planli]);if(iz===fiyatIz)return;fiyatIz=iz;fiyatlar={};
+// yeni iş formu: telefonda ayrı sayfa, bilgisayarda "Yeni iş" sekmesi
+const yeniAcik=()=>S.alt==='yeni'||PC.matches&&S.tab==='atama'&&!S.alt;
+async function fiyatBak(){const f=S.draft.y||{};if(!yeniAcik()||!f.a?.ilce||!f.b?.ilce)return;const iz=JSON.stringify([f.a.ilce,f.b.ilce,f.arac,f.planli]);if(iz===fiyatIz)return;fiyatIz=iz;fiyatlar={};
   await Promise.all(['standart','oncelikli','aynigun',...(f.planli?['ileri']:[])].map(async t=>{const r=await sb.rpc('hesapla',{p:yeniP(t)});if(!r.error)fiyatlar[t]=r.data.ucret}));
   // ekran yeniden çizilmez: açık tarih seçici ya da yazılan kutu kapanmasın
   if(iz===fiyatIz)for(const b of document.querySelectorAll('.hizlar button'))b.querySelector('b').textContent=fiyatlar[b.dataset.id]?tl(fiyatlar[b.dataset.id]):'—'}
@@ -83,7 +85,7 @@ function yeniEkran(){const f=S.draft.y||{},tur=f.tur||'standart',es=eskiMusteri(
 
 const masaEkran=APP.ekran,masaIslem=APP.islem,masaSonra=APP.sonra;
 const masaDegisti=APP.degisti;
-APP.degisti=()=>{const e=$('asonuc');if(!PC.matches&&e&&!S.alt){const q=String(val('ara')).trim();e.innerHTML=aramaSonuc();document.querySelectorAll('.evici').forEach(x=>x.hidden=!!q)}if(!PC.matches&&S.alt==='yeni')fiyatBak();masaDegisti&&masaDegisti()};
+APP.degisti=()=>{const e=$('asonuc');if(!PC.matches&&e&&!S.alt){const q=String(val('ara')).trim();e.innerHTML=aramaSonuc();document.querySelectorAll('.evici').forEach(x=>x.hidden=!!q)}if(yeniAcik())fiyatBak();masaDegisti&&masaDegisti()};
 APP.ekran=()=>{if(PC.matches)return masaEkran();
   if(S.alt==='harita'){S.alt='';S.tab='harita'}
   if(S.alt==='yeni')return yeniEkran();
@@ -94,7 +96,7 @@ APP.ekran=()=>{if(PC.matches)return masaEkran();
   if(S.alt)return masaEkran();
   const e={ozet:anaEkran,menu:anaEkran,rakam:rakamEkran,harita:haritaEkran,atama:panoEkran,kurye:kuryeEkran,para:paraEkran}[S.tab];
   const h=e?e():masaEkran();return S.tab==='ozet'||S.tab==='menu'?h:menuyeDon(h)};
-APP.sonra=()=>{masaSonra&&masaSonra();if(!PC.matches){fiyatBak();if(S.tab==='harita'&&!S.alt&&!S.konumlar)konumAlYonetici()}};
+APP.sonra=()=>{masaSonra&&masaSonra();fiyatBak();if(!PC.matches){if(S.tab==='harita'&&!S.alt&&!S.konumlar)konumAlYonetici()}};
 async function konumAlYonetici(){S.konumlar=[];const r=await sb.rpc('yonetici_konumlar');if(!r.error){S.konumlar=r.data;draw()}}
 setInterval(()=>{if(S.me&&!PC.matches&&S.tab==='harita'&&!S.alt&&!document.hidden)konumAlYonetici()},10000);
 APP.islem=async(a,id)=>{
@@ -105,12 +107,12 @@ APP.islem=async(a,id)=>{
   if(a==='kfiltre'){S.draft.kf=id;return}
   if(a==='hiz'){koy('y.tur',id);return}
   if(a==='doldur'){const d=eskiMusteri();if(d){koy('y.who',d.ad||'');koy('y.a.ilce',d.ilce);const m=String(d.adres).match(/^(.*?) Mah\., (.*)$/);koy('y.a.mahalle',m?m[1]:'');koy('y.a1',m?m[2]:d.adres)}return}
-  if(a==='ekle'&&!PC.matches){const f=S.draft.y||{};
+  if(a==='ekle'&&yeniAcik()){const f=S.draft.y||{};
     if(!f.who?.trim()||!f.a1?.trim()||!f.a2?.trim()||!f.a?.mahalle||!f.b?.mahalle)return toast('Müşteri, adresler, ilçe ve mahalle gerekli');
     if(![f.gtel,f.alici].every(t=>/^0\d{10}$/.test(t||'')))return toast('Gönderici ve alıcı telefonu 0 ile başlayan 11 hane olmalı');
     if(String(f.ucret||'').trim()&&!(tamSayi(f.ucret)>0))return toast(SAYI_HATA);
     if(f.tur==='ileri'&&!f.planli)return toast('Alım günü ve saatini seç');
     const r=await cagir('yeni_gonderi',{p:{...yeniP(f.tur||'standart'),ucret:String(f.ucret||'').trim()?String(tamSayi(f.ucret)):''}},'İş oluşturuldu');
     if(r.error)return;if(f.kurye)await cagir('kurye_degistir',{p_id:r.data,p_kurye:f.kurye},'Kurye atandı');
-    delete S.draft.y;fiyatIz='';fiyatlar={};S.alt='';S.tab='atama';return}
+    delete S.draft.y;fiyatIz='';fiyatlar={};S.alt='';S.tab=PC.matches?'siparisler':'atama';return}
   return masaIslem(a,id)};

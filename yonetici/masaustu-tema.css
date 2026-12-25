@@ -1,0 +1,49 @@
+/* Bilgisayar paneli renkleri: beyaz zemin, temalı kutular. --k kutu, --ky yazı, --v vurgu (tema.js ayarlar) */
+body.pc{--k:#12372A;--ky:#F4F4F0;--v:#9ACD32;--vy:#12372A}
+body.pc:has(.pk){background:#fff}
+.pk{grid-template-columns:104px minmax(0,1fr);color:#12372A;--ic:color-mix(in srgb,var(--ky) 10%,var(--k));--ks:color-mix(in srgb,var(--ky) 72%,var(--k));--cz:color-mix(in srgb,var(--ky) 18%,var(--k))}
+.pk aside{background:#fff;border-right:1px solid #E3E6E1;padding:18px 10px;align-items:stretch;gap:4px}
+.pk .marka{justify-content:center;padding:0 0 14px}
+.pk aside button{flex-direction:column;gap:4px;font-size:11px;padding:8px 4px;text-align:center;position:relative;color:#12372A}
+.pk aside button:hover{background:#EEF6DD;color:#12372A}
+.pk aside button.on,.pk aside button.on:hover{background:#9ACD32;color:#12372A}
+.pk aside .say{position:absolute;top:4px;right:8px;margin:0;padding:0 6px;font-size:10px}
+.pk .ust{background:#fff;color:#12372A;border:0;padding:20px 28px 4px}
+.pk .ust h1{color:#12372A}.pk .ust span{color:#55645D}
+.pk .govde>header{color:#12372A}
+.pk .govde>main>b,.pk .govde>main>.mut,.pk .govde>.mut,.pk .sutun>b{color:#12372A}
+/* kutular */
+.pk .card,.pk .bolum,.pk label,.pk .yap,.pk .son,.pk .mhero,.pk .ara input,.pk .piller button,.pk .sutun-m{background:var(--k);color:var(--ky);border-color:var(--cz)}
+.pk .yap{border-left-color:var(--v)}.pk .yap.k{border-left-color:#E4532B}.pk .yap.s{border-left-color:#E0A100}
+.pk .btn,.pk .secim button,.pk .sablonlar button,.pk .hizlar button,.pk .tablo button,.pk .yap button,.pk .kucuk-d{background:var(--k);color:var(--ky);border:1px solid var(--cz)}
+/* kutunun içindekiler */
+.pk :is(.card,.bolum,.yap,.son) :is(.card,.bolum,label,.btn,.secim button,.sablonlar button,.hizlar button,.tablo button,.yap button),.pk .tablo button{background:var(--ic);color:var(--ky);border:1px solid var(--cz)}
+.pk .yap>button,.pk .btn.p,.pk .card .btn.p,.pk .secim button.on,.pk .card .secim button.on,.pk .hizlar button.on,.pk .card .hizlar button.on,.pk .sohbet .ben,.pk .ara .btn{background:var(--v);color:var(--vy);border-color:var(--v)}
+.pk .secim button.on{outline:2px solid #9ACD32}
+.pk input,.pk select,.pk textarea,.pk select option,.pk .liste button{color:var(--ky)}
+.pk .ara input{color:var(--ky)}.pk input::placeholder{color:var(--ks)}
+.pk select option{background:var(--k)}
+.pk .sohbet .o{background:var(--ic);border-color:var(--cz);color:var(--ky)}
+.pk :is(.card,.bolum,label,.yap,.son,.piller,.sutun-m) :is(.mut,.sub),.pk label,.pk .tablo th,.pk .sutunlar>div,.pk .bolum>summary::after{color:var(--ks)}
+.pk :is(.card,.bolum) b{color:inherit}
+.pk .tik{color:var(--ky)}
+.pk .btn.p:disabled{opacity:.6}
+.pk .chip{background:var(--ic);color:var(--ky)}.pk .chip.w{background:#FFF1D6;color:#8A4B00}
+.pk .err,.pk .eksi{color:#FF8A70}
+.pk .tablo th,.pk .tablo td{border-color:var(--cz)}
+.pk .tablo tr:hover td{background:var(--ic)}
+.pk .kutu4 polyline{stroke:var(--v)}
+.pk .card .vurgu,.pk .card .kalan,.pk .mhero b{color:var(--v)}
+.pk .sutunlar i{background:var(--cz)}.pk .sutunlar>div:last-child i{background:var(--v)}
+.pk .rota>div{border-color:var(--v)}.pk .rota>div:last-child{border-color:transparent}
+.pk .rota>div::before{border-color:var(--v);background:var(--k)}.pk .rota>div.bitti::before{background:var(--v)}
+.pk .rota .chip{color:var(--ky)}
+.pk .mini #cyer{height:220px!important;min-height:220px;border-radius:14px;margin:0}
+.pk .iki>.card{align-self:stretch}
+.pk .renkler12{max-width:420px}
+.pk .izgara>main>:not(.card):not(.bolum){grid-column:1/-1}
+.pk .karne>header{display:none}
+.pk .bekleyenler{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
+.pk .yeni>main>.hizlar,.pk .yeni>main>[data-a]{grid-column:1/-1}
+.pk .yeni>main{grid-auto-flow:row}
+.pk .izgara>main>label,.pk .izgara>main>.btn{max-width:420px}
