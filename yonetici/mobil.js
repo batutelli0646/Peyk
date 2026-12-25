@@ -15,7 +15,7 @@ function yapilacaklar(){const son={};for(const m of S.mesaj)son[m.kullanici]=m;c
   for(const o of S.siparis.filter(o=>o.durum==='bekliyor'&&gecikme(o)>15))l.push(['k',gecikme(o)+' dakikadır alınmadı','#'+o.id+' · '+ilceler(o)+' · '+tl(o.ucret),'alt','is:'+o.id,'Ata']);
   for(const m of Object.values(son).filter(m=>!m.destekten))l.push(['k','Destek mesajı',esc((S.profil.find(p=>p.id===m.kullanici)?.ad||'?')+': '+m.metin.slice(0,40)),'alt','s:'+m.kullanici,'Yanıtla']);
   for(const k of kuryeHepsi().filter(k=>!k.onay&&belgeTamam(k)))l.push(['s','Kurye başvurusu',esc(k.ad)+' · belgeler tamam','alt','k:'+k.id,'İncele']);
-  for(const i of S.isletme.filter(i=>i.durum==='bekliyor'))l.push(['s','İşletme başvurusu',esc(i.unvan),'sekme','destek','İncele']);
+  for(const i of S.isletme.filter(i=>i.durum==='bekliyor'))l.push(['s','İşletme başvurusu',esc(i.unvan),'alt','isl:'+i.kullanici,'İncele']);
   for(const p of S.profil.filter(p=>p.silme_talebi&&!p.veri_silindi&&!p.saklandi&&!p.silinecek))l.push(['s','Silinen hesap: karar ver',esc(p.ad),'sekme','destek','Gör']);
   for(const k of kuryeHepsi().filter(k=>bakiye(k.id)<0))l.push(['s','Komisyon borcu',esc(k.ad)+' · '+tl(-bakiye(k.id)),'alt','k:'+k.id,'Gör']);
   const a=alacakli();if(a.length)l.push(['y','İşletme tahsilatı',a.length+' işletme · '+tl(a.reduce((t,x)=>t+x.l.reduce((u,o)=>u+o.ucret,0),0)),'sekme','para','Gör']);
@@ -88,6 +88,7 @@ APP.degisti=()=>{const e=$('asonuc');if(!PC.matches&&e&&!S.alt){const q=String(v
 APP.ekran=()=>{if(PC.matches)return masaEkran();
   if(S.alt==='harita'){S.alt='';S.tab='harita'}
   if(S.alt==='yeni')return yeniEkran();
+  if(S.alt.startsWith('isl:'))return isletmeEkran(S.alt.slice(4));
   if(S.alt.startsWith('is:'))return isEkran(+S.alt.slice(3));
   if(S.alt)return masaEkran();
   const e={ozet:anaEkran,rakam:rakamEkran,harita:haritaEkran,atama:panoEkran,kurye:kuryeEkran,para:paraEkran,menu:menuEkran,ara:aramaEkran}[S.tab];

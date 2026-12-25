@@ -44,7 +44,7 @@ kurye:()=>[
 ['Çalışma kuralları nelerdir?','Trafik kurallarına uyunuz, yasaklı ürün taşımayınız, paketi açmayınız, müşteri bilgisini yalnız teslimat için kullanınız.']]],
 ['İptal ve sorunlar',[
 ['Aldığım işi bırakabilir miyim?','Paketi almadan önce “İşi bırak” ile bırakabilirsiniz.'],
-['İş bırakmanın cezası var mı?','Evet. Her bırakmada bakiyenizden 100₺ düşer.'],
+['İş bırakmanın cezası var mı?',(S.ayar?.birakma_ceza??100)?`Evet. Her bırakmada bakiyenizden ${S.ayar?.birakma_ceza??100}₺ düşer.`:'Şu an bırakma cezası uygulanmıyor.'],
 ['Paketi aldıktan sonra bırakabilir miyim?','Hayır. Paket teslim edilmelidir; sorun varsa destekle yazışınız.'],
 ['Alıcıya ulaşamazsam ne yapmalıyım?','Destekten yazınız. Paketi ertesi gün gönderene iade edersiniz; duruma göre komisyon indirimi veya telafi uygulanabilir.'],
 ['Müşteri gönderiyi iptal ederse?','Kesilen komisyon bakiyenize iade edilir.'],
