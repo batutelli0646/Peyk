@@ -22,52 +22,76 @@ fiyatZaman=setTimeout(async()=>{const q=await yolEkle(p),sonuc={};
     const{data,error}=await sb.rpc('hesapla',{p:{...q,tur:t,...(t==='oncelikli'&&q.arac!=='motor'?{arac:'motor',agirlik:2}:{})}});if(error)sonuc.hata=cevir(error);else sonuc[t]=data}));
   if(k===fiyatAnahtar)yaz(sonuc)},1200)}
 
-const secim=(alan,liste)=>`<div class="secim">${liste.map(([v,t,a])=>`<button class="${form()[alan]===v?'on':''}" data-a="sec" data-id="${alan}:${v}">${t}<small>${a}</small></button>`).join('')}</div>`;
-function durakKart(d,i,n){const k='f.duraklar.'+i+'.';return `<div class="card"><div class="row"><b>${i?'Teslimat adresi'+(n>2?' '+i:''):'Alım adresi'}</b>${i&&n>2?`<button class="ikon" data-a="sil" data-id="${i}" aria-label="Adresi kaldır">×</button>`:''}</div>${btn('harita',d.lat?'Haritada seçildi ✓ Değiştir':'Haritadan seç',0,i)}${adresKutu(i)}${field(k+'adres','Sokak / cadde ve diğer bilgiler')}${pick(k+'ilce','İlçe')}${pickMah(k+'mahalle',d.ilce)}<div class="ucu">${field(k+'bina','Apartman No')}${field(k+'kat','Kat')}${field(k+'daire','Daire No')}</div>${field(k+'ad',i?'Alıcı adı':'Gönderen adı')}${field(k+'tel',i?'Alıcı telefonu':'Telefonun','','inputmode="tel"')}${field(k+'talimat','Kurye için not')}${S.draft.adresKaydet===i?field('adresBaslik','Adres başlığı (Ev, İş…)')+btn('adresonay','Kaydet',1):btn('adreskaydet','Adresi kaydet',0,i)}</div>`}
-function adresKutu(i){const l=S.adresler||[];if(!l.length)return'';return btn('adreslerim','Kayıtlı adreslerim ('+l.length+')',0,i)+(S.draft.adresAc===i?l.map(a=>`<div class="kayitli"><button class="btn" data-a="adressec" data-id="${i}:${a.id}"><b>${esc(a.baslik)}</b> <span class="mut">${esc([a.veri.adres,a.veri.ilce].filter(Boolean).join(', '))}</span></button><button class="ikon" data-a="adressil" data-id="${a.id}" aria-label="Kayıtlı adresi sil">×</button></div>`).join(''):'')}
+const secim=(alan,liste,d)=>`<div class="secim">${liste.map(([v,t,a,s])=>`<button class="${(form()[alan]||d)===v?'on':''}" data-a="sec" data-id="${alan}:${v}">${s?ikon(s):''}<b>${t}</b><small>${a}</small></button>`).join('')}</div>`;
+function durakKart(d,i){const k='f.duraklar.'+i+'.';return `<div class="two">${btn('harita',d.lat?'Haritada seçildi ✓ Değiştir':'Haritadan seç',1,i)}${adresDugme(i)}</div>${adresListe(i)}${field(k+'adres','Sokak / cadde ve diğer bilgiler')}<div class="two">${pick(k+'ilce','İlçe')}${pickMah(k+'mahalle',d.ilce)}</div><div class="ucu">${field(k+'bina','Apartman No')}${field(k+'kat','Kat')}${field(k+'daire','Daire No')}</div>${field(k+'ad',i?'Alıcı adı':'Gönderen adı')}${field(k+'tel',i?'Alıcı telefonu':'Telefonun','','inputmode="tel"')}${field(k+'talimat','Kurye için not')}${S.draft.adresKaydet===i?field('adresBaslik','Adres başlığı (Ev, İş…)')+btn('adresonay','Kaydet',1):btn('adreskaydet','Adresi kaydet',0,i)}${btn('durakkapat','Tamam',1,i)}`}
+const adresDugme=i=>(S.adresler||[]).length?btn('adreslerim','Kayıtlı adreslerim ('+S.adresler.length+')',0,i):'<span></span>';
+const adresListe=i=>S.draft.adresAc===i?(S.adresler||[]).map(a=>`<div class="kayitli"><button class="btn" data-a="adressec" data-id="${i}:${a.id}"><b>${esc(a.baslik)}</b> <span class="mut">${esc([a.veri.adres,a.veri.ilce].filter(Boolean).join(', '))}</span></button><button class="ikon" data-a="adressil" data-id="${a.id}" aria-label="Kayıtlı adresi sil">×</button></div>`).join(''):'';
+function adresSayfa(i){const f=form(),n=f.duraklar.length;return ust(durakAdi(i,n).replace(' adresi','<br>adresi'),'Haritadan seç ya da elle yaz',{geri:`data-a="durakkapat" data-id="${i}"`,sag:i&&n>2?btn('sil','Adresi kaldır',0,i):''})+`<main>${durakKart(f.duraklar[i],i)}</main>`}
 function tekrarKutu(o){if(!isletmeli())return'';if(S.draft.tekrar!==o.id)return btn('gunluk','Her gün tekrarla',0,o.id);
 return field('tsaat','Her gün saat kaçta açılsın?','','type="time"')+btn('gunlukkaydet','Kaydet',1,o.id)}
 const tekrarListe=()=>(S.tekrarlar||[]).map(t=>`<div class="card">${row('Her gün',esc(t.saat.slice(0,5)))}<span class="mut">${t.veri.duraklar.length-1} teslimat · ${esc(t.veri.duraklar[0].ilce)} → ${esc(t.veri.duraklar.at(-1).ilce)}</span>${t.hata?`<span class="err">Son deneme açılamadı: ${esc(t.hata)}</span>`:''}${btn('gunluksil','Tekrarı durdur',0,t.id)}</div>`).join('');
 function puanKutu(o){const p=(S.puanlar||[]).find(x=>x.siparis_id===o.id);if(p)return row('Puanın','★'.repeat(p.yildiz)+'☆'.repeat(5-p.yildiz));const n=val('yildiz'+o.id,0);
 return`<div class="yildizlar">${[1,2,3,4,5].map(v=>`<button class="${v<=n?'on':''}" data-a="yildiz" data-id="${o.id}:${v}" aria-label="${v} yıldız">★</button>`).join('')}</div>${n?field('yorum'+o.id,'Yorumun (isteğe bağlı)')+btn('puanla','Puanı gönder',1,o.id):''}`}
 function yeniEkran(){const f=form();if(f.tur==='oncelikli'&&f.arac!=='motor'){f.arac='motor';f.agirlik=2}const n=f.duraklar.length,y=S.ayar;
-return head('Yeni gönderi','İstanbul içi')+`<main>
-<button class="temizle" data-a="temizle">${S.draft.temizOnay?'Silinsin mi? Tekrar dokun':'Formu temizle'}</button>
-${zamanKartlari()}${f.tur==='ileri'?field('f.planli','Alım günü ve saati','','type="datetime-local"'):''}
-${f.duraklar.map((d,i)=>durakSatir(d,i,n)).join('')}
-<div class="two">${n<(isletmeli()?51:6)&&f.tur!=='oncelikli'?btn('ekle','+ Adres ekle'):'<span></span>'}${n>3?btn('sirala','Kısa rotaya diz'):n===2?btn('takas','Adresleri değiştir'):'<span></span>'}</div>
-<b style="font-size:15px">Ne gönderiyorsun?</b><div class="secim cipler">${['Evrak','Koli','Yemek','Hediye','Çiçek','Giyim','Elektronik'].map(t=>`<button style="min-width:0;min-height:44px;flex:0 0 auto" class="${f.icerik===t?'on':''}" data-a="icerik" data-id="${t}">${t}</button>`).join('')}</div>${field('f.icerik','İçinde ne var?')}
+const acik=f.duraklar.findIndex((d,i)=>acikMi(i));if(acik>=0)return adresSayfa(acik);
+return ust('Yeni<br>gönderi','İstanbul içi',{sag:`<button class="temizle" data-a="temizle">${S.draft.temizOnay?'Silinsin mi? Tekrar dokun':'Formu temizle'}</button>`})+`<main>
+<h2>Ne zaman?</h2>${zamanKartlari()}${f.tur==='ileri'?field('f.planli','Alım günü ve saati','','type="datetime-local"'):''}
+<h2>Nereden nereye?</h2>${f.duraklar.map((d,i)=>durakSatir(d,i,n)).join('')}
+<div class="two">${n<(isletmeli()?51:6)&&f.tur!=='oncelikli'?btn('ekle','+ Adres ekle'):'<span></span>'}${n>3?btn('sirala','Kısa rotaya diz'):n===2?btn('takas','Yerlerini değiştir'):'<span></span>'}</div>
+<h2>Ne gönderiyorsun?</h2><div class="cipler">${['Evrak','Koli','Yemek','Hediye','Çiçek','Giyim','Elektronik'].map(t=>`<button class="${f.icerik===t?'on':''}" data-a="icerik" data-id="${t}">${t}</button>`).join('')}</div>${field('f.icerik','İçinde ne var?')}
 ${field('f.deger','Ürünün değeri (₺)','','inputmode="numeric"')}<span class="mut">Güvence bedeli değerin %${String((y.guvence_binde??16)/10).replace('.',',')}’sı. En çok ${tl(y.guvence_ust??20000)} güvenceye alınır; değer yazmazsan güvence olmaz.</span>
-${secim('arac',[['motor','Motor','20 kg, 40×40×40 cm'],...(f.tur==='oncelikli'?[]:[['araba','Araba','200 kg’a kadar']])])}${sec('f.agirlik','Ağırlık',(f.arac==='motor'?[2,5,10,15,20]:[20,50,100,200]).map(k=>{return[k,k+' kg’a kadar']}),2)}${btn('alt','Gönderilemeyecek ürünler',0,'yasak')}${f.arac==='araba'?onay('f.yukleme','Yükleme / boşaltma gerekiyor'):''}
-<b style="font-size:15px">Ödeme</b>${isletmeli()?'<div class="card mut">İşletme hesabı: nakit ödemezsin, ücret haftalık hesabına yazılır.</div>':sec('f.odeyen','Nakit ödemeyi kim yapacak?',[['gonderen','Gönderen (alımda)'],['alici','Alıcı (teslimde)']],'gonderen')}${field('f.kod','İndirim kodu','','autocapitalize="characters"')}
-<div class="card alt"><div id="fiyat">${fiyatHtml()}</div>${btn('olustur','Kurye çağır',1)}</div></main>`}
+${secim('arac',[['motor','Motor','20 kg, 40×40×40 cm','box'],...(f.tur==='oncelikli'?[]:[['araba','Araba','200 kg’a kadar','isyeri']])])}${sec('f.agirlik','Ağırlık',(f.arac==='motor'?[2,5,10,15,20]:[20,50,100,200]).map(k=>[k,k+' kg’a kadar']),2)}<button class="yasak-bag" data-a="alt" data-id="yasak">${ikon('yasak')}Gönderilemeyecek ürünler</button>${f.arac==='araba'?onay('f.yukleme','Yükleme / boşaltma gerekiyor'):''}
+<h2>Ödeme</h2>${isletmeli()?'<div class="card mut">İşletme hesabı: nakit ödemezsin, ücret haftalık hesabına yazılır.</div>':secim('odeyen',[['gonderen','Gönderen','Alımda nakit','box'],['alici','Alıcı','Teslimde nakit','home']],'gonderen')}${field('f.kod','İndirim kodu','','autocapitalize="characters"')}
+<div class="alt tutar"><div id="fiyat">${fiyatHtml()}</div>${btn('olustur','Kurye çağır',1)}</div></main>`}
 
-function liste(){const hepsi=benim(),bitti=S.alt==='biten',q=String(val('ara')).toLocaleLowerCase('tr');
+const durumAdi=o=>['bekliyor','teklif'].includes(o.durum)?'Kurye aranıyor':DURUM[o.durum];
+const cipSinif=o=>({teslim:'ac',iptal:'kirmizi',bekliyor:'w',teklif:'w'}[o.durum]||'');
+function liste(){const hepsi=benim(),acikKart=hepsi.find(o=>o.id===S.draft.kartAcik);if(acikKart)return ayrinti(acikKart);
+const bitti=S.alt==='biten',q=String(val('ara')).toLocaleLowerCase('tr');
 const l=hepsi.filter(o=>['teslim','iptal'].includes(o.durum)===bitti).filter(o=>!bitti||!q||(o.id+' '+duraklar(o).map(tamAdres).join(' ')+' '+o.icerik).toLocaleLowerCase('tr').includes(q)).reverse();
-return head('Gönderiler',bitti?'Tamamlanan':'Aktif')+`<div class="sekme"><button class="${bitti?'':'on'}" data-a="geri">Aktif</button><button class="${bitti?'on':''}" data-a="alt" data-id="biten">Tamamlanan</button></div><main>${bitti?field('ara','Gönderi ara'):bildirimKutu()}<div id="gliste">
-${l.map(o=>{const k0=['bekliyor','teklif'].includes(o.durum);if(S.draft.kartAcik!==o.id)return `<button class="ozet-kart" data-a="kartac" data-id="${o.id}"><span><b>${k0?'Kurye aranıyor':DURUM[o.durum]}</b><small>${esc(kisa(o))}</small><small>No. ${o.id}${bitti?' · '+zaman(o.teslim_zamani||o.olusturma):''}</small></span><strong>${tl(o.ucret)}</strong><i>›</i></button>`;const kapat=btn('kartac','Ayrıntıyı kapat',0,o.id);if(bitti)return kart(o,(o.durum==='teslim'&&o.kurye?puanKutu(o):'')+btn('tekrar','Aynısını tekrar gönder',0,o.id)+tekrarKutu(o)+kapat);const n={bekliyor:1,teklif:1,kabul:2,alindi:3}[o.durum],k=['bekliyor','teklif'].includes(o.durum);return `<div class="card">${steps(n)}<div class="row"><b style="font-size:15px">${k?'Kurye aranıyor':DURUM[o.durum]}</b><span class="mut">No. ${o.id}</span></div>${o.kurye_ad&&!k?row('Kurye',esc(o.kurye_ad)):''}${S.tel?.[o.id]?`<a class="btn" href="tel:${esc(S.tel[o.id])}">Kuryeyi ara</a>`:''}${rota(o)}<span class="mut">${ozet(o)}</span>${tekrarKutu(o)}${row(o.veresiye?'Ücret (haftalık hesaba)':'Ücret ('+(o.odeyen==='alici'?'alıcı':'gönderen')+' nakit öder)',tl(o.ucret))}${k?'':btn('takip','Kuryenin konumunu gör',1,o.id)}${o.durum==='alindi'?'<span class="mut">Paket teslim alındı, iptal için destekten yaz.</span>':btn('iptal',S.draft.iptal===o.id?'İptal edilsin mi? Tekrar dokun':'İptal et',0,o.id)}${kapat}</div>`}).join('')||bos(bitti?'Kayıt yok.':'Yolda gönderin yok.')}${!bitti&&!S.isletme.some(i=>i.kullanici===S.me.id)?`<div class="card"><b>İşletme misin?</b><span class="mut">Vergi bilgini ekle, düzenli gönderilerin için kayıt açalım.</span>${btn('isletmeye','İşletme hesabı başvurusu',1)}</div>`:''}</div></main>`}
+return ust('Gönderiler',bitti?'Tamamlanan':l.length?l.length+' gönderin sürüyor':'Aktif')+`<main><div class="sekme"><button class="${bitti?'':'on'}" data-a="geri">Aktif</button><button class="${bitti?'on':''}" data-a="alt" data-id="biten">Tamamlanan</button></div>${bitti?field('ara','Gönderi ara'):bildirimKutu()}<div id="gliste">
+${l.map(o=>`<button class="ozet-kart" data-a="kartac" data-id="${o.id}"><span><u class="chip ${cipSinif(o)}">${durumAdi(o)}</u><b>${esc(kisa(o))}</b><small>No. ${o.id} · ${bitti?zaman(o.teslim_zamani||o.olusturma):TUR[o.tur]}</small></span><strong>${tl(o.ucret)}</strong><i>›</i></button>`).join('')||bos(bitti?'Kayıt yok.':'Yolda gönderin yok.')}</div></main>`}
+// tek gönderinin sayfası: aşama, kurye, adresler, ücret ve işlemler
+function ayrinti(o){const bitti=['teslim','iptal'].includes(o.durum),k=['bekliyor','teklif'].includes(o.durum);
+const baslik={bekliyor:'Kurye<br>aranıyor.',teklif:'Kurye<br>aranıyor.',kabul:'Kurye<br>geliyor.',alindi:'Paket<br>yolda.',teslim:'Teslim<br>edildi.',iptal:'İptal<br>edildi.'}[o.durum];
+return ust(baslik,`No. ${o.id} · ${ozet(o)}`,{geri:`data-a="kartac" data-id="${o.id}"`,sag:`<span class="chip">${tl(o.ucret)}</span>`})+`<main>
+${bitti?'':steps({bekliyor:1,teklif:1,kabul:2,alindi:3}[o.durum])}
+${o.durum==='teslim'&&o.kurye?`<div class="card orta-kart"><h2>Kuryen nasıldı?</h2>${puanKutu(o)}</div>`:''}
+${o.kurye_ad&&!k?`<div class="card kurye-satir"><i>${esc(o.kurye_ad.split(' ').map(x=>x[0]).join('').slice(0,2))}</i><span><b>${esc(o.kurye_ad)}</b><small>${o.arac==='araba'?'Arabalı':'Motorlu'} kurye</small></span>${S.tel?.[o.id]?`<a class="btn yesil" href="tel:${esc(S.tel[o.id])}">Kuryeyi ara</a>`:''}</div>`:''}
+<div class="card">${rota(o)}</div>
+<div class="row ucret-satir"><span class="mut">${o.veresiye?'Ücret (haftalık hesaba)':'Ücret ('+(o.odeyen==='alici'?'alıcı':'gönderen')+' nakit öder)'}</span><b>${tl(o.ucret)}</b></div>
+${!bitti&&!k?btn('takip','Kuryenin konumunu gör',1,o.id):''}
+${bitti?btn('tekrar','Aynısını tekrar gönder',1,o.id):''}${tekrarKutu(o)}
+${o.durum==='alindi'?'<span class="mut">Paket teslim alındı, iptal için destekten yaz.</span>':bitti?'':btn('iptal',S.draft.iptal===o.id?'İptal edilsin mi? Tekrar dokun':'İptal et',0,o.id)}</main>`}
 
 const YASAK=['Patlayıcı, yanıcı ve parlayıcı maddeler','Ateşli silah, mühimmat, silah taklidi, kesici aletler','Uyuşturucu, kaçak ve satışı yasak ürünler','Canlı hayvan','Tehlikeli kimyasallar ve biyolojik materyal','Tütün, elektronik sigara ve alkol','Nakit para ve kıymetli maden','Sızdıran veya güvenli paketlenmemiş ürünler'];
-const metin=(t,p)=>geri(t)+`<main>${p}</main>`;
-function profilAlt(){const isl=S.isletme.find(i=>i.kullanici===S.me.id);
-if(S.alt==='bilgi')return metin('Kişisel bilgiler',`${field('p_ad','Ad veya firma',S.me.ad)}${field('p_tel','Telefon',S.me.tel,'inputmode="tel"')}${btn('kaydet','Kaydet',1)}<div class="card mut">${esc(S.oturum.user.email||'')}</div>${btn('silme',S.draft.silOnay?'Emin misin? Hesabın kapanır, tekrar dokun':'Hesabımı sil')}`);
-if(S.alt==='adresler'){const l=S.adresler||[],k='yeniAdres.';return metin('Adreslerim',`${l.map(a=>`<div class="card"><div class="row"><b>${esc(a.baslik)}</b><button class="ikon" data-a="adressil" data-id="${a.id}" aria-label="Kayıtlı adresi sil">×</button></div><span class="mut">${esc(tamAdres({...a.veri,adres:mahEkle(a.veri.mahalle,a.veri.adres)}))}</span></div>`).join('')||bos('Kayıtlı adresin yok.')}
-${S.draft.adresEkle?`<div class="card">${field(k+'baslik','Adres başlığı (Ev, İş…)')}${btn('yeniharita',val(k+'lat')?'Haritada seçildi ✓ Değiştir':'Haritadan seç')}${field(k+'adres','Sokak / cadde ve diğer bilgiler')}${pick(k+'ilce','İlçe')}${pickMah(k+'mahalle',val(k+'ilce'))}<div class="ucu">${field(k+'bina','Apartman No')}${field(k+'kat','Kat')}${field(k+'daire','Daire No')}</div>${btn('yenikaydet','Adresi kaydet',1)}</div>`:btn('yeniadres','+ Yeni adres',1)}`)}
-if(S.alt==='isletme')return metin('İşletme hesabı',`${isl?`<div class="card">${row('Unvan',esc(isl.unvan))}${row('Vergi no',esc(isl.vergi_no))}${row('Durum',{bekliyor:'İncelemede',onayli:'Onaylı',red:'Reddedildi'}[isl.durum])}${isl.durum==='onayli'?row('Ödenecek tutar',tl(benim().filter(o=>o.veresiye&&o.durum==='teslim'&&!o.tahsil_zamani).reduce((t,o)=>t+o.ucret,0)))+'<span class="mut">Ödeme haftalık toplanır.</span>':''}</div>`:''}${tekrarListe()}${field('i_unvan','Ticari unvan',isl?.unvan)}${field('i_no','Vergi veya T.C. kimlik no',isl?.vergi_no,'inputmode="numeric" maxlength="11"')}${field('i_daire','Vergi dairesi',isl?.vergi_dairesi)}${btn('basvur',isl?'Bilgileri güncelle':'Başvur',1)}`);
-if(S.alt==='yasak')return metin('Gönderilemeyecek ürünler',`<div class="card">${YASAK.map(x=>`<span>• ${x}</span>`).join('')}</div>${btn('forma','Forma dön',1)}`);
+const metin=(t,p,s='',sag='')=>ust(t,s,{geri:'data-a="geri"',sag})+`<main>${p}</main>`;
+const YASAK_SIMGE=['oncelikli','yasak','yasak','user','yasak','yasak','wallet','box'];
+const DURUM_IS={bekliyor:'İncelemede',onayli:'Onaylı',red:'Reddedildi'};
+function isletmeEkran(){const isl=S.isletme.find(i=>i.kullanici===S.me.id),onayli=isl?.durum==='onayli';
+const borc=benim().filter(o=>o.veresiye&&o.durum==='teslim'&&!o.tahsil_zamani).reduce((t,o)=>t+o.ucret,0);
+const tekrar=tekrarListe();
+return metin('İşletme<br>hesabı',`${onayli?`<div class="koyu-kart"><span class="soluk">Ödenecek tutar</span><b class="dev">${tl(borc)}</b><span class="soluk">Ödeme haftalık toplanır.</span></div>`:`<ol class="adimlar kutu"><li>Unvan ve vergi bilgisini gönder</li><li>Yönetici inceleyip onaylar</li><li>Ücretler hesabında toplanır, haftalık ödersin</li></ol>`}
+${isl?`<div class="card">${row('Unvan',esc(isl.unvan))}${row('Vergi no',esc(isl.vergi_no))}${row('Durum',DURUM_IS[isl.durum])}</div>`:''}${tekrar?'<h2>Her gün tekrar eden gönderiler</h2>'+tekrar:''}${isl?'<h2>Bilgilerin</h2>':''}${field('i_unvan','Ticari unvan',isl?.unvan)}${field('i_no','Vergi veya T.C. kimlik no',isl?.vergi_no,'inputmode="numeric" maxlength="11"')}${field('i_daire','Vergi dairesi',isl?.vergi_dairesi)}${btn('basvur',isl?'Bilgileri güncelle':'Başvur',1)}`,'',isl?`<span class="chip">${DURUM_IS[isl.durum]}</span>`:'')}
+function profilAlt(){
+if(S.alt==='bilgi')return metin('Kişisel<br>bilgiler',`${field('p_ad','Ad veya firma',S.me.ad)}${field('p_tel','Telefon',S.me.tel,'inputmode="tel"')}<div class="card"><span class="mut">E-posta · değiştirilemez</span><b>${esc(S.oturum.user.email||'')}</b></div>${btn('kaydet','Kaydet',1)}<button class="btn sil" data-a="silme">${S.draft.silOnay?'Emin misin? Hesabın kapanır, tekrar dokun':'Hesabımı sil'}</button>`);
+if(S.alt==='adresler'){const l=S.adresler||[],k='yeniAdres.';return metin(S.draft.adresEkle?'Yeni<br>adres':'Adreslerim',S.draft.adresEkle?`${field(k+'baslik','Adres başlığı (Ev, İş…)')}${btn('yeniharita',val(k+'lat')?'Haritada seçildi ✓ Değiştir':'Haritadan seç')}${field(k+'adres','Sokak / cadde ve diğer bilgiler')}<div class="two">${pick(k+'ilce','İlçe')}${pickMah(k+'mahalle',val(k+'ilce'))}</div><div class="ucu">${field(k+'bina','Apartman No')}${field(k+'kat','Kat')}${field(k+'daire','Daire No')}</div>${btn('yenikaydet','Adresi kaydet',1)}`:`${l.map(a=>`<div class="msatir tek"><i>${ikon('map')}</i><span><b>${esc(a.baslik)}</b><small>${esc(tamAdres({...a.veri,adres:mahEkle(a.veri.mahalle,a.veri.adres)}))}</small></span><button class="ikon" data-a="adressil" data-id="${a.id}" aria-label="Kayıtlı adresi sil">×</button></div>`).join('')||bos('Kayıtlı adresin yok.')}${btn('yeniadres','+ Yeni adres',1)}`,S.draft.adresEkle?'':l.length+' kayıtlı adres')}
+if(S.alt==='isletme')return isletmeEkran();
+if(S.alt==='yasak')return metin('Bunları<br>taşımıyoruz',`${satirlar(YASAK.map((x,i)=>satir(YASAK_SIMGE[i],x,'','<u>✕</u>')))}${btn('forma','Forma dön',1)}`,'Gönderilemeyecek ürünler');
 if(S.alt==='hakkinda')return metin('Hakkında',`<div class="card"><b>Peyk · deneme sürümü</b></div>${sartMetni()}`);
 return ''}
-function destek(){return head('Destek','Bize yaz')+`<main><b>Mesajların</b>${sohbet(S.me.id)}<b>Sık sorulan sorular</b>${sssListe()}</main>`}
+function destek(){return ust('Destek','Bize yaz')+`<main>${sohbet(S.me.id)}<h2>Sık sorulan sorular</h2>${sssListe()}</main>`}
+function profil(){const ad=String(S.me.ad||'');return ust('Profil','')+`<main><div class="koyu-kart kisi"><i>${esc(ad.charAt(0).toLocaleUpperCase('tr'))}</i><span><b>${esc(ad)}</b><span class="soluk">${esc(S.me.tel||'Müşteri hesabı')}</span></span></div>${satirlar([['bilgi','Kişisel bilgiler','Ad, telefon, e-posta','user'],['adresler','Adreslerim',(S.adresler||[]).length+' kayıtlı adres','map'],['isletme','İşletme hesabı','Haftalık ödeme','isyeri'],['yasak','Gönderilemeyecek ürünler','','yasak'],['hakkinda','Hakkında','Şartlar ve gizlilik','bilgi']].map(([k,t,a,s])=>satir(s,t,a,'›',`data-a="alt" data-id="${k}"`)))}<button class="btn sil" data-a="cikis">Çıkış yap</button></main>`}
 
 const APP={ad:'musteri',
 async ek(){const r=await Promise.all([hepsi('adres','id'),hepsi('puan','siparis_id'),sb.rpc('kurye_telleri'),sb.rpc('gizli_teller'),hepsi('tekrar','id')]);const h=r.find(x=>x.error);if(h)throw h.error;const[a,p,t,g,tk]=r.map(x=>x.data);Object.assign(S,{adresler:a,puanlar:p,tel:t,gizli:g,tekrarlar:tk.filter(x=>x.musteri===S.oturum.user.id)})},
-tab:'ana',renk:'#12372A',logo:['#12372A','#9ACD32'],hos:['#12372A','#9ACD32'],slogan:'Paketin yola çıksın.',nav:[['ana','home','Ana sayfa'],['liste','box','Gönderiler'],['yeni','plus','Yeni gönderi'],['destek','chat','Destek'],['profil','user','Profil']],
-sonra(){zamanKaydir();document.body.classList.toggle('anasayfa',S.tab==='ana'&&!S.alt)},
-degisti(){if(S.tab==='yeni'){taslakSakla();fiyatla()}else if(S.alt==='biten'){const d=document.createElement('div');d.innerHTML=liste();$('gliste').innerHTML=d.querySelector('#gliste').innerHTML}},
+tab:'ana',renk:'#12372A',logo:['#12372A','#9ACD32'],hos:['#12372A','#9ACD32'],slogan:'Paketin yola çıksın.',nav:[['ana','home','Ana sayfa'],['liste','box','Gönderiler'],['yeni','plus','Yeni'],['destek','chat','Destek'],['profil','user','Profil']],
+sonra(){zamanKaydir()},
+degisti(){if(S.tab==='yeni'){taslakSakla();fiyatla()}else if(S.alt==='biten'&&$('gliste')){const d=document.createElement('div');d.innerHTML=liste();$('gliste').innerHTML=d.querySelector('#gliste').innerHTML}},
 ekran(){if(S.alt&&S.alt!=='biten'){const h=profilAlt();if(h)return h}
 if(S.tab==='yeni'){fiyatla();return yeniEkran()}
 if(S.tab==='ana')return anaEkran();if(S.tab==='liste')return liste();if(S.tab==='destek')return destek();
-return head('Profil',esc(S.me.tel||'Müşteri hesabı'))+`<main><b style="font-size:18px">${esc(S.me.ad)}</b><div class="liste">${[['bilgi','Kişisel bilgiler','user'],['adresler','Adreslerim','map'],['isletme','İşletme hesabı','isyeri'],['yasak','Gönderilemeyecek ürünler','yasak'],['hakkinda','Hakkında','bilgi']].map(([k,t,s])=>`<button data-a="alt" data-id="${k}">${ikon(s)}<span>${t}</span><span>›</span></button>`).join('')}</div>${btn('cikis','Çıkış yap')}</main>`},
+return profil()},
 async islem(a,id){
 if(a==='sec'){const[k,v]=id.split(':'),f=form();f[k]=v;if(k==='arac')f.agirlik=v==='motor'?2:20;if(v==='oncelikli')f.duraklar.length=2}
 else if(a==='icerik')form().icerik=id;
@@ -75,10 +99,10 @@ else if(a==='gunluk'){S.draft.tekrar=+id;delete S.draft.tsaat}
 else if(a==='gunlukkaydet'){if(!val('tsaat'))return toast('Saat seç');const r=await cagir('tekrar_ekle',{p_siparis:+id,p_saat:val('tsaat')},'Her gün bu saatte açılacak');if(!r.error){delete S.draft.tekrar;delete S.draft.tsaat}}
 else if(a==='gunluksil')await cagir('tekrar_sil',{p_id:+id},'Tekrar durduruldu');
 else if(a==='ekle'){const l=form().duraklar;l.push(d0());durakAc(l.length-1)}
-else if(a==='durakac')durakAc(+id);
+else if(a==='durakac'){durakAc(+id);scrollTo(0,0)}
 else if(a==='durakkapat')durakAc(+id,false);
 else if(a==='hizmet'){const f=form();f.tur=id;if(id==='oncelikli'){f.duraklar.length=2;f.arac='motor';f.agirlik=2}S.tab='yeni';S.alt='';scrollTo(0,0)}
-else if(a==='sil'){form().duraklar.splice(+id,1);delete S.draft.acik}
+else if(a==='sil'){form().duraklar.splice(+id,1);delete S.draft.acik;scrollTo(0,0)}
 else if(a==='takas'){form().duraklar.reverse();delete S.draft.acik}
 else if(a==='sirala'){sirala();delete S.draft.acik}
 else if(a==='temizle'){if(!S.draft.temizOnay)S.draft.temizOnay=1;else{delete S.draft.temizOnay;taslakSil()}}
@@ -87,7 +111,8 @@ else if(a==='forma'){S.alt='';draw(true)}
 else if(a==='isletmeye'){S.tab='profil';S.alt='isletme'}
 else if(a==='olustur'){const eksik=form().duraklar.findIndex(d=>!d.mahalle||!String(d.adres||'').trim());if(eksik>=0){durakAc(eksik);return toast((eksik?'Teslimat':'Alım')+' adresinde mahalle ve sokak gerekli')}const tel=form().duraklar.findIndex(d=>!/^0\d{10}$/.test(d.tel||''));if(tel>=0){durakAc(tel);return toast((tel?'Alıcı':'Gönderen')+' telefonu 0 ile başlayan 11 hane olmalı')}const r=await cagir('yeni_gonderi',{p:await yolEkle(yuk(form()))},'Gönderi oluşturuldu');if(!r.error){taslakSil();S.tab='liste';S.alt=''}}
 else if(a==='takip')takipAc(+id);
-else if(a==='kartac')S.draft.kartAcik=S.draft.kartAcik===+id?0:+id;
+else if(a==='gor'){S.tab='liste';S.alt='';S.draft.kartAcik=+id;scrollTo(0,0)}
+else if(a==='kartac'){S.draft.kartAcik=S.draft.kartAcik===+id?0:+id;scrollTo(0,0)}
 else if(a==='iptal'){if(S.draft.iptal!==+id)S.draft.iptal=+id;else{delete S.draft.iptal;await cagir('iptal_et',{p_id:+id},'İptal edildi')}}
 else if(a==='yildiz'){const[s,n]=id.split(':');koy('yildiz'+s,+n)}
 else if(a==='puanla'){if(!val('yildiz'+id))return toast('Önce yıldız seç');await cagir('puan_ver',{p_id:+id,p_yildiz:val('yildiz'+id),p_yorum:val('yorum'+id)},'Teşekkürler')}
@@ -105,3 +130,6 @@ else if(a==='silme'){if(!S.draft.silOnay)S.draft.silOnay=true;else{delete S.draf
 else if(a==='basvur'){const i=S.isletme.find(x=>x.kullanici===S.me.id);await cagir('isletme_basvur',{p_unvan:val('i_unvan',i?.unvan||''),p_vergi_no:val('i_no',i?.vergi_no||''),p_daire:val('i_daire',i?.vergi_dairesi||'')},'Başvurun alındı')}}};
 // teslimat duraklarını en yakın komşu sırasıyla diz
 function sirala(){const f=form(),yer=d=>d.lat?[+d.lat,+d.lon]:(i=>i?[+i.lat,+i.lon]:null)(S.ilce.find(i=>i.ad===d.ilce));if(f.duraklar.some(d=>!yer(d)))return toast('Önce tüm ilçeleri seç');const kalan=f.duraklar.slice(1),sira=[f.duraklar[0]];while(kalan.length){const a=yer(sira.at(-1)),u=d=>{const b=yer(d);return Math.hypot(b[0]-a[0],(b[1]-a[1])*.75)};kalan.sort((x,y)=>u(x)-u(y));sira.push(kalan.shift())}f.duraklar=sira;toast('Rota sıralandı')}
+
+// alt menüden sekmeye dokununca açık gönderi ve adres sayfası kapanır
+document.addEventListener('click',e=>{if(e.target.closest('[data-tab]')){S.draft.kartAcik=0;S.draft.acik={}}},true);

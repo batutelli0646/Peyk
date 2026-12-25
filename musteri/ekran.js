@@ -1,24 +1,29 @@
-// Ana sayfa (hizmet kutuları), tek sayfalık gönderi formu ve takip bilgisi
+// Ana sayfa, ortak sayfa başlığı, gönderi formundaki adres ve zaman kartları
 const HIZMET=[['oncelikli','Acil · 60 dakika','Kurye yalnız senin gönderinle ilgilenir, 60 dakikada teslim eder. Yalnız motor.'],['standart','3 saat içinde','Yakındaki bir kurye paketini alır, aldıktan sonra 3 saat içinde teslim eder.'],['aynigun','Aynı gün','13:00’e kadar ver, 18:00’e kadar teslim edilsin. Daha uygun fiyat.'],['ileri','İleri tarih','Alım gününü ve saatini sen seç.']];
-const SEKIL={standart:'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l3 2M9 2h6',oncelikli:'M13 2L4 14h6l-1 8 9-12h-6z',aynigun:'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5M9 15l2 2 4-4',ileri:'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5M12 13v3h3'};
-const simge=t=>`<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${SEKIL[t]}"/></svg>`;
+const SEKIL={standart:'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l3 2M9 2h6',oncelikli:'M13 2L4 14h6l-1 8 9-12h-6z',aynigun:'M2 7h11v9H2zM13 10h4l4 3v3h-8M6 19a2 2 0 1 0 0-.1M17 19a2 2 0 1 0 0-.1',ileri:'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5M12 13v3h3'};
+const simge=(t,b=24)=>`<svg viewBox="0 0 24 24" width="${b}" height="${b}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${SEKIL[t]||I[t]}"/></svg>`;
 const KISA={standart:'Kurye alır, 3 saatte teslim eder',oncelikli:'Yalnız senin gönderin',aynigun:'13:00’e kadar ver',ileri:'Gününü sen seç'};
 // en kısa motor gönderisinin fiyatı (sunucudaki hesapla ile aynı taban; saat ve ilçe farkı hariç)
 function baslangic(tur){const y=S.ayar,h=(y.acilis+(y.motor_ek||0)+y.km*2)*(tur==='oncelikli'?y.oncelik_carpan/100:tur==='aynigun'?(100-y.aynigun_indirim)/100:1);return tl(Math.max(5,Math.round(h/5)*5)+(y.bildirim_ucret||0))}
 const kisa=o=>{const l=duraklar(o);return l.length?l[0].ilce+' → '+l.at(-1).ilce+(l.length>2?' (+'+(l.length-2)+')':''):''};
-function anaEkran(){const l=benim(),acik=l.filter(o=>!['teslim','iptal'].includes(o.durum)).reverse(),eski=[],gorulen=new Set();
-  for(const o of l.filter(o=>o.durum==='teslim').reverse()){const k=duraklar(o).map(d=>d.adres+d.ilce).join('|');if(k&&!gorulen.has(k)){gorulen.add(k);eski.push(o)}if(eski.length===3)break}
-  return `<header><div style="display:flex;gap:8px;align-items:center">${logo('#12372A','#9ACD32',30)}<h1>Merhaba ${esc(String(S.me.ad||'').split(' ')[0])}</h1></div></header><main>
-  ${acik.map(o=>{const yolda=['kabul','alindi'].includes(o.durum);return `<button class="ince" ${yolda?`data-a="takip" data-id="${o.id}"`:'data-tab="liste"'}><b>${yolda?DURUM[o.durum]:'Kurye aranıyor'}</b><span>${esc(kisa(o))}</span><i>›</i></button>`}).join('')}
-  <div class="anakartlar">${HIZMET.map(([t,ad])=>`<button class="anakart" data-a="hizmet" data-id="${t}"><span class="yazi"><b>${ad}</b><small>${KISA[t]}</small><strong>${baslangic(t==='ileri'?'standart':t)}+</strong></span><i><img src="../ikonlar/${t==='oncelikli'?'acil':t}.svg" alt=""></i></button>`).join('')}</div>
-  ${S.isletme.some(x=>x.kullanici===S.me.id)?'':'<button class="isletme-davet" data-a="isletmeye"><b>İşletmen mi var?</b><small>İşletme hesabı aç, nakit uğraşma: ücretler haftalık toplansın.</small></button>'}
-  ${eski.length?`<b>Tekrar gönder</b>${eski.map(o=>`<div class="card tekrar"><div><b>${esc(kisa(o))}</b><span class="mut">${zaman(o.teslim_zamani)} · ${tl(o.ucret)}</span></div><button class="chip" data-a="tekrar" data-id="${o.id}">Tekrarla</button></div>`).join('')}`:''}</main>`}
+// sayfa başlığı: solda logo ya da geri, sağda küçük bilgi, altında büyük yazı
+const GERI_OK='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="Geri"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
+const ust=(t,s,{geri,sag}={})=>`<header class="mbas"><div class="mbas-ust">${geri?`<button class="yuv" ${geri} aria-label="Geri">${GERI_OK}</button>`:logo('#12372A','#9ACD32',34)}${sag||''}</div><h1>${t}</h1>${s?`<p class="alt-yazi">${s}</p>`:''}</header>`;
+const satirlar=l=>`<div class="satirlar">${l.join('')}</div>`;
+const satir=(s,t,a,sag='›',x='')=>`<${x?'button':'div'} class="msatir" ${x}><i>${simge(s,22)}</i><span><b>${t}</b>${a?`<small>${a}</small>`:''}</span><em>${sag}</em></${x?'button':'div'}>`;
+function anaEkran(){const acik=benim().filter(o=>!['teslim','iptal'].includes(o.durum)).reverse();
+  const kartlar=acik.map(o=>{const yolda=['kabul','alindi'].includes(o.durum);return `<div class="koyu-kart"><div class="row"><span class="chip ${yolda?'':'w'}">${yolda?DURUM[o.durum]:'Kurye aranıyor'}</span><span class="soluk">No. ${o.id}</span></div><b class="yol">${esc(kisa(o))}</b>${steps({kabul:2,alindi:3}[o.durum]||1)}<button class="btn yesil" ${yolda?`data-a="takip" data-id="${o.id}"`:`data-a="gor" data-id="${o.id}"`}>${yolda?'Canlı izle':'Gönderiyi gör'}</button></div>`}).join('');
+  return `<header class="mbas"><div class="mbas-ust">${logo('#12372A','#9ACD32',34)}</div><h1>Merhaba<br>${esc(String(S.me.ad||'').split(' ')[0])}.</h1><p class="alt-yazi">Paketi nereden alalım?</p></header><main>
+  ${kartlar||'<img class="sehir" src="sehir.svg" alt="">'}
+  <div class="hizmetler">${HIZMET.map(([t,ad])=>`<button class="hizmet" data-a="hizmet" data-id="${t}"><i>${simge(t,26)}</i><span><b>${ad}</b><small>${KISA[t]}</small></span><strong>${baslangic(t==='ileri'?'standart':t)}+</strong></button>`).join('')}</div>
+  ${S.isletme.some(x=>x.kullanici===S.me.id)?'':`<button class="isletme-davet" data-a="isletmeye"><i>${ikon('isyeri')}</i><span><b>İşletmen mi var?</b><small>Nakit uğraşma: ücretler haftalık toplansın.</small></span><em>›</em></button>`}</main>`}
 
 const acikMi=i=>!!S.draft.acik?.[i];
-const durakAc=(i,v=true)=>{(S.draft.acik??={})[i]=v};
-function durakSatir(d,i,n){if(acikMi(i))return durakKart(d,i,n).replace(/<\/div>$/,btn('durakkapat','Tamam',1,i)+'</div>');
-  const ad=i?'Teslimat adresi'+(n>2?' '+i:''):'Alım adresi',ozet_=[d.adres,d.mahalle,d.ilce].filter(Boolean).join(', ');
-  return `<button class="adres-satir" data-a="durakac" data-id="${i}"><i class="${i?'son':''}"></i><span><small>${ad}</small><b>${esc(ozet_||'Adres yaz ya da haritadan seç')}</b>${d.tel&&ozet_?`<small>${esc([d.ad,d.tel].filter(Boolean).join(' · '))}</small>`:''}</span></button>`}
+// aynı anda tek adres sayfası açıktır
+const durakAc=(i,v=true)=>{S.draft.acik=v?{[i]:true}:{}};
+const durakAdi=(i,n)=>i?'Teslimat adresi'+(n>2?' '+i:''):'Alım adresi';
+function durakSatir(d,i,n){const ozet_=[d.adres,d.mahalle,d.ilce].filter(Boolean).join(', ');
+  return `<button class="adres-satir" data-a="durakac" data-id="${i}"><i class="${i?'son':''}"></i><span><small>${durakAdi(i,n)}</small><b>${esc(ozet_||'Adres yaz ya da haritadan seç')}</b>${d.tel&&ozet_?`<small>${esc([d.ad,d.tel].filter(Boolean).join(' · '))}</small>`:''}</span><em>›</em></button>`}
 // "Ne zaman?": yana kaydırılan kartlar, seçilenin açıklaması altında
 function zamanKartlari(){const f=form(),y=S.ayar;
   const ek=f.tur==='aynigun'?' %'+(f.arac==='araba'?y.aynigun_indirim_araba??y.aynigun_indirim:y.aynigun_indirim)+' indirimli. 13:00’ten sonra verilirse ertesi gün 18:00’e kadar teslim edilir.':'';
