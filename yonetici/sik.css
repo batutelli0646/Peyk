@@ -10,20 +10,20 @@
 .card>.bolum{border-radius:12px}
 @media(max-width:999px){
 body:not(.pc) header{padding:calc(10px + env(safe-area-inset-top)) 14px 8px;margin-bottom:4px}
-body:not(.pc) header h1{font-size:18px}body:not(.pc) header svg{width:28px;height:28px}
+body:not(.pc) header svg{width:28px;height:28px}
 body:not(.pc) header .ikon{min-height:36px}
 body:not(.pc) main{gap:7px;padding:4px 10px 84px}
 body:not(.pc) .card{padding:10px 11px;gap:6px;border-radius:14px}
-body:not(.pc) .btn{min-height:40px;border-radius:12px;padding:0 10px;font-size:12px}
+body:not(.pc) .btn{min-height:40px;border-radius:12px;padding:0 10px;}
 body:not(.pc) label{padding:4px 10px;border-radius:12px}
 body:not(.pc) input,body:not(.pc) select{min-height:24px;font-size:16px;padding:0}
 body:not(.pc) .tik{min-height:40px}
 body:not(.pc) .two{gap:6px}
-body:not(.pc) .big{font-size:24px}body:not(.pc) .big2{font-size:17px}
+
 body:not(.pc) .rota>div{gap:2px;padding-bottom:6px}
 body:not(.pc) nav{padding:2px 6px calc(4px + env(safe-area-inset-bottom))}
 body:not(.pc) nav button{min-height:46px;gap:1px}
 body:not(.pc) #msg{bottom:76px}
 }
 .son{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #E3E6E1;border-radius:14px;padding:5px 6px 5px 12px;flex-shrink:0}
-.son>span{flex:1;min-width:0;font-size:12px}.son .btn{width:auto;min-height:36px;padding:0 12px;flex-shrink:0}.son .ikon{min-width:36px;min-height:36px;font-size:18px}
+.son>span{flex:1;min-width:0;}.son .btn{width:auto;min-height:36px;padding:0 12px;flex-shrink:0}.son .ikon{min-width:36px;min-height:36px;}

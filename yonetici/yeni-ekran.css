@@ -1,0 +1,31 @@
+/* Telefon yönetici ekranları: koyu yeşil, lime ve krem. Bilgisayar görünümüne dokunmaz. */
+@media(max-width:999px){
+body:not(.pc){background:#F4F4F0}
+body:not(.pc) .yap{border-left-color:#12372A;border-radius:16px;padding:10px 10px 10px 12px;border-color:#E6E8E2}
+body:not(.pc) .yap.k{border-left-color:#C0462B}body:not(.pc) .yap.s{border-left-color:#9ACD32}
+body:not(.pc) .yap button{background:#12372A;color:#fff;border-color:#12372A;min-height:44px}
+body:not(.pc) .yap.k button{background:#C0462B;border-color:#C0462B}body:not(.pc) .yap.s button{background:#9ACD32;border-color:#9ACD32;color:#12372A}
+.ozet-kutular{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:auto}
+.ozet-kutu{border:0;border-radius:14px;background:#12372A;color:#fff;padding:10px 8px;display:flex;flex-direction:column;align-items:flex-start;min-width:0;font-family:inherit}
+.ozet-kutu b{font-size:20px;color:#9ACD32;white-space:nowrap}.ozet-kutu small{font-size:11px}
+.bento{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(112px,auto);gap:10px}
+.bento .karo{border:0;border-radius:24px;background:#fff;color:#12372A;box-shadow:0 2px 0 rgba(18,55,42,.12),0 8px 20px rgba(18,55,42,.07);align-items:flex-start;padding:14px;min-width:0}
+.bento .karo b{font-size:16px}.bento .karo strong{font-size:18px;color:#3F7D12}
+.bento .karo img{width:70px;height:70px;align-self:center;margin-top:auto}
+.bento .karo.buyuk{grid-row:span 2;background:#12372A;color:#fff}.bento .karo.buyuk strong{color:#9ACD32;font-size:14px}.bento .karo.buyuk img{width:130px;height:130px;margin:auto}
+.karo.genis{border:0;border-radius:18px;background:#9ACD32;color:#12372A;min-height:52px;align-items:center;justify-content:center;flex-shrink:0}.karo.genis b{font-size:16px}
+body:not(.pc) .hmain #cyer{height:42vh;min-height:250px}
+.hcip{justify-content:flex-start;flex-wrap:wrap}
+.altkart>.row>div{display:flex;flex-direction:column}
+.uclu{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.adimlar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;flex-shrink:0}.adimlar i{height:8px;border-radius:9px;background:#DCE3D9}.adimlar i.on{background:#9ACD32}
+.yer{display:flex;gap:10px}.yer>i{width:14px;height:14px;border-radius:50%;background:#12372A;margin-top:3px;flex:none}.yer.varis>i{background:#fff;border:3px solid #12372A;width:8px;height:8px}
+.yer>div{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;overflow-wrap:anywhere}
+.kisi .row>div{display:flex;flex-direction:column}
+.kucuk-d{border:0;border-radius:99px;background:#9ACD32;color:#12372A;min-height:44px;padding:0 18px;font:800 13px inherit;font-weight:800}
+.kalan{color:#3F7D12}
+.mudlar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex-shrink:0}
+.mud{border:0;border-radius:16px;background:#fff;color:#12372A;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:800 11px 'Plus Jakarta Sans',system-ui,sans-serif;text-decoration:none;padding:4px;box-shadow:0 2px 0 rgba(18,55,42,.10)}
+.mud:disabled{opacity:.35}
+#duzalan{display:flex;flex-direction:column;gap:8px}
+}

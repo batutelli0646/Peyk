@@ -19,7 +19,7 @@ function adimEkran(o){const l=duraklar(o),sira=l.find(d=>!d.bitis);
   <div class="kalan-kutu"><div><span class="mut">Teslime kalan</span>${sayac(o)}</div><div><b>${tl(net(o))}</b><span class="mut">sana kalan</span></div></div>
   <div class="two">${btn('surus','Sürüş modu')}${btn('adimharita','Haritada gör')}</div>
   <div class="card">${l.map(adim).join('')}</div>
-  <details class="card" data-b="ayr:${o.id}" ${S.draft.ac?.['ayr:'+o.id]?'open':''}><summary><b>Ücret, paket ve iş işlemleri</b></summary>${mesafeSatiri(o)}<span class="mut">${paket(o)}</span>${ucretler(o)}${o.durum==='alindi'?btn('ulasamadim','Alıcıya ulaşamadım, desteğe yaz',0,o.id):''}${o.durum==='kabul'?btn('birak',S.draft.birak===o.id?'100 ₺ ceza kesilecek. Onaylamak için tekrar dokun':'İşi bırak (100 ₺ ceza)',0,o.id):''}</details>
+  <details class="card" data-b="ayr:${o.id}" ${S.draft.ac?.['ayr:'+o.id]?'open':''}><summary><b>Ücret, paket ve iş işlemleri</b></summary>${mesafeSatiri(o)}<span class="mut">${paket(o)}</span>${ucretler(o)}${o.durum==='alindi'?btn('ulasamadim','Alıcıya ulaşamadım, desteğe yaz',0,o.id):''}${o.durum==='kabul'?btn('birak',S.draft.birak===o.id?'100₺ ceza kesilecek. Onaylamak için tekrar dokun':'İşi bırak (100₺ ceza)',0,o.id):''}</details>
   <span class="mut">Müşteri seni haritada görebilsin diye uygulama açık kalsın.</span>
   <div class="dip sabit"><div class="row"><span class="mut">${sonYazi(o)}</span></div>${sira&&!sira.varis?btn('vardim','Adrese vardım',1,sira.id):''}</div>`}
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset?.b){(S.draft.ac||={})[d.dataset.b]=d.open}},true);

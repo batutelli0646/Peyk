@@ -3,7 +3,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const zaman=t=>new Date(t).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',dateStyle:'medium',timeStyle:'short'});
 export function ozet(o,duraklar){
   const satir=d=>`<li><b>${d.sira?'Teslimat':'Alım'}:</b> ${esc([d.adres,d.ilce].filter(Boolean).join(', '))}${d.teslim_alan?` · ${d.sira?'teslim alan':'teslim eden'}: ${esc(d.teslim_alan)}`:''}${d.bitis?` · ${esc(zaman(d.bitis))}`:''}</li>`;
-  return{konu:`Peyk gönderi özeti · No. ${o.id}`,html:`<h2>Gönderin teslim edildi</h2><p>Gönderi No. ${o.id}</p><ul>${[...duraklar].sort((a,b)=>a.sira-b.sira).map(satir).join('')}</ul><p><b>Ücret: ₺${o.ucret}</b>${o.veresiye?' (haftalık hesabına yazıldı)':' (nakit)'}</p><p>Peyk'i kullandığın için teşekkürler.</p>`}}
+  return{konu:`Peyk gönderi özeti · No. ${o.id}`,html:`<h2>Gönderin teslim edildi</h2><p>Gönderi No. ${o.id}</p><ul>${[...duraklar].sort((a,b)=>a.sira-b.sira).map(satir).join('')}</ul><p><b>Ücret: ${o.ucret}₺</b>${o.veresiye?' (haftalık hesabına yazıldı)':' (nakit)'}</p><p>Peyk'i kullandığın için teşekkürler.</p>`}}
 
 async function sonuc(q){const{data,error}=await q;if(error)throw new Error(error.message);return data}
 

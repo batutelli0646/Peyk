@@ -2,15 +2,16 @@
 const HIZMET=[['standart','3 saat içinde','Yakındaki bir kurye paketini alır, aldıktan sonra 3 saat içinde teslim eder.'],['oncelikli','Acil · 60 dakika','Kurye yalnız senin gönderinle ilgilenir, 60 dakikada teslim eder. Yalnız motor.'],['aynigun','Aynı gün','13:00’e kadar ver, 18:00’e kadar teslim edilsin. Daha uygun fiyat.'],['ileri','İleri tarih','Alım gününü ve saatini sen seç.']];
 const SEKIL={standart:'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l3 2M9 2h6',oncelikli:'M13 2L4 14h6l-1 8 9-12h-6z',aynigun:'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5M9 15l2 2 4-4',ileri:'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5M12 13v3h3'};
 const simge=t=>`<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${SEKIL[t]}"/></svg>`;
+const KISA={standart:'Kurye alır, 3 saatte teslim eder',oncelikli:'Yalnız senin gönderin',aynigun:'13:00’e kadar ver',ileri:'Gününü sen seç'};
 // en kısa motor gönderisinin fiyatı (sunucudaki hesapla ile aynı taban; saat ve ilçe farkı hariç)
 function baslangic(tur){const y=S.ayar,h=(y.acilis+(y.motor_ek||0)+y.km*2)*(tur==='oncelikli'?y.oncelik_carpan/100:tur==='aynigun'?(100-y.aynigun_indirim)/100:1);return tl(Math.max(5,Math.round(h/5)*5)+(y.bildirim_ucret||0))}
 const kisa=o=>{const l=duraklar(o);return l.length?l[0].ilce+' → '+l.at(-1).ilce+(l.length>2?' (+'+(l.length-2)+')':''):''};
 function anaEkran(){const l=benim(),acik=l.filter(o=>!['teslim','iptal'].includes(o.durum)).reverse(),eski=[],gorulen=new Set();
   for(const o of l.filter(o=>o.durum==='teslim').reverse()){const k=duraklar(o).map(d=>d.adres+d.ilce).join('|');if(k&&!gorulen.has(k)){gorulen.add(k);eski.push(o)}if(eski.length===3)break}
-  return `<header><div style="display:flex;gap:8px;align-items:center">${logo('#12372A','#9ACD32',30)}<h1>peyk</h1></div></header><main><h2 class="selam">Merhaba ${esc(String(S.me.ad||'').split(' ')[0])}</h2>
+  return `<header><div style="display:flex;gap:8px;align-items:center">${logo('#12372A','#9ACD32',30)}<h1>Merhaba ${esc(String(S.me.ad||'').split(' ')[0])}</h1></div></header><main>
   ${acik.map(o=>{const yolda=['kabul','alindi'].includes(o.durum);return `<div class="card">${steps({kabul:2,alindi:3}[o.durum]||1)}<div class="row"><b>${yolda?DURUM[o.durum]:'Kurye aranıyor'}</b><span class="mut">${esc(kisa(o))}</span></div>${yolda?btn('takip','Haritada izle',1,o.id):'<button class="btn" data-tab="liste">Gönderiyi gör</button>'}</div>`}).join('')}
+  <div class="anakartlar">${HIZMET.map(([t,ad])=>`<button class="anakart" data-a="hizmet" data-id="${t}"><span class="yazi"><b>${ad}</b><small>${KISA[t]}</small><strong>${baslangic(t==='ileri'?'standart':t)}+</strong></span><i><img src="../ikonlar/${t==='oncelikli'?'acil':t}.svg" alt=""></i></button>`).join('')}</div>
   ${S.isletme.some(x=>x.kullanici===S.me.id)?'':'<button class="isletme-davet" data-a="isletmeye"><b>İşletmen mi var?</b><small>İşletme hesabı aç, nakit uğraşma: ücretler haftalık toplansın.</small></button>'}
-  <div class="hizmetler">${HIZMET.map(([t,ad,a])=>`<button class="hizmet ${t}" data-a="hizmet" data-id="${t}"><span class="yazi"><b>${ad}</b><small>${a}</small><strong>${baslangic(t==='ileri'?'standart':t)}<small> başlangıç</small></strong></span><i>${simge(t)}</i></button>`).join('')}</div>
   ${eski.length?`<b>Tekrar gönder</b>${eski.map(o=>`<div class="card tekrar"><div><b>${esc(kisa(o))}</b><span class="mut">${zaman(o.teslim_zamani)} · ${tl(o.ucret)}</span></div><button class="chip" data-a="tekrar" data-id="${o.id}">Tekrarla</button></div>`).join('')}`:''}</main>`}
 
 const acikMi=i=>!!S.draft.acik?.[i];

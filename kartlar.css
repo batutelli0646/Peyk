@@ -1,0 +1,11 @@
+/* Ana sayfa büyük kartları (M09 müşteri, K09 kurye): ekranı dolduran beyaz kartlar, ilki koyu yeşil */
+body.anasayfa{background:#F4F4F0}body.anasayfa header{background:#F4F4F0}
+.anakartlar{display:flex;flex-direction:column;gap:12px;min-height:max(520px,calc(100dvh - 190px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));flex:none}
+.anakart{flex:1;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:104px;padding:12px 14px 12px 20px;border:0;border-radius:26px;background:#fff;color:#12372A;text-align:left;box-shadow:0 2px 0 rgba(18,55,42,.14),0 10px 24px rgba(18,55,42,.08)}
+.anakart:first-child{background:#12372A;color:#F4F4F0}
+.anakart .yazi{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+.anakart b{font-size:21px;line-height:1.15;letter-spacing:-.3px}.anakart small{font-size:13px;line-height:1.35;opacity:.78}
+.anakart strong{font-size:22px;color:#3F7D12;white-space:nowrap}.anakart:first-child strong{color:#9ACD32}
+.anakart i{flex:none;width:min(118px,14dvh);height:min(118px,14dvh);border-radius:24px;background:#F1F4F2;display:flex;align-items:center;justify-content:center}
+.anakart i img{width:92%;height:92%}
+.anakart:first-child i{background:#F4F4F0}

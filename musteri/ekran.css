@@ -1,15 +1,9 @@
 /* Ana sayfa kutuları, adres satırları, zaman kartları ve takip bilgisi */
 .selam{margin:0;font-size:24px;letter-spacing:-.3px}
-/* ana sayfa: alt alta hizmet kartları */
-.hizmetler{display:flex;flex-direction:column;gap:12px}
-.hizmet{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;padding:16px 18px;border:0;border-radius:20px;background:#F3F4F2;color:#12372A;text-align:left}
-.hizmet .yazi{display:flex;flex-direction:column;gap:5px;min-width:0}.hizmet b{font-size:19px}.hizmet small{font-size:12px;opacity:.75;font-weight:500}.hizmet strong{font-size:19px}
-.hizmet i{flex:none;width:60px;height:60px;border-radius:20px;display:flex;align-items:center;justify-content:center;background:#fff;color:#12372A}
-.hizmet.oncelikli i{background:#12372A;color:#9ACD32}.hizmet.aynigun i{background:#9ACD32}
 .isletme-davet{display:flex;flex-direction:column;gap:4px;width:100%;border:0;border-radius:20px;background:#9ACD32;color:#12372A;padding:16px 18px;text-align:left}
 .isletme-davet b{font-size:17px}.isletme-davet small{font-size:12px;font-weight:600}
 /* yeni gönderi: üstte yana kaydırılan zaman kartları */
-.zaman{position:relative;display:flex;gap:10px;overflow-x:auto;flex-shrink:0;margin:0 -20px;padding:2px 20px;scrollbar-width:none}
+.zaman{position:relative;display:flex;gap:10px;overflow-x:auto;flex-shrink:0;margin:0 -12px;padding:2px 12px;scrollbar-width:none}
 .zaman::-webkit-scrollbar{display:none}
 .zaman button{flex:0 0 auto;min-width:132px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;border:1.5px solid #E3E6E1;border-radius:18px;background:#fff;color:#12372A;padding:12px 14px;text-align:left}
 .zaman b{font-size:13px;white-space:nowrap}.zaman strong{font-size:20px;white-space:nowrap;min-height:24px}

@@ -1,23 +1,23 @@
 /* Kurye ve müşteri: daha az boşluk, daha çok bilgi. Dokunma alanları en az 44px kalır. */
 main{gap:8px;padding:6px 12px 96px}
 header,.ust{padding:calc(12px + env(safe-area-inset-top)) 14px 8px}
-h1{font-size:21px}.sub,.mut{font-size:12px}
+
 .card{padding:12px;gap:8px;border-radius:16px}
-.btn{min-height:46px;font-size:14px;padding:0 14px}
+.btn{min-height:46px;padding:0 14px}
 label{padding:6px 12px;border-radius:13px}
 input,select{min-height:26px}
-.two{gap:8px}.big{font-size:28px}.big2{font-size:19px}
+.two{gap:8px}
 .secim{gap:6px}.secim button{min-height:52px;padding:6px 10px;border-radius:13px}
 .sekme button{min-height:44px}
-.gun{font-size:15px;margin:0 -12px;padding:7px 14px}
-.liste button{min-height:48px;font-size:14px;gap:12px}
-.satir{padding:0 0 10px;gap:8px}.satir .govde{gap:6px}.satir .bas{padding:8px 10px;border-radius:12px}.satir .fiyat{padding-top:8px;font-size:18px}
+.gun{margin:0 -12px;padding:7px 14px}
+.liste button{min-height:48px;gap:12px}
+.satir{padding:0 0 10px;gap:8px}.satir .govde{gap:6px}.satir .bas{padding:8px 10px;border-radius:12px}.satir .fiyat{padding-top:8px;}
 .nokta>i{min-width:24px;height:24px}
 .orta{padding:28px 6px;gap:10px}
 .kutular button{min-height:66px;border-radius:16px}
-.kimlik{padding:14px 12px;border-radius:18px}.bas-harf{width:48px;height:48px;font-size:19px}
+.kimlik{padding:14px 12px;border-radius:18px}.bas-harf{width:48px;height:48px;}
 .cubuklar{height:104px}
-.selam{font-size:19px}
+
 .adres-satir{min-height:48px;padding:7px 12px}
 .card.tekrar{padding:8px 10px}
 .hcerceve{height:calc(100dvh - 178px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}

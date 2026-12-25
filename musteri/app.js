@@ -59,7 +59,7 @@ function destek(){return head('Destek','Bize yaz')+`<main><b>Sık sorulan sorula
 const APP={ad:'musteri',
 async ek(){const r=await Promise.all([hepsi('adres','id'),hepsi('puan','siparis_id'),sb.rpc('kurye_telleri'),sb.rpc('gizli_teller'),hepsi('tekrar','id')]);const h=r.find(x=>x.error);if(h)throw h.error;const[a,p,t,g,tk]=r.map(x=>x.data);Object.assign(S,{adresler:a,puanlar:p,tel:t,gizli:g,tekrarlar:tk.filter(x=>x.musteri===S.oturum.user.id)})},
 tab:'ana',renk:'#12372A',logo:['#12372A','#9ACD32'],hos:['#12372A','#9ACD32'],slogan:'Paketin yola çıksın.',nav:[['ana','home','Ana sayfa'],['liste','box','Gönderiler'],['yeni','plus','Yeni gönderi'],['destek','chat','Destek'],['profil','user','Profil']],
-sonra(){zamanKaydir()},
+sonra(){zamanKaydir();document.body.classList.toggle('anasayfa',S.tab==='ana'&&!S.alt)},
 degisti(){if(S.tab==='yeni'){taslakSakla();fiyatla()}else if(S.alt==='biten'){const d=document.createElement('div');d.innerHTML=liste();$('gliste').innerHTML=d.querySelector('#gliste').innerHTML}},
 ekran(){if(S.alt&&S.alt!=='biten'){const h=profilAlt();if(h)return h}
 if(S.tab==='yeni'){fiyatla();return yeniEkran()}

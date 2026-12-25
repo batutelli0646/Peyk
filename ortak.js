@@ -3,7 +3,7 @@ const sb=supabase.createClient('https://grnzhacpmmrorotxroie.supabase.co','sb_pu
   global:{fetch:(u,o)=>fetch(u,{...o,signal:o?.signal||AbortSignal.timeout(30000)})}});
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const tl=n=>'₺'+Math.round(n).toLocaleString('tr-TR');
+const tl=n=>Math.round(n).toLocaleString('tr-TR')+'₺';
 const BOS={profil:[],siparis:[],durak:[],mesaj:[],isletme:[],indirim:[]};
 const S={tab:APP.tab,alt:'',draft:{},me:null,oturum:null,ilce:[],ayar:null,kayit:false,hata:'',...BOS};
 const al=k=>k.split('.').reduce((o,p)=>o?.[p],S.draft);
@@ -43,7 +43,8 @@ const geri=t=>`<header><button class="ikon" data-a="geri" aria-label="Geri">←<
 const nav=()=>`<nav>${APP.nav.map(([k,i,t])=>`<button data-tab="${k}" style="${k===S.tab?`color:${APP.renk};font-weight:800`:''}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${I[i]}"/></svg>${t}</button>`).join('')}${APP.navEk?APP.navEk():''}</nav>`;
 function toast(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>m.style.display='none',3000)}
 const HATA={'Invalid login credentials':'E-posta veya şifre yanlış','User already registered':'Bu e-posta zaten kayıtlı, giriş yap','Email not confirmed':'E-posta onayı açık kalmış: Supabase ayarını kapat'};
-const cevir=e=>HATA[e.message]||(/fetch/i.test(e.message)?'Bağlantı yok':e.message);
+const bitisik=t=>String(t).replace(/(\d) ₺/g,'$1₺');
+const cevir=e=>HATA[e.message]||(/fetch/i.test(e.message)?'Bağlantı yok':bitisik(e.message));
 
 function giris(){return !APP.tekGiris?kayitEkran():`<div class="welcome" style="${APP.zemin||''}"><div class="row"><h1 style="font-size:28px">peyk</h1>${APP.rozet?chip(APP.rozet):''}</div><div style="display:flex;justify-content:center">${logo(APP.hos[0],APP.hos[1],130)}</div><h1>${APP.slogan}</h1>
 ${S.kayit?field('ad','Ad'):''}${field('eposta','E-posta','','type="email" autocomplete="email"')}${field('sifre','Şifre (en az 6 karakter)','',`type="password" autocomplete="${S.kayit?'new-password':'current-password'}"`)}

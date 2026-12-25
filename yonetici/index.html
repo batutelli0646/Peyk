@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="masaustu.css">
 <link rel="stylesheet" href="sik.css">
 <link rel="stylesheet" href="mobil.css">
+<link rel="stylesheet" href="yeni-ekran.css">
 </head>
 <body>
 <script src="../acilis.js" data-uyg="yonetici"></script>
@@ -27,8 +28,8 @@ function sayi(v){let t=String(v??'').replace(/[\s₺]/g,'');if(/^-?\d{1,3}(\.\d{
 const tamSayi=v=>{const n=sayi(v);return Number.isInteger(n)?n:null};
 const SAYI_HATA='Tam sayı yaz (örnek: 1250 veya 1.250). Kuruş ve harf olmaz';
 // özet: süren işlerin hepsi, bugünküler ve son kayıtlar
-const islemKart=x=>`<div class="card"><div class="row"><b>${esc(x.metin)}</b><span class="mut">${zaman(x.zaman)}</span></div>${x.geri?'<span class="mut">Geri alındı</span>':btn('gerial',S.draft.gerial===x.islem?'Emin misin? Tekrar dokun':'Geri al',0,x.islem)}</div>`;
-function sonIslem(){const x=(S.islemler||[]).find(i=>!i.geri);return x?`<div class="son"><span><b>${esc(x.metin)}</b><br><span class="mut">${zaman(x.zaman)}</span></span>${btn('gerial',S.draft.gerial===x.islem?'Emin misin?':'Geri al',0,x.islem)}<button class="ikon" data-a="alt" data-id="gecmis" aria-label="Tüm işlemler ve geri alma">☰</button></div>`:''}
+const islemKart=x=>`<div class="card"><div class="row"><b>${esc(bitisik(x.metin))}</b><span class="mut">${zaman(x.zaman)}</span></div>${x.geri?'<span class="mut">Geri alındı</span>':btn('gerial',S.draft.gerial===x.islem?'Emin misin? Tekrar dokun':'Geri al',0,x.islem)}</div>`;
+function sonIslem(){const x=(S.islemler||[]).find(i=>!i.geri);return x?`<div class="son"><span><b>${esc(bitisik(x.metin))}</b><br><span class="mut">${zaman(x.zaman)}</span></span>${btn('gerial',S.draft.gerial===x.islem?'Emin misin?':'Geri al',0,x.islem)}<button class="ikon" data-a="alt" data-id="gecmis" aria-label="Tüm işlemler ve geri alma">☰</button></div>`:''}
 function ozetListe(l){const bugun=new Date().toLocaleDateString('sv',{timeZone:'Europe/Istanbul'}),ters=l.slice().reverse(),n=S.draft.adet||20;
   return ters.filter((o,i)=>i<n||['bekliyor','kabul','alindi'].includes(o.durum)||new Date(o.olusturma).toLocaleDateString('sv',{timeZone:'Europe/Istanbul'})===bugun&&i<n+100)}
 // özet listesi: her iş tek satır, dokununca açılır; yoldaki işler açık gelir
@@ -86,6 +87,7 @@ if(a==='ayar'){if([...Object.values(S.draft.a||{}),...Object.values(S.draft.g||{
 <script src="../bildirim.js"></script>
 <script src="../ses.js"></script>
 <script src="../metinler.js"></script>
+<script src="yeni-ekran.js"></script>
 <script src="mobil.js"></script>
 <script src="masaustu.js"></script>
 <script src="masaustu-sayfa.js"></script>

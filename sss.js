@@ -23,7 +23,7 @@ musteri:()=>[
 ['Kurye işi bırakırsa ne olur?','Gönderiniz yeniden açık işlere düşer ve başka bir kurye alabilir.'],
 ['Aynı gönderiyi tekrar verebilir miyim?','Evet. Tamamlanan gönderide “Aynısını tekrar gönder” seçeneğini kullanabilirsiniz.']]],
 ['Güvenlik ve hesap',[
-['Paketim kaybolur veya hasar görürse?','Gönderiyi oluştururken yazılan ürün değeri kadar, en çok 20.000 ₺ karşılanır. Güvence bedeli değerin %1,6’sıdır; değer yazılmadıysa güvence yoktur. Değer belgeyle gösterilmeli ve teslimattan sonra 24 saat içinde bildirilmelidir. Para, mücevher ve yasaklı ürünler kapsam dışıdır.'],
+['Paketim kaybolur veya hasar görürse?','Gönderiyi oluştururken yazılan ürün değeri kadar, en çok 20.000₺ karşılanır. Güvence bedeli değerin %1,6’sıdır; değer yazılmadıysa güvence yoktur. Değer belgeyle gösterilmeli ve teslimattan sonra 24 saat içinde bildirilmelidir. Para, mücevher ve yasaklı ürünler kapsam dışıdır.'],
 ['Ne gönderilemez?','“Gönderilemeyecek ürünler” listesindeki hiçbir ürün gönderilemez.'],
 ['Telefon numaramı kim görür?','Süren işte kurye görür; iş tamamlanınca numara gizlenir.'],
 ['Kurye ne zaman atanır?','Gönderiniz açık işlere düşer; bir kurye aldığında adı ekranda görünür.'],
@@ -34,7 +34,7 @@ kurye:()=>[
 ['Bir işten ne kazanırım?','İş listesinde ücretin altında “Sana kalan” tutarı gösterilir.'],
 ['Komisyon ne zaman kesilir?','İşi aldığınızda bakiyenizden düşer; iş iptal edilirse iade edilir.'],
 ['Komisyon oranı nedir?',`Güncel oranlar: normal işte ${oran('komisyon',15)}, acil işte ${oran('acil_komisyon',5)}, işletme işinde ${oran('isletme_komisyon',10)}.`],
-['Bakiyem en fazla ne kadar eksiye düşer?','En fazla eksi 100 ₺. Yükleme için destekle yazışınız.'],
+['Bakiyem en fazla ne kadar eksiye düşer?','En fazla eksi 100₺. Yükleme için destekle yazışınız.'],
 ['İşletme işlerinde ödemem ne zaman yapılır?','Ücreti Peyk tahsil eder; payınız teslimattan sonra bakiyenize yansır ve haftanın son günü (Pazar) size ödenir.']]],
 ['Çalışma şekli',[
 ['Aynı anda kaç iş alabilirim?','En fazla 1 acil, 2 normal ve 5 gün içi (toplam 8). İleri tarihli işler ayrıca en fazla 9.'],
@@ -44,7 +44,7 @@ kurye:()=>[
 ['Çalışma kuralları nelerdir?','Trafik kurallarına uyunuz, yasaklı ürün taşımayınız, paketi açmayınız, müşteri bilgisini yalnız teslimat için kullanınız.']]],
 ['İptal ve sorunlar',[
 ['Aldığım işi bırakabilir miyim?','Paketi almadan önce “İşi bırak” ile bırakabilirsiniz.'],
-['İş bırakmanın cezası var mı?','Evet. Her bırakmada bakiyenizden 100 ₺ düşer.'],
+['İş bırakmanın cezası var mı?','Evet. Her bırakmada bakiyenizden 100₺ düşer.'],
 ['Paketi aldıktan sonra bırakabilir miyim?','Hayır. Paket teslim edilmelidir; sorun varsa destekle yazışınız.'],
 ['Alıcıya ulaşamazsam ne yapmalıyım?','Destekten yazınız. Paketi ertesi gün gönderene iade edersiniz; duruma göre komisyon indirimi veya telafi uygulanabilir.'],
 ['Müşteri gönderiyi iptal ederse?','Kesilen komisyon bakiyenize iade edilir.'],
