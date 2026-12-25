@@ -15,3 +15,4 @@
 .secim.cipler button{min-height:40px}
 #asonuc{display:flex;flex-direction:column;gap:6px;flex-shrink:0}#asonuc:empty,.pano[hidden]{display:none}
 .cipler.sar{flex-wrap:wrap}input[type=color]{height:40px;padding:2px}
+.ornek{position:sticky;top:0;z-index:4;box-shadow:0 6px 18px #12372a26;border-color:#9ACD32}

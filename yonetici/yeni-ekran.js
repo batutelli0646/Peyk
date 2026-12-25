@@ -13,8 +13,8 @@ function menuEkran(){const l=S.siparis,bek=l.filter(o=>o.durum==='bekliyor').len
   const yanit=Object.values(son).filter(m=>!m.destekten).length,ko=kur.filter(k=>!k.onay&&belgeTamam(k)).length,io=S.isletme.filter(i=>i.durum==='bekliyor').length,bugun=donemOzeti(l,g=>g===gunu(Date.now()));
   const k=(tab,sinif,ad,deger,ik,tur='tab')=>`<button class="karo ${sinif}" ${tur==='tab'?`data-tab="${tab}"`:`data-a="alt" data-id="${tab}"`}><b>${ad}</b>${deger!==''?`<strong>${deger}</strong>`:''}${ik?`<img src="../ikonlar/${ik}.svg" alt="">`:''}</button>`;
   return mgeri('Menü')+`<main><div class="bento">${k('atama','buyuk','İşler',bek+' bekliyor · '+yol+' yolda','koli')}${k('harita','','Harita','','harita')}${k('kurye','','Kuryeler',kur.filter(x=>x.onay).length,'kask')}
-  ${k('para','','Para',bakiyeYaz(bugun.komisyon),'para')}${k('destek','','Destek',yanit+' yanıtsız','')}${(ko||!io?k(ko?'kurye':'destek','','Onaylar',ko+io,'onay'):k('isl:'+S.isletme.find(i=>i.durum==='bekliyor').kullanici,'','Onaylar',io,'onay','alt'))}${k('ayar','','Fiyat ayarları','','')}
-  ${k('rakam','','Rapor',bugun.teslim+' teslim','rapor')}${k('karne','','Kurye karnesi','','','alt')}${k('musteriler','','Müşteriler',S.profil.filter(p=>p.rol==='musteri'&&!p.silindi).length,'','alt')}</div>${k('yeni','genis','Yeni iş (telefonla gelen)','','','alt')}
+  ${k('para','','Para',bakiyeYaz(bugun.komisyon),'para')}${k('destek','','Destek',yanit+' yanıtsız','destek')}${(ko||!io?k(ko?'kurye':'destek','','Onaylar',ko+io,'onay'):k('isl:'+S.isletme.find(i=>i.durum==='bekliyor').kullanici,'','Onaylar',io,'onay','alt'))}${k('ayar','','Fiyat ayarları','','fiyat')}
+  ${k('rakam','','Rapor',bugun.teslim+' teslim','rapor')}${k('karne','','Kurye karnesi','','karne','alt')}${k('musteriler','','Müşteriler',S.profil.filter(p=>p.rol==='musteri'&&!p.silindi).length,'musteri','alt')}</div>${k('yeni','genis','Yeni iş (telefonla gelen)','','','alt')}
   ${icNot()}${btn('cikis','Çıkış yap')}</main>`}
 
 // Y02 · harita ve altında geciken iş

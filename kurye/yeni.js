@@ -9,7 +9,7 @@ const kmBasi=o=>{const d=noktalar(o)[0],k=isKm(o)+(S.konum&&d?.lat?kusKm(S.konum
 
 // 3 · sık liste: satıra dokununca ayrıntı; "Al" iki dokunuşta işi alır (bırakmanın cezası var)
 function isSatiri(o){const l=noktalar(o),d=l[0],uzak=S.konum&&d?.lat?kmYaz(kusKm(S.konum,d))+' uzakta':'konum kapalı',km=isKm(o),kb=kmBasi(o),emin=S.draft.al===o.id;
-  return `<div class="isk"><button class="satir" data-a="alt" data-id="is:${o.id}"><div class="fiyat">${tl(net(o))}<small>${kb?'~'+tl(kb)+'/km':'sana kalan'}</small></div><div class="govde"><b>${ilceYolu(o)}</b><small>${uzak}${km?' · yol ~'+kmYaz(km):''}${l.length>2?' · '+l.length+' adres':''}</small><small>${[o.planli&&'Alım '+zaman(o.planli),(o.veresiye||!o.ucret)&&'müşteriden para alma',o.yukleme&&'yükleme var'].filter(Boolean).join(' · ')}</small>${rozet(o)}</div></button><button class="al ${emin?'emin':''}" data-a="listeal" data-id="${o.id}">${emin?'Emin<br>misin?':'Al'}</button></div>`}
+  return `<div class="isk"><button class="satir" data-a="alt" data-id="is:${o.id}"><div class="fiyat">${tl(net(o))}<small>${kb?'~'+tl(kb)+'/km':'sana kalan'}</small></div><div class="govde"><b>${ilceYolu(o)}</b><small>${uzak}${km?' · yol ~'+kmYaz(km):''}${l.length>2?' · '+l.length+' adres':''}</small><small>${[o.planli&&'Alım '+zaman(o.planli),tahsil(o),o.yukleme&&'yükleme var'].filter(Boolean).join(' · ')}</small>${rozet(o)}</div></button><button class="al ${emin?'emin':''}" data-a="listeal" data-id="${o.id}">${emin?'Emin<br>misin?':'Al'}</button></div>`}
 
 // 4 · sıradaki adım: sayaç, adım çizgisi, altta tek büyük düğme
 function adimEkran(o){const l=duraklar(o),sira=l.find(d=>!d.bitis);
@@ -17,6 +17,7 @@ function adimEkran(o){const l=duraklar(o),sira=l.find(d=>!d.bitis);
   const adim=d=>{const s=d===sira;return `<div class="adim ${d.bitis?'bitti':s?'simdi':''}"><i>${d.bitis?'✓':''}</i><div><b>${d.sira?(d.bitis?'Teslim edildi':'Teslimata git'):(d.bitis?'Paketi aldın':'Alıma git')}</b><span class="${s?'':'mut'}">${esc(tamAdres(d))}${d.ad?' · '+esc(d.ad):''}</span>${d.talimat?`<span class="mut">Not: ${esc(d.talimat)}</span>`:''}${d.bitis?`<span class="mut">${zaman(d.bitis)}</span>${kanit(d)}`:d.varis?`<span class="chip w">Adrestesin: ${zaman(d.varis)}</span>`:''}${s?govde(d):d.bitis?'':`<span class="aralik mut">◷ ${aralik(o,d)}</span>`}</div></div>`};
   return `${aktifler().length>1?btn('isliste','‹ Tüm aktif işler'):''}<div class="row"><b>İş #${o.id}</b>${rozet(o)}</div>
   <div class="kalan-kutu"><div><span class="mut">Teslime kalan</span>${sayac(o)}</div><div><b>${tl(net(o))}</b><span class="mut">sana kalan</span></div></div>
+  <div class="card"><b>${tahsil(o)}</b></div>
   <div class="two">${btn('surus','Sürüş modu')}${btn('adimharita','Haritada gör')}</div>
   <div class="card">${l.map(adim).join('')}</div>
   <details class="card" data-b="ayr:${o.id}" ${S.draft.ac?.['ayr:'+o.id]?'open':''}><summary><b>Ücret, paket ve iş işlemleri</b></summary>${mesafeSatiri(o)}<span class="mut">${paket(o)}</span>${ucretler(o)}${o.durum==='alindi'?btn('ulasamadim','Alıcıya ulaşamadım, desteğe yaz',0,o.id):''}${o.durum==='kabul'?(c=>btn('birak',S.draft.birak===o.id?(c?tl(c)+' ceza kesilecek. ':'')+'Onaylamak için tekrar dokun':c?'İşi bırak ('+tl(c)+' ceza)':'İşi bırak',0,o.id))(S.ayar.birakma_ceza??100):''}</details>

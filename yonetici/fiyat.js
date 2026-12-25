@@ -9,3 +9,11 @@ async function fiyatIslem(a,id){
   if(a==='saatsil')await cagir('saat_fiyat_kaydet',{p:{dilimler:s.filter((d,i)=>i!==+id)}},'Kaldırıldı');
   if(a==='ilcekaydet'){const f=S.draft.iz||{},y=tamSayi(f.yuzde);if(!f.ilce)return toast('İlçe seç');if(y===null)return toast(SAYI_HATA);const r=await cagir('ilce_fiyat_kaydet',{p_ilce:f.ilce,p_yuzde:y},'Kaydedildi');if(!r.error)delete S.draft.iz}
   if(a==='ilcesil')await cagir('ilce_fiyat_kaydet',{p_ilce:id,p_yuzde:0},'Kaldırıldı')}
+
+// örnek fiyat: yazılan değerlerle 10 km'lik gönderi (kaydetmeden)
+let ornekIz='',ornek=null;
+const ornekHtml=()=>`<b>Örnek fiyat · 10 km, aynı yaka</b>${ornek?`<div class="row"><span>Motor ${tl(ornek.motor)}</span><span>Acil ${tl(ornek.acil)}</span></div><div class="row"><span>Aynı gün ${tl(ornek.aynigun)}</span><span>Araba ${tl(ornek.araba)}</span></div>`:'<span class="mut">Hesaplanıyor…</span>'}`;
+async function ornekBak(){if(!$('ornek'))return;const p={},kg={};
+  for(const[hedef,kaynak]of[[p,S.draft.a],[kg,S.draft.g]])for(const[k,v]of Object.entries(kaynak||{}))if(String(v).trim()!==''&&tamSayi(v)>=0)hedef[k]=tamSayi(v);
+  if(Object.keys(kg).length)p.kg=kg;const iz=JSON.stringify([p,S.ayar]);if(iz===ornekIz)return;ornekIz=iz;
+  const r=await sb.rpc('ornek_fiyat',{p});if(iz!==ornekIz)return;if(r.error){ornekIz='';return}ornek=r.data;const e=$('ornek');if(e)e.innerHTML=ornekHtml()}

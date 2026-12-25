@@ -15,6 +15,9 @@ function duyuruEkran(){const u=dUyg(),p=panoTaslak(u),k='pn.'+u+'.',m='du.'+u+'.
   <b>Gönderilenler</b>${giden.map(d=>kart(d,zaman(d.gonderildi),'Sil')).join('')||bos('Henüz duyuru yok.')}
   <details class="card"><summary>Şablonları düzenle</summary>${(S.sablon||[]).map(x=>`<div class="row"><span>${esc(x.baslik)}</span>${btn('sablonsil',S.draft.ssil===x.id?'Emin misin?':'Sil',0,x.id)}</div>`).join('')}</details></main>`}
 
+const oncekiSonra=APP.sonra,oncekiDegisti=APP.degisti;let ornekSure;
+APP.sonra=()=>{oncekiSonra&&oncekiSonra();ornekBak()};
+APP.degisti=()=>{oncekiDegisti&&oncekiDegisti();clearTimeout(ornekSure);ornekSure=setTimeout(ornekBak,500)};
 async function yayinIslem(a,id){const u=dUyg();
   if(a==='dapp'){S.draft.dapp=id;delete S.draft.donay}
   if(a==='panoyayin'||a==='panokapat'){const p=panoTaslak(id);if(a==='panoyayin'&&!p.metin.trim())return toast('Şerit yazısını yaz');const r=await cagir('pano_kaydet',{p:{...p,acik:a==='panoyayin'}},a==='panoyayin'?'Şerit yayında':'Şerit kaldırıldı');if(!r.error)delete S.draft.pn?.[id]}

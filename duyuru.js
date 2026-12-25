@@ -5,5 +5,5 @@ async function duyuruOku(zorla){if(APP.ad==='yonetici'||!S.oturum||(!zorla&&Date
   if(!p.error)S.pano=p.data[0];if(!d.error)S.duyurular=d.data}
 const seritHtml=p=>`<div class="serit" style="font-size:${+p.boyut}px;color:${esc(p.yazi)};background:${esc(p.zemin)}">${esc(p.metin)}</div>`;
 function duyuruEkle(h){if(APP.ad==='yonetici')return h;
-  if(S.tab==='ana'&&!S.alt&&S.duyurular?.length){const i=h.lastIndexOf('</main>');if(i>=0)h=h.slice(0,i)+`<div class="card duyurular"><b>Duyurular</b>${S.duyurular.map(d=>`<div><b>${esc(d.baslik)}</b><br><span class="mut">${esc(d.metin)} · ${zaman(d.gonderildi)}</span></div>`).join('')}</div>`+h.slice(i)}
+  if(S.tab==='ana'&&!S.alt&&S.duyurular?.length){const i=h.indexOf('<main');if(i>=0){const j=h.indexOf('>',i)+1;h=h.slice(0,j)+`<div class="card duyurular"><b>Duyurular</b>${S.duyurular.map(d=>`<div><b>${esc(d.baslik)}</b><br><span class="mut">${esc(d.metin)} · ${zaman(d.gonderildi)}</span></div>`).join('')}</div>`+h.slice(j)}}
   return (S.pano?.acik?seritHtml(S.pano):'')+h}
