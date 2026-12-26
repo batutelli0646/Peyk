@@ -12,6 +12,16 @@ function fotoCek(id){fotoGirdi?.remove();const g=fotoGirdi=document.createElemen
     im.onload=()=>{const o=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*o);c.height=Math.round(im.height*o);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);S.draft['foto'+id]=c.toDataURL('image/jpeg',.7);kanitSakla();g.remove();draw(true)};
     im.onerror=()=>toast('Fotoğraf okunamadı');im.src=u};
   document.body.append(g);g.click()}
+// yöneticinin verdiği iş, kurye o işi ekranda açtığında "görüldü" sayılır
+const goruldu=new Set();
+function ekrandakiIs(){if(S.alt.startsWith('is:'))return +S.alt.slice(3);
+  if(surusAnda())return surusIsi()?.id;
+  return !S.alt&&S.tab==='isler'&&S.sekme==='aktif'?acikIs()?.id:0}
+function gorduBildir(){if(!S.me?.onay||document.visibilityState!=='visible')return;
+  const o=(S.siparis||[]).find(x=>x.id===ekrandakiIs());if(!o||!o.atandi||o.gordu||o.kurye!==S.me.id)return;
+  const iz=o.id+o.atandi;if(goruldu.has(iz))return;goruldu.add(iz);
+  sb.rpc('kurye_gordu',{p_id:o.id}).then(r=>{if(r.error)goruldu.delete(iz)},()=>goruldu.delete(iz))}
+document.addEventListener('visibilitychange',()=>{if(typeof S==='object')gorduBildir()});
 const APP={ad:'kurye',tab:'ana',renk:'#3F6212',logo:['#12372A','#fff'],hos:['#12372A','#fff'],zemin:'background:#9ACD32',rozet:'KURYE',slogan:'Kendi işinin kuryesi ol.',
 get nav(){return surusMod?[['ana','home','Ana'],['isler','box','İşler'],['rotam','map','Rota'],['profil','list','Daha']]:[['ana','home','Ana'],['isler','box','İşler'],['rotam','map','Rotam'],['kazanc','wallet','Kazanç'],['profil','user','Profil']]},
 kapi(){if(S.me.rol!=='kurye')return `<h1>Bu hesap kurye değil.</h1><span class="mut">Çıkış yapıp başka bir e-postayla "Kurye olarak başvur" de.</span>`;if(!S.me.onay)return onayBekle()},
@@ -23,7 +33,7 @@ yeni(){const is=aktifler().map(o=>o.id);for(const id of onceAktif||[])if(S.sipar
   const l=(S.havuz||[]).map(o=>o.id);if(gorulen&&S.me.musait&&l.some(x=>!gorulen.has(x))){toast('Yeni iş var');sesCal('K');navigator.vibrate&&navigator.vibrate(300)}gorulen=new Set([...(gorulen||[]),...l])},
 haritaVerisi:()=>haritaBilgi(),
 yenilendi:()=>S.me.musait?'Yenilendi · '+(S.havuz||[]).length+' açık iş':'Yenilendi · çevrimdışısın',
-sonra(){haritaTak();panelSonra();const sm=surusAnda();document.body.classList.toggle('surus',sm);document.body.classList.toggle('anasayfa',S.tab==='ana'&&!S.alt&&!sm);surusSigdir()},
+sonra(){gorduBildir();haritaTak();panelSonra();const sm=surusAnda();document.body.classList.toggle('surus',sm);document.body.classList.toggle('anasayfa',S.tab==='ana'&&!S.alt&&!sm);surusSigdir()},
 degisti(){if(S.me)kanitSakla()},
 ekran(){kanitOku();S.sekme??='bekleyen';const a=S.alt;
   if(a.startsWith('is:'))return ayrinti(+a.slice(3));

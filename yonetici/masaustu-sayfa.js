@@ -1,53 +1,82 @@
-// Bilgisayar görünümü: operasyon, kuryeler, müşteriler, komisyon, raporlar ve yönlendirme
-function pcOperasyon(){const acik=S.siparis.filter(o=>['bekliyor','kabul','alindi'].includes(o.durum)).reverse(),konum=canliListe();
-  return `<div class="ops"><div class="sutun"><b>Açık işler · ${acik.length}</b>${acik.map(o=>`<div class="card"><div class="row"><b>#${o.id} · ${tl(o.ucret)}</b>${durumCip(o)}</div><span class="mut">${guzergah(o)}${o.kurye_ad?' · '+esc(o.kurye_ad):''}</span><div class="two">${btn('alt','Ayrıntı',0,'d:'+o.id)}${btn('alt','Kurye ata',0,'is:'+o.id)}</div>${o.durum==='bekliyor'?btn('enyakin',S.draft.yakin===o.id?'Emin misin? En yakına ata':'En yakına ata',1,o.id):''}</div>`).join('')||bos('Açık iş yok.')}</div>
-  <div><div id="cyer"></div><span class="mut">Konum, kuryenin uygulaması açıkken ve üzerinde iş varken güncellenir.</span></div>
-  <div class="sutun"><b>Kuryeler</b>${kuryeler().filter(k=>k.onay).map(k=>{const i=konum.findIndex(x=>x.kurye===k.id),is=S.siparis.filter(o=>o.kurye===k.id&&['kabul','alindi'].includes(o.durum)).length;return `<div class="card"><div class="row"><b>${i>=0?i+1+'. ':''}${esc(k.ad)}</b>${chip(is?is+' iş':k.musait?'Müsait':'Molada',!k.musait&&!is)}</div><span class="mut">${esc(k.tel||'-')}${i>=0?' · konum '+dakika(konum[i].zaman):''}</span>${btn('alt','Kurye kartı',0,'k:'+k.id)}</div>`}).join('')||bos('Onaylı kurye yok.')}</div></div>`}
+// Bilgisayar görünümü: iş ayrıntısı, harita, yeni iş, kuryeler, kurye kartı, karne.
 
+// 05 · iş ayrıntısı ve düzeltme (üç sütun: açık işler, harita, iş)
+function pcIs(id){const o=S.siparis.find(x=>x.id===id);if(!o)return bos('İş bulunamadı.');
+  const acik=['bekliyor','kabul','alindi'].includes(o.durum),d=duraklar(o),kurye=S.profil.find(p=>p.id===o.kurye),
+    liste=S.siparis.filter(x=>['bekliyor','kabul','alindi'].includes(x.durum)||x.id===id).reverse(),
+    yakin=acik?kuryeler().filter(k=>k.onay&&k.musait&&k.id!==o.kurye&&(o.tur!=='oncelikli'||k.arac==='motor')&&(o.arac!=='araba'||k.arac==='araba')).map(k=>({k,m:uzakKm(o,k),is:S.siparis.filter(x=>x.kurye===k.id&&suren(x)).length})).sort((a,b)=>(a.m??1e9)-(b.m??1e9)).slice(0,5):[];
+  const duz=S.draft.duzAc===id?'is':S.draft.duzAc==='k'+id?'kurye':'';
+  return `<div class="masa3"><div class="sutun kayar">${liste.map(x=>`<button class="card isk ${x.id===id?'secili':''}" data-a="alt" data-id="is:${x.id}"><span class="row"><small>#${x.id} · ${esc(TUR[x.tur]||'')}</small><b>${tl(x.ucret)}</b></span><b>${guzergah(x)}</b><span class="row">${durumCip(x)}<small>${x.kurye_ad?esc(x.kurye_ad):''}</small></span></button>`).join('')}</div>
+  <div class="sutun"><div id="cyer" class="buyuk-harita"></div><span class="mut">Haritada kurye konumları görünür; kurye uygulaması açıkken güncellenir.</span></div>
+  <div class="sutun kayar"><div class="card"><div class="row"><b class="buyuk">#${o.id}</b>${durumCip(o)}</div><span class="mut">${zaman(o.olusturma)} · ${ozet(o)}</span>${noktaHtml(d)}
+    ${row('Müşteri',esc(kisiAd(o.musteri)))}${row('Müşteri öder',tl(o.ucret))}${row('Komisyon',bakiyeYaz(o.komisyon))}${row('Kuryeye kalan',tl(o.ucret-o.komisyon))}${o.teslim_zamani?row('Teslim',zaman(o.teslim_zamani)):''}</div>
+  <div class="card"><div class="row"><div><b>${esc(o.kurye&&o.kurye_ad||'Kurye atanmadı')}</b><span class="mut">${kurye?(kurye.arac==='araba'?'Araba':'Motor')+(kurye.tel?' · '+esc(kurye.tel):''):'Havuzda bekliyor'}</span></div>${gorduCip(o)}</div>
+    ${acik?dg('iskurye',kurye?'Kuryeyi değiştir':'Kurye seç','',id):''}${o.kurye?ac('s:'+o.kurye,'Kuryeye mesaj','btn'):o.musteri?ac('s:'+o.musteri,'Müşteriye mesaj','btn'):''}
+    ${yakin.length?`<h3>Yakındaki kuryeler</h3>${yakin.map(({k,m,is})=>`<div class="ksat">${harf(k.ad)}<div><b>${esc(k.ad)}</b><span class="mut">${m!=null?m.toFixed(1).replace('.',',')+' km · ':''}${is?is+' iş':'boşta'}</span></div>${dg('ata1',S.draft.ata1===id+'|'+k.id?'Emin?':'Ata','kucuk',id+'|'+k.id)}</div>`).join('')}`:''}</div>
+  ${acik?`<div class="two">${dg('isduzen','Ücret ve adres','',id)}${o.durum!=='bekliyor'?dg('bitti','Teslim say','',id):''}</div>${dg('iptal',S.draft.iptal===id?'Emin misin? Tekrar tıkla':'İşi iptal et','kirmizi',id)}`:''}
+  ${acik&&duz?`<div id="duzalan" class="duzalan">${duzenleEkran(id,duz).split('<main>')[1].replace('</main>','').replace(sonIslem(),'')}</div>`:''}</div></div>`}
+
+// 06 · harita: açık işler solda, sayılar ve seçilen kurye üstte
+function pcHarita(){const acik=S.siparis.filter(o=>['bekliyor','kabul','alindi'].includes(o.durum)).reverse(),konum=canliListe(),kur=kuryeler().filter(k=>k.onay),
+    isi=k=>S.siparis.filter(x=>x.kurye===k.id&&suren(x)),yolda=kur.filter(k=>isi(k).length),gec=acik.filter(o=>o.durum==='bekliyor'&&gecikme(o)>15).length,
+    k=kur.find(x=>x.id===S.draft.ksec)||yolda[0]||kur[0],i=k?isi(k):[],ko=k&&konum.find(x=>x.kurye===k.id),
+    bugun=k?S.siparis.filter(o=>o.kurye===k.id&&o.durum==='teslim'&&bugunMu(o.teslim_zamani)).reduce((t,o)=>t+o.ucret-o.komisyon,0):0;
+  if(S.konumlar&&!konum.length&&!acik.length)return pcBos('harita','Haritada kurye yok','Kurye çevrimiçi olup konum gönderince burada görünür.','<button class="btn p" data-tab="kurye">Kuryeleri gör</button>');
+  return `<div class="tamharita"><div id="cyer"></div>
+  <div class="card yuzen sol"><div class="row"><b>Açık işler</b>${chip(acik.length)}</div>${acik.map(o=>`<div class="isk"><span class="row"><small>#${o.id} · ${esc(TUR[o.tur]||'')}</small><b>${tl(o.ucret)}</b></span><b>${guzergah(o)}</b><span class="row">${durumCip(o)}<small>${o.kurye_ad?esc(o.kurye_ad):''}</small></span>${o.durum==='bekliyor'?dg('enyakin',S.draft.yakin===o.id?'Emin misin? En yakına ata':'En yakına ata','p',o.id):''}${ac('is:'+o.id,o.durum==='bekliyor'?'Aç':'İzle','btn')}</div>`).join('')||'<span class="mut">Açık iş yok.</span>'}</div>
+  <div class="yuzen ustsag"><div class="card"><b>${yolda.length}</b><small>Yolda</small></div><div class="card"><b>${kur.filter(x=>x.musait&&!yolda.includes(x)).length}</b><small>Boş</small></div><div class="card ${gec?'kirmizi-y':''}"><b>${gec}</b><small>Geciken</small></div></div>
+  <div class="card yuzen altsag">${k?`<div class="ksat">${harf(k.ad)}<div><b>${esc(k.ad)}</b><span class="mut">${i.length?i.map(o=>'#'+o.id).join(' '):k.musait?'Boşta':'Molada'}${ko?' · konum '+dakika(ko.zaman):' · konum yok'}</span></div></div>${row('Bugün kazandığı',tl(bugun))}<div class="two">${telBag(k.tel,'Ara','btn p')}${ac('s:'+k.id,'Mesaj','btn')}</div>${ac('k:'+k.id,'Kurye kartı','btn')}`:'<span class="mut">Onaylı kurye yok.</span>'}
+    <div class="cipsira">${kur.map(x=>`<button class="${x.id===k?.id?'on':''}" data-a="ksec" data-id="${x.id}">${esc(x.ad)}</button>`).join('')}</div></div></div>`}
+
+// 04 · yeni iş: üç numaralı kart, sağda harita ve hız kutuları
+function pcYeni(){const f=S.draft.y||{},tur=f.tur||'standart',es=eskiMusteri(),arac=tur==='oncelikli'?'motor':f.arac||'motor',
+    kur=kuryeHepsi().filter(k=>k.onay&&k.musait&&(tur!=='oncelikli'||k.arac==='motor')&&(arac!=='araba'||k.arac==='araba'));
+  return `<div class="yeni-pc"><div class="sutun">
+    <div class="card"><h3>1 · Alım</h3><div class="two">${field('y.gtel','Gönderici telefonu','','inputmode="tel"')}${field('y.who','Firma veya kişi')}</div>${es&&f.a1!==es.adres?`<div class="yap y"><div><b>${esc(es.ad||'Daha önce aradı')}</b><span class="mut">${esc(tamAdres(es))}</span></div><button data-a="doldur">Doldur</button></div>`:''}<div class="uclu">${pick('y.a.ilce','İlçe')}${pickMah('y.a.mahalle',val('y.a.ilce'))}${field('y.a1','Adres')}</div></div>
+    <div class="card"><h3>2 · Teslim</h3>${field('y.alici','Alıcı telefonu','','inputmode="tel"')}<div class="uclu">${pick('y.b.ilce','İlçe')}${pickMah('y.b.mahalle',val('y.b.ilce'))}${field('y.a2','Adres')}</div></div>
+    <div class="card"><h3>3 · Araç ve kurye</h3><div class="uclu">${sec('y.arac','Araç',[['motor','Motor'],['araba','Araba']],'motor')}${sec('y.kurye','Kurye',[['','Havuza at'],...kur.map(k=>[k.id,esc(k.ad)])],'')}${field('y.ucret','Ücret (boşsa otomatik)','','inputmode="numeric"')}</div></div></div>
+  <div class="sutun"><div id="cyer" class="orta-harita"></div><div class="hizlar">${[['oncelikli','Acil'],['standart','3 saat'],['aynigun','Aynı gün'],['ileri','İleri tarih']].map(([k,t])=>`<button class="${k===tur?'on':''}" data-a="hiz" data-id="${k}"><span>${t}</span><b>${fiyatlar[k]?tl(fiyatlar[k]):'—'}</b></button>`).join('')}</div>${tur==='ileri'?field('y.planli','Alım günü ve saati','','type="datetime-local"'):''}
+    <button class="btn p" data-a="ekle">İşi oluştur · <span id="ytoplam">${toplamYaz()}</span></button></div></div>`}
+
+// 07 · kurye çizelgesi: bugün kim, ne zaman, hangi işte
+function pcKuryeler(){const hepsi=kuryeler();if(!hepsi.length)return pcBos('kask','Henüz kurye yok','Kurye uygulamasından kayıt olanlar onayın için buraya düşer.');
+  const on=hepsi.filter(k=>k.onay),simdi=Date.now(),bas=Date.parse(gunu(simdi)+'T00:00:00+03:00'),saat=t=>(Date.parse(t)-bas)/36e5,su=(simdi-bas)/36e5;
+  const blok=k=>S.siparis.filter(o=>o.kurye===k.id&&o.durum!=='iptal').map(o=>{const planli=o.planli&&Date.parse(o.planli)>simdi;
+    if(planli)return gunu(o.planli)===gunu(simdi)?{o,a:saat(o.planli),b:saat(o.planli)+1,s:'planli'}:null;
+    const a=o.kabul_zamani||o.olusturma,b=o.teslim_zamani||(suren(o)?new Date(simdi).toISOString():a);
+    return gunu(b)===gunu(simdi)?{o,a:Math.max(0,saat(a)),b:saat(b),s:suren(o)?'suren':'bitti'}:null}).filter(Boolean);
+  const satirlar=on.map(k=>({k,l:blok(k)})),tum=satirlar.flatMap(x=>x.l),ilk=Math.floor(Math.min(8,...tum.map(x=>x.a))),son=Math.min(24,Math.ceil(Math.max(19,su+1,...tum.map(x=>x.b)))),yuzde=h=>(h-ilk)/(son-ilk)*100;
+  const bek=S.siparis.filter(o=>o.durum==='bekliyor').reverse(),basvuru=hepsi.filter(k=>!k.onay);
+  return `${basvuru.map(k=>`<div class="card sari-k"><div class="ksat">${harf(k.ad)}<div><b>${esc(k.ad)}</b><span class="mut">Onay bekliyor · ${belgeTamam(k)?'belgeler tamam':belgeler(k).length+'/5 belge'}</span></div>${ac('k:'+k.id,'İncele','btn p kucuk')}</div></div>`).join('')}
+  ${on.length?`<div class="card cizelge"><div class="satir bas"><span></span><div class="yol">${Array.from({length:son-ilk},(_,i)=>`<em style="left:${yuzde(ilk+i)}%">${String(ilk+i).padStart(2,'0')}:00</em>`).join('')}</div></div>
+    ${satirlar.map(({k,l})=>`<div class="satir" data-birak="${k.id}"><button class="kim" data-a="alt" data-id="k:${k.id}">${harf(k.ad)}<span><b>${esc(k.ad)}</b><small>${l.length} iş</small></span></button><div class="yol">${l.map(x=>`<button class="blok ${x.s}" style="left:${yuzde(x.a)}%;width:${Math.max(3.5,yuzde(x.b)-yuzde(x.a))}%" data-a="alt" data-id="is:${x.o.id}" title="${guzergah(x.o)}">#${x.o.id}</button>`).join('')}<i class="simdi" style="left:${yuzde(su)}%"></i></div></div>`).join('')}</div>`:''}
+  <h3>Atama bekleyen · kuryenin satırına sürükle</h3><div class="surukle">${bek.map(o=>`<div class="card isk" draggable="true" data-surukle="${o.id}"><small>#${o.id}</small><b>${guzergah(o)}</b><b class="buyuk">${tl(o.ucret)}</b>${ac('is:'+o.id,'Aç','btn')}</div>`).join('')||'<span class="mut">Bekleyen iş yok.</span>'}</div>
+  ${tablo(['Kurye','Telefon','Araç','Durum','Teslimat','Puan','Bakiye',''],hepsi.map(k=>[`<b>${esc(k.ad)}</b>`,esc(k.tel||'-'),k.arac==='araba'?'Araba':'Motor',chip(!k.onay?'Onay bekliyor':k.musait?'Müsait':'Molada',!k.onay),kuryeTeslim(k),puan(k.id),bakiyeYaz(bakiye(k.id)),ac('k:'+k.id,'Aç')]),'Kurye yok.')}`}
 const puan=id=>{const l=(S.puanlar||[]).filter(x=>x.kurye===id);return l.length?'★ '+(l.reduce((t,x)=>t+x.yildiz,0)/l.length).toFixed(1):'-'};
-function pcKuryeler(){return tablo(['Kurye','Telefon','Araç','Durum','Teslimat','Puan','Bakiye',''],kuryeler().map(k=>[`<b>${esc(k.ad)}</b>`,esc(k.tel||'-'),k.arac==='araba'?'Araba':'Motor',chip(!k.onay?'Onay bekliyor':k.musait?'Müsait':'Molada',!k.onay),S.siparis.filter(o=>o.kurye===k.id&&o.durum==='teslim').length,puan(k.id),bakiyeYaz(bakiye(k.id)),ac('k:'+k.id,'Aç')]),'Henüz kurye başvurusu yok.')}
-function pcBelge(){const l=kuryeler().filter(k=>!k.onay);return `<span class="mut">${l.length} başvuru onay bekliyor.</span><main>${l.map(kuryeKart).join('')||bos('Bekleyen başvuru yok.')}</main>`}
+// çizelgeye sürükle bırak
+document.addEventListener('dragstart',e=>{const k=e.target.closest?.('[data-surukle]');if(k)e.dataTransfer.setData('text/plain',k.dataset.surukle)});
+document.addEventListener('dragover',e=>{if(e.target.closest?.('[data-birak]'))e.preventDefault()});
+document.addEventListener('drop',async e=>{const s=e.target.closest?.('[data-birak]');if(!s)return;e.preventDefault();const id=+e.dataTransfer.getData('text/plain');
+  if(!S.siparis.some(o=>o.id===id&&o.durum==='bekliyor'))return;await cagir('kurye_degistir',{p_id:id,p_kurye:s.dataset.birak},'Kurye atandı');await yukle(true);draw(true)});
 
-function pcKomisyon(){const ay=gunu(Date.now()).slice(0,7),bu=S.siparis.filter(o=>o.durum==='teslim'&&o.teslim_zamani&&gunu(o.teslim_zamani).startsWith(ay)),k=kuryeler().map(x=>({...x,b:bakiye(x.id),is:bu.filter(o=>o.kurye===x.id)}));
-  const topla=(l,f)=>l.reduce((t,x)=>t+f(x),0),isl=S.siparis.filter(o=>o.veresiye&&o.durum==='teslim'&&!o.tahsil_zamani);
-  return `<div class="kutu4">${sayac('Bu ay komisyon',bakiyeYaz(topla(bu,o=>o.komisyon)),bu.length+' teslim')}${sayac('Kuryelerden alacak',tl(-topla(k.filter(x=>x.b<0),x=>x.b)),k.filter(x=>x.b<0).length+' kurye')}${sayac('Kuryelere borç',tl(topla(k.filter(x=>x.b>0),x=>x.b)),k.filter(x=>x.b>0).length+' kurye')}${sayac('İşletmelerden alacak',tl(topla(isl,o=>o.ucret)),isl.length+' iş')}</div>
-  ${tablo(['Kurye','Bu ay iş','Bu ay ciro','Bu ay komisyon','Bakiye',''],k.map(x=>[esc(x.ad),x.is.length,tl(topla(x.is,o=>o.ucret)),bakiyeYaz(topla(x.is,o=>o.komisyon)),chip(bakiyeYaz(x.b),x.b<0),ac('k:'+x.id,'Bakiye işle')]),'Kurye yok.')}<b>İşletmelerden alacaklar</b>${tablo(['İşletme','İş','Tutar',''],alacakli().map(({i,l,tutar})=>[esc(i.unvan),l.length,`<b>${tl(tutar)}</b>`,ac('isl:'+i.kullanici,'Cariyi aç')]),'Alacak yok.')}`}
+// 08 · kurye kartı, 19 · kurye başvurusu
+const belgeSat=(k,gorA)=>Object.entries(BELGE_AD).map(([t,ad])=>`<div class="bsat"><b>${ad}</b>${belgeler(k).some(b=>b.tur===t)?dg(gorA,'Gör','kucuk p',k.id+':'+t)+dg('belgered',S.draft.bred===k.id+':'+t?'Emin misin?':'Reddet','kucuk kirmizi',k.id+':'+t):'<span class="mut">Yüklenmedi</span>'}</div>`).join('');
+function pcKurye(id){const k=S.profil.find(p=>p.id===id);if(!k)return bos('Kurye bulunamadı.');
+  const arac=k.arac==='araba'?'Araba':'Motor',ara=telBag(k.tel,'Ara','btn p');
+  if(!k.onay){const on=S.draft.on?.k===id?S.draft.on:null;
+    return `<div class="bas-pc"><div class="sutun"><div class="card"><h3>Belgeler · ${belgeler(k).length} / 5</h3>${belgeSat(k,'bonizle')}
+      ${belgeTamam(k)?dg('onayla','Kuryeyi onayla','p',id):'<span class="mut">Beş belge tamamlanınca onaylayabilirsin.</span>'}<div class="two">${ara}${ac('s:'+id,'Mesaj','btn')}</div></div>
+      <div class="card">${kuryeBilgi(k)}</div><div class="card">${kuryePara(k)}</div><div class="card">${kuryeIslem(k)}</div></div>
+    <div class="card onizleme"><h3>Belge önizleme</h3>${on?(on.veri.startsWith('data:application/pdf')?`<a class="btn p" download="belge.pdf" href="${on.veri}">PDF belgeyi indir</a>`:`<img src="${on.veri}" alt="${BELGE_AD[on.t]}">`):'<span class="mut">Seçilen belge burada açılır.</span>'}</div></div>`}
+  const ceza=(S.birakma||[]).filter(b=>b.kurye===id&&!b.ceza_odendi&&b.ceza>0),bilgi=kuryeBilgi(k);
+  return `<div class="kart-pc"><div class="card koyu-k profil">${harf(k.ad)}<b class="buyuk">${esc(k.ad)}</b><span>${arac} · ${kuryeTeslim(k)} teslimat · ${puan(id)}</span><small>${k.musait?'Müsait':'Molada'} · ${esc(k.tel||'-')}</small><span>Bakiye</span><strong>${bakiyeYaz(bakiye(id))}</strong>${ara}${ac('s:'+id,'Mesaj','btn')}${kuryeIslem(k)}</div>
+  <div class="sutun"><div class="card"><h3>Belgeler · ${belgeler(k).length} / 5</h3>${belgeSat(k,'belge')}</div><div class="card"><h3>İş bırakma cezaları</h3>${ceza.map(b=>`<div class="row"><span class="mut">#${b.siparis_id} · ${tl(b.ceza)}</span>${dg('cezasil',S.draft.csil===b.id?'Emin misin?':'Cezayı sil','kucuk',b.id)}</div>`).join('')||'<span class="mut">Ceza yok.</span>'}</div></div>
+  <div class="sutun"><div class="card"><h3>Bilgiler</h3>${bilgi}</div><div class="card"><h3>Bakiye ve komisyon</h3>${kuryePara(k,true)}</div></div></div>`}
 
-function pcRapor(){const l=S.siparis,gunler=gunluk(g=>l.filter(o=>gunu(o.olusturma)===g).length,14),ilk=gunler[0].g,son=l.filter(o=>gunu(o.olusturma)>=ilk),t=son.filter(o=>o.durum==='teslim'),iptal=son.filter(o=>o.durum==='iptal').length,m=Math.max(1,...gunler.map(x=>x.v));
-  const sure=t.filter(o=>o.teslim_zamani&&!o.planli).map(o=>(Date.parse(o.teslim_zamani)-Date.parse(o.olusturma))/60000),ilce={};
-  for(const o of son){const a=duraklar(o)[0]?.ilce;if(a)ilce[a]=(ilce[a]||0)+1}
-  return `<span class="mut">Son 14 gün</span><div class="kutu4">${sayac('Gelen iş',son.length,'')}${sayac('Teslim',t.length,tl(t.reduce((x,o)=>x+o.ucret,0))+' ciro')}${sayac('Ortalama teslim süresi',sure.length?Math.round(sure.reduce((a,b)=>a+b,0)/sure.length)+' dk':'-','siparişten teslime')}${sayac('İptal oranı',son.length?'%'+Math.round(iptal*100/son.length):'-',iptal+' iptal')}</div>
-  <div class="iki"><div class="card"><b>Günlük iş sayısı</b><div class="sutunlar">${gunler.map(x=>`<div><b>${x.v||''}</b><i style="height:${x.v/m*80}%"></i>${x.g.slice(8)}.${x.g.slice(5,7)}</div>`).join('')}</div></div><div class="card"><b>En yoğun alım ilçeleri</b>${Object.entries(ilce).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([a,n])=>row(esc(a),n)).join('')||'<span class="mut">Henüz veri yok.</span>'}</div></div>`}
-
-const seritli=()=>`<div class="serit">${sonIslem()}</div>`;
-const telEkran=APP.ekran,telIslem=APP.islem;
-APP.ekran=()=>{
-  if(PC.matches&&S.alt==='musteriler'){S.tab='musteri';S.alt=''}
-  if(PC.matches&&S.alt==='harita'){S.tab='operasyon';S.alt=''}
-  if(!PC.matches&&!TEL_SEKME.includes(S.tab)){S.tab='ozet'}
-  if(PC.matches)S.tab={menu:'ozet',ara:'ozet',harita:'operasyon',para:'komisyon',rakam:'rapor'}[S.tab]||S.tab;
-  const a=S.alt,ozel=a.startsWith('d:')?siparisAyrinti(+a.slice(2)):a.startsWith('k:')?(k=>geri('Kurye')+`<main>${sonIslem()}${k?kuryeKart(k):bos('Kurye bulunamadı.')}</main>`)(S.profil.find(p=>p.id===a.slice(2))):a==='ara'?pcArama():null;
-  if(!PC.matches)return ozel??telEkran();
-  if(ozel!==null)return pcKabuk(ozel,a.startsWith('k:')?'dar':'');
-  // telefondaki ekranların aynısı: cari, müşteri/işletme sekmeleri, duyurular, karne, yeni iş
-  if(a.startsWith('isl:'))return pcKabuk(isletmeEkran(a.slice(4)),'dar');
-  if(a==='karne'||!a&&S.tab==='karne')return pcKabuk(karneEkran(),'izgara karne');
-  if(!a&&S.tab==='duyuru')return pcKabuk(duyuruEkran(),'dar');
-  if(!a&&S.tab==='musteri')return pcKabuk(musteriEkran().replace(/<header>.*?<\/header>/,''),'izgara');
-  if(!a&&S.tab==='atama')return pcKabuk(yeniEkran().replace(/<header>.*?<\/header>/,''),'yeni');
-  if(a)return pcKabuk(telEkran(),'dar');
-  const sayfa={ozet:pcOzet,operasyon:pcOperasyon,siparisler:pcSiparisler,kurye:pcKuryeler,komisyon:pcKomisyon,rapor:pcRapor}[S.tab];
-  if(sayfa)return pcKabuk(seritli()+sayfa());
-  if(S.tab==='belge')return pcKabuk(seritli()+pcBelge(),'izgara');
-  return S.tab==='ayar'?pcKabuk(temaKart()+telEkran(),'ayar'):pcKabuk(telEkran(),'izgara');
-};
-APP.islem=async(a,id)=>{
-  if(a==='suz'){S.draft.suz=id;return}
-  if(a==='pctema'){S.draft.tema=+id;try{localStorage.setItem(TEMA_AD,id)}catch{}temaUygula(+id);return}
-  if(a==='pcara'){if(String(val('pcq')).trim()){S.alt='ara';scrollTo(0,0)}return}
-  return telIslem(a,id);
-};
-// operasyon ekranı açıkken kurye konumları 10 saniyede bir yenilenir
-let pcKonum=0;
-async function pcKonumOku(){if(!S.me||!PC.matches||!['ozet','operasyon'].includes(S.tab)||S.alt||document.hidden||Date.now()-pcKonum<9000)return;pcKonum=Date.now();const r=await sb.rpc('yonetici_konumlar');if(!r.error){S.konumlar=r.data;draw()}}
-setInterval(pcKonumOku,1000);
+// 09 · kurye karnesi
+function karneVeri(){return S.profil.filter(p=>p.rol==='kurye'&&!p.silindi&&p.onay).map(k=>{const t=S.siparis.filter(o=>o.kurye===k.id&&o.durum==='teslim'),p=(S.puan||[]).filter(x=>x.kurye===k.id);
+  return{k,teslim:t.length,ay:t.filter(o=>gunu(o.teslim_zamani||o.olusturma).slice(0,7)===gunu(Date.now()).slice(0,7)).length,gec:t.filter(gecKaldi).length,puan:p.length?p.reduce((x,y)=>x+y.yildiz,0)/p.length:0,oy:p.length,birak:(S.birakma||[]).filter(b=>b.kurye===k.id).length}}).sort((a,b)=>b.teslim-a.teslim)}
+function pcKarne(){const l=karneVeri(),en=Math.max(1,...l.map(x=>x.teslim)),sorun=x=>(x.oy&&x.puan<3.5)||(x.teslim>=5&&x.gec/x.teslim>.2)||x.birak>=3,yildiz=x=>x.oy?'★ '+x.puan.toFixed(1)+' ('+x.oy+')':'Puan yok';
+  if(!l.length)return pcBos('kask','Karne henüz boş','Onaylı kurye teslim yaptıkça sıralama burada oluşur.','<button class="btn p" data-tab="kurye">Kuryeleri gör</button>');
+  return `<div class="ucluk">${l.slice(0,3).map((x,i)=>`<div class="card ilk3 ${i?'':'koyu-k'}"><div class="ksat"><strong>${i+1}</strong>${harf(x.k.ad)}<div><b>${esc(x.k.ad)}</b><span>${yildiz(x)}</span></div></div><div class="row"><span><b class="buyuk">${x.teslim}</b> teslim</span>${ac('k:'+x.k.id,'Kartı aç','btn kucuk p')}</div></div>`).join('')}</div>
+  ${tablo(['Kurye','Teslim','Bu ay','Geç','Puan','Bırakma','Durum'],l.map(x=>[`<span class="ksat">${harf(x.k.ad)}<b>${esc(x.k.ad)}</b></span>`,`<span class="cbk"><b>${x.teslim}</b><i style="width:${x.teslim/en*100}%"></i></span>`,x.ay,x.gec,x.oy?'★ '+x.puan.toFixed(1):'-',x.birak,sorun(x)?'<span class="dcip kirmizi">Dikkat</span>':'<span class="dcip acik">İyi</span>']),'Kurye yok.',i=>`class="tik" data-a="alt" data-id="k:${l[i].k.id}" tabindex="0"`)}`}

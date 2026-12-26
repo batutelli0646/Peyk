@@ -5,6 +5,9 @@ const bugunMu=t=>t&&gunu(t)===gunu(Date.now());
 const kuryeHepsi=()=>S.profil.filter(p=>p.rol==='kurye'&&!p.silindi);
 const alacakli=()=>S.isletme.map(i=>{const l=S.siparis.filter(o=>o.musteri===i.kullanici&&o.veresiye&&o.durum==='teslim'&&!o.tahsil_zamani);return{i,l,tutar:l.reduce((t,o)=>t+o.ucret,0)+cariEk(i.kullanici)}}).filter(x=>x.tutar>0);
 const gecikme=o=>Math.floor((Date.now()-(o.planli?Date.parse(o.planli)-3600000:Date.parse(o.olusturma)))/60000);
+// yöneticinin verdiği işi kurye 5 dakikadır açmadıysa
+const gormedi=o=>suren(o)&&o.atandi&&!o.gordu&&Date.now()-Date.parse(o.atandi)>=5*60000;
+const gorduCip=o=>!o.atandi||!suren(o)?'':o.gordu?'<span class="chip gordu">Gördü ✓</span>':`<span class="chip w">${gormedi(o)?'5 dakikadır açmadı':'Henüz görmedi'}</span>`;
 const ilceler=o=>{const d=duraklar(o);return d.length?esc(d[0].ilce)+' → '+esc(d[d.length-1].ilce):'-'};
 const git=(hedef,yazi,sinif='')=>`<button class="${sinif}" data-a="alt" data-id="${hedef}">${yazi}</button>`;
 const mgeri=(t,sag='')=>`<header><div><h1>${t}</h1></div>${sag||logo(APP.logo[0],APP.logo[1],28)}</header>`;
@@ -13,6 +16,7 @@ const mgeri=(t,sag='')=>`<header><div><h1>${t}</h1></div>${sag||logo(APP.logo[0]
 function bekleyenListe(){const son={};for(const m of S.mesaj)son[m.kullanici]=m;const l=[];
   for(const o of acilKuryesiz())l.push(['k','Acil iş: motorlu kurye yok','#'+o.id+' · '+ilceler(o)+' · '+tl(o.ucret),'alt','is:'+o.id,'Gör']);
   for(const o of S.siparis.filter(o=>o.durum==='bekliyor'&&gecikme(o)>=15))l.push(['k',gecikme(o)+' dakikadır alınmadı','#'+o.id+' · '+ilceler(o)+' · '+tl(o.ucret),'alt','is:'+o.id,'Ata']);
+  for(const o of S.siparis.filter(gormedi))l.push(['k',esc(o.kurye_ad||'Kurye')+' işi açmadı','#'+o.id+' · '+Math.floor((Date.now()-Date.parse(o.atandi))/60000)+' dakika oldu','alt','is:'+o.id,'Ata']);
   for(const m of Object.values(son).filter(m=>!m.destekten))l.push(['k','Destek mesajı',esc((S.profil.find(p=>p.id===m.kullanici)?.ad||'?')+': '+m.metin.slice(0,40)),'alt','s:'+m.kullanici,'Yanıtla']);
   for(const k of kuryeHepsi().filter(k=>!k.onay&&belgeTamam(k)))l.push(['s','Kurye başvurusu',esc(k.ad)+' · belgeler tamam','alt','k:'+k.id,'İncele']);
   for(const i of S.isletme.filter(i=>i.durum==='bekliyor'))l.push(['s','İşletme başvurusu',esc(i.unvan),'alt','isl:'+i.kullanici,'İncele']);
