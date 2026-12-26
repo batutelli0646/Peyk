@@ -54,12 +54,12 @@ ${l.map(o=>`<button class="ozet-kart" data-a="kartac" data-id="${o.id}"><span><u
 // tek gönderinin sayfası: aşama, kurye, adresler, ücret ve işlemler
 function ayrinti(o){const bitti=['teslim','iptal'].includes(o.durum),k=['bekliyor','teklif'].includes(o.durum);
 const baslik={bekliyor:'Kurye<br>aranıyor.',teklif:'Kurye<br>aranıyor.',kabul:'Kurye<br>geliyor.',alindi:'Paket<br>yolda.',teslim:'Teslim<br>edildi.',iptal:'İptal<br>edildi.'}[o.durum];
-return ust(baslik,`No. ${o.id} · ${ozet(o)}`,{geri:`data-a="kartac" data-id="${o.id}"`,sag:`<span class="chip">${tl(o.ucret)}</span>`})+`<main>
+return ust(baslik,`No. ${o.id} · ${ozet(o)}`,{geri:`data-a="kartac" data-id="${o.id}"`})+`<main>
 ${bitti?'':steps({bekliyor:1,teklif:1,kabul:2,alindi:3}[o.durum])}
 ${o.durum==='teslim'&&o.kurye?`<div class="card orta-kart"><h2>Kuryen nasıldı?</h2>${puanKutu(o)}</div>`:''}
 ${o.kurye_ad&&!k?`<div class="card kurye-satir"><i>${esc(o.kurye_ad.split(' ').map(x=>x[0]).join('').slice(0,2))}</i><span><b>${esc(o.kurye_ad)}</b><small>${o.arac==='araba'?'Arabalı':'Motorlu'} kurye</small></span>${S.tel?.[o.id]?`<a class="btn yesil" href="tel:${esc(S.tel[o.id])}">Kuryeyi ara</a>`:''}</div>`:''}
 <div class="card">${rota(o)}</div>
-<div class="row ucret-satir"><span class="mut">${o.veresiye?'Ücret (haftalık hesaba)':'Ücret ('+(o.odeyen==='alici'?'alıcı':'gönderen')+' nakit öder)'}</span><b>${tl(o.ucret)}</b></div>
+<div class="tutar-kutu"><span>${o.durum==='iptal'?'Ücret (alınmadı)':o.veresiye?'Ücret (haftalık hesaba)':'Ücret ('+(o.odeyen==='alici'?'alıcı':'gönderen')+' nakit öder)'}</span><b>${tl(o.ucret)}</b></div>
 ${!bitti&&!k?btn('takip','Kuryenin konumunu gör',1,o.id):''}
 ${bitti?btn('tekrar','Aynısını tekrar gönder',1,o.id):''}${tekrarKutu(o)}
 ${o.durum==='alindi'?'<span class="mut">Paket teslim alındı, iptal için destekten yaz.</span>':bitti?'':btn('iptal',S.draft.iptal===o.id?'İptal edilsin mi? Tekrar dokun':'İptal et',0,o.id)}</main>`}
