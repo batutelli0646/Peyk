@@ -14,7 +14,6 @@ function fotoCek(id){fotoGirdi?.remove();const g=fotoGirdi=document.createElemen
   document.body.append(g);g.click()}
 const APP={ad:'kurye',tab:'ana',renk:'#3F6212',logo:['#12372A','#fff'],hos:['#12372A','#fff'],zemin:'background:#9ACD32',rozet:'KURYE',slogan:'Kendi işinin kuryesi ol.',
 get nav(){return surusMod?[['ana','home','Ana'],['isler','box','İşler'],['rotam','map','Rota'],['profil','list','Daha']]:[['ana','home','Ana'],['isler','box','İşler'],['rotam','map','Rotam'],['kazanc','wallet','Kazanç'],['profil','user','Profil']]},
-navEk:()=>`<button class="anahtar ${S.me.musait?'on':''}" data-a="musait" aria-pressed="${S.me.musait}"><i></i>${S.me.musait?'Çevrimiçi':'Çevrimdışı'}</button>`,
 kapi(){if(S.me.rol!=='kurye')return `<h1>Bu hesap kurye değil.</h1><span class="mut">Çıkış yapıp başka bir e-postayla "Kurye olarak başvur" de.</span>`;if(!S.me.onay)return onayBekle()},
 async ek(){const r=await Promise.all([sb.rpc('havuz'),hepsi('birakma','id'),sb.from('kurye_bilgi').select('*'),sb.rpc('belge_ozet'),hepsi('bakiye_yukleme','id'),sb.rpc('puan_ortalamam')]);const h=r.find(x=>x.error);if(h)throw h.error;
   const[havuz,birakma,bilgi,belge,yukleme,puan]=r.map(x=>x.data);Object.assign(S,{havuz,birakma,bilgi,belge,yukleme,puan});S.sekme??='bekleyen';
@@ -28,8 +27,7 @@ sonra(){haritaTak();panelSonra();const sm=surusAnda();document.body.classList.to
 degisti(){if(S.me)kanitSakla()},
 ekran(){kanitOku();S.sekme??='bekleyen';const a=S.alt;
   if(a.startsWith('is:'))return ayrinti(+a.slice(3));
-  if(a==='mesajlar')return geri('Mesajlar')+`<main>${sohbet(S.me.id)}</main>`;
-  if(a==='bilgi')return bilgiEkran();
+  if(a==='mesajlar')return ust('Mesajlar','Peyk destek',{geri:'data-a="geri"'})+`<main>${sohbet(S.me.id)}</main>`;
   if(a==='destek')return destekEkran();
   if(a==='istatistik')return istatistik();
   if(a==='cuzdan')return cuzdan();

@@ -5,7 +5,7 @@ const EK={
 musteri:[['Ödeme','Ücreti kuryeye nakit ödersin. Onaylı işletme hesapları haftalık toplu öder. Uygulamada kartla ödeme yoktur.'],['Bildirim ve e-posta','İzin verirsen iş durumunu telefonuna bildiririz. Teslimat bitince gönderi özeti e-posta adresine gider.']],
 kurye:[['İş bırakma cezası','Aldığın işi paketi teslim almadan bırakırsan bakiyenden 100₺ ceza düşer. Paketi teslim aldıktan sonra iş bırakılamaz.'],['Bakiye ve komisyon','Komisyon bakiyenden düşer. Bakiye en fazla eksi 100₺ olabilir.']]};
 const YER=['Verilerin tutulduğu yer','Veriler yurt dışındaki sunucularda (Supabase, Frankfurt) tutulur; harita ve adres işlemleri için Google Haritalar kullanılır.'];
-const sartMetni=()=>{const k=kuryeMi()?'kurye':'musteri',kv=METIN[k+'Kvkk'];
+let sartMetni=()=>{const k=kuryeMi()?'kurye':'musteri',kv=METIN[k+'Kvkk'];
 return`<span class="mut">Taslak metin: gerçek kullanımdan önce avukat tarafından gözden geçirilecek. Şimdilik deneme bilgisi gir.</span>${metinKarti(METIN[k+'Soz'])}${metinKarti({baslik:'Uygulama kuralları',m:EK[k]})}${metinKarti({baslik:kv.baslik,m:[...kv.m,YER]})}`};
 const sartOnayKutusu=()=>`${onay('sartlar','Kullanım şartlarını ve KVKK metnini okudum, kabul ediyorum')}${btn('k-oku','Metni oku')}`;
 

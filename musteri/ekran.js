@@ -6,9 +6,6 @@ const KISA={standart:'Kurye alır, 3 saatte teslim eder',oncelikli:'Yalnız seni
 // en kısa motor gönderisinin fiyatı (sunucudaki hesapla ile aynı taban; saat ve ilçe farkı hariç)
 function baslangic(tur){const y=S.ayar,h=(y.acilis+(y.motor_ek||0)+y.km*2)*(tur==='oncelikli'?y.oncelik_carpan/100:tur==='aynigun'?(100-y.aynigun_indirim)/100:1);return tl(Math.max(5,Math.round(h/5)*5)+(y.bildirim_ucret||0))}
 const kisa=o=>{const l=duraklar(o);return l.length?l[0].ilce+' → '+l.at(-1).ilce+(l.length>2?' (+'+(l.length-2)+')':''):''};
-// sayfa başlığı: solda logo ya da geri, sağda küçük bilgi, altında büyük yazı
-const GERI_OK='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="Geri"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
-const ust=(t,s,{geri,sag}={})=>`<header class="mbas"><div class="mbas-ust">${geri?`<button class="yuv" ${geri} aria-label="Geri">${GERI_OK}</button>`:logo('#12372A','#9ACD32',34)}${sag||''}</div><h1>${t}</h1>${s?`<p class="alt-yazi">${s}</p>`:''}</header>`;
 const satirlar=l=>`<div class="satirlar">${l.join('')}</div>`;
 const satir=(s,t,a,sag='›',x='')=>`<${x?'button':'div'} class="msatir" ${x}><i>${simge(s,22)}</i><span><b>${t}</b>${a?`<small>${a}</small>`:''}</span><em>${sag}</em></${x?'button':'div'}>`;
 function anaEkran(){const acik=benim().filter(o=>!['teslim','iptal'].includes(o.durum)).reverse();
