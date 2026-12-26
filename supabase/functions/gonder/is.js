@@ -16,10 +16,13 @@ export async function calistir({db,push,posta}){
   const l=await sonuc(db.from('bildirim').update({gonderildi:simdi}).is('gonderildi',null).select());
   for(const b of l){
     if(Date.now()-new Date(b.olusturma)>36e5)continue;
+    let giden=0,gecici=0;
     for(const a of await sonuc(db.from('abonelik').select('*').eq('kullanici',b.kullanici))){
-      try{await push.sendNotification({endpoint:a.endpoint,keys:{p256dh:a.p256dh,auth:a.auth}},JSON.stringify({baslik:b.baslik,metin:b.metin,url:b.url}),secenek)}
-      catch(e){if(e.statusCode===404||e.statusCode===410)await db.from('abonelik').delete().eq('endpoint',a.endpoint);else console.error('bildirim',e.statusCode||e.message)}
+      try{await push.sendNotification({endpoint:a.endpoint,keys:{p256dh:a.p256dh,auth:a.auth}},JSON.stringify({baslik:b.baslik,metin:b.metin,url:b.url}),secenek);giden++}
+      catch(e){if(e.statusCode===404||e.statusCode===410)await db.from('abonelik').delete().eq('endpoint',a.endpoint);else{gecici++;console.error('bildirim',e.statusCode||e.message)}}
     }
+    // hiçbir telefona ulaşmadıysa sonraki turda yeniden denenir (en çok 3 kez, ilk 1 saat içinde)
+    if(!giden&&gecici&&(b.deneme||0)<2)await db.from('bildirim').update({gonderildi:null,deneme:(b.deneme||0)+1}).eq('id',b.id);
   }
   let mail=0;
   if(posta){

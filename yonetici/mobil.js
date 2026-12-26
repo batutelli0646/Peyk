@@ -10,7 +10,7 @@ const git=(hedef,yazi,sinif='')=>`<button class="${sinif}" data-a="alt" data-id=
 const mgeri=(t,sag='')=>`<header><div><h1>${t}</h1></div>${sag||logo(APP.logo[0],APP.logo[1],28)}</header>`;
 
 // 1 · yapılacaklar
-function yapilacaklar(){const son={};for(const m of S.mesaj)son[m.kullanici]=m;const l=[];
+function bekleyenListe(){const son={};for(const m of S.mesaj)son[m.kullanici]=m;const l=[];
   for(const o of acilKuryesiz())l.push(['k','Acil iş: motorlu kurye yok','#'+o.id+' · '+ilceler(o)+' · '+tl(o.ucret),'alt','is:'+o.id,'Gör']);
   for(const o of S.siparis.filter(o=>o.durum==='bekliyor'&&gecikme(o)>=15))l.push(['k',gecikme(o)+' dakikadır alınmadı','#'+o.id+' · '+ilceler(o)+' · '+tl(o.ucret),'alt','is:'+o.id,'Ata']);
   for(const m of Object.values(son).filter(m=>!m.destekten))l.push(['k','Destek mesajı',esc((S.profil.find(p=>p.id===m.kullanici)?.ad||'?')+': '+m.metin.slice(0,40)),'alt','s:'+m.kullanici,'Yanıtla']);
@@ -20,7 +20,8 @@ function yapilacaklar(){const son={};for(const m of S.mesaj)son[m.kullanici]=m;c
   for(const k of kuryeHepsi().filter(k=>bakiye(k.id)<0))l.push(['s',bakiye(k.id)<=-80?'Bakiye sınıra yaklaştı':'Komisyon borcu',esc(k.ad)+' · '+tl(-bakiye(k.id)),'alt','k:'+k.id,'Gör']);
   for(const p of (S.puan||[]).filter(p=>p.yildiz<=2&&Date.now()-Date.parse(p.zaman)<3*864e5))l.push(['k','Düşük puan · '+p.yildiz+'★',esc((S.profil.find(x=>x.id===p.kurye)?.ad||'?')+(p.yorum?': '+p.yorum.slice(0,40):'')),'alt','k:'+p.kurye,'Gör']);
   const a=alacakli();if(a.length)l.push(['y','İşletme tahsilatı',a.length+' işletme · '+tl(a.reduce((t,x)=>t+x.tutar,0)),'sekme','para','Gör']);
-  return l.map(([r,a,b,tur,hedef,yazi])=>`<div class="yap ${r}"><div><b>${a}</b><span class="mut">${b}</span></div><button ${tur==='alt'?`data-a="alt" data-id="${hedef}"`:`data-tab="${hedef}"`}>${yazi}</button></div>`).join('')}
+  return l}
+function yapilacaklar(){return bekleyenListe().map(([r,a,b,tur,hedef,yazi])=>`<div class="yap ${r}"><div><b>${a}</b><span class="mut">${b}</span></div><button ${tur==='alt'?`data-a="alt" data-id="${hedef}"`:`data-tab="${hedef}"`}>${yazi}</button></div>`).join('')}
 
 const icNot=()=>`<details class="card"><summary>Gizlilik ve veri güvenliği notu</summary>${metinKarti(METIN.yonetici)}</details>`;
 // 3 · rakam paneli
@@ -42,7 +43,7 @@ function aramaSonuc(){const q=String(val('ara')).trim().toLocaleLowerCase('tr');
   const satir=(a,b,hedef)=>`<div class="yap"><div><b>${a}</b><span class="mut">${b}</span></div><button data-a="alt" data-id="${hedef}">Aç</button></div>`;
   return (isler.length?`<b>İşler · ${isler.length}</b>`+isler.slice(0,30).map(o=>satir('#'+o.id+' · '+ilceler(o),DURUM[o.durum]+' · '+tl(o.ucret)+' · '+esc(o.gonderen||duraklar(o)[0]?.ad||''),'is:'+o.id)).join(''):'')
     +(kisi.length?`<b>Kişiler · ${kisi.length}</b>`+kisi.slice(0,20).map(p=>satir(esc(p.ad),(p.rol==='kurye'?'Kurye':'Müşteri')+' · '+esc(p.tel||'-'),(p.rol==='kurye'?'k:':'m:')+p.id)).join(''):'')
-    ||bos('Sonuç yok.')}
+    ||(PC.matches?bos('Sonuç yok.'):ybos('ara','Sonuç bulunamadı','İş numarasını, adı ya da telefonu kontrol et.',btn('aratemizle','Aramayı temizle',1)))}
 const aramaKutu=()=>field('ara','İş no, isim ya da telefon','','type="search"');
 
 // 4 · iş panosu
@@ -100,7 +101,7 @@ APP.sonra=()=>{masaSonra&&masaSonra();fiyatBak();if(!PC.matches){if(S.tab==='har
 async function konumAlYonetici(){S.konumlar=[];const r=await sb.rpc('yonetici_konumlar');if(!r.error){S.konumlar=r.data;draw()}}
 setInterval(()=>{if(S.me&&!PC.matches&&S.tab==='harita'&&!S.alt&&!document.hidden)konumAlYonetici()},10000);
 APP.islem=async(a,id)=>{
-  if(a==='isduzen'){S.draft.duzAc=S.draft.duzAc===+id?0:+id;if(S.draft.duzAc){draw(true);$('duzalan')?.scrollIntoView({block:'start'})}return}
+  if(a==='isduzen'||a==='iskurye'){const h=a==='iskurye'?'k'+id:+id;S.draft.duzAc=S.draft.duzAc===h?0:h;if(S.draft.duzAc){draw(true);$('duzalan')?.scrollIntoView({block:'start'})}return}
   if(a==='teslimsay'){if(S.draft.tsay!==+id){S.draft.tsay=+id;return}delete S.draft.tsay;return masaIslem('bitti',id)}
   if(a==='enyakin'){if(S.draft.yakin!==+id){S.draft.yakin=+id;await konumAlYonetici();return}delete S.draft.yakin;const o=S.siparis.find(x=>x.id===+id),k=o&&enYakin(o);
     if(!k)return toast('Konumu bilinen boş kurye yok; Düzenle’den seç');await cagir('kurye_degistir',{p_id:+id,p_kurye:k.id},k.ad+' atandı');return}

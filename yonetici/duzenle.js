@@ -1,13 +1,14 @@
 // İş düzeltme (ücret, adres, kurye) ve müşteriye özel indirim
 const surenMi=o=>['bekliyor','kabul','alindi'].includes(o.durum);
 const duzenleDugme=o=>surenMi(o)?btn('alt','Düzelt / kurye değiştir',0,'is:'+o.id):'';
-function duzenleEkran(id){const o=S.siparis.find(x=>x.id===id);
+// bolum: 'kurye' yalnız kurye seçimi, 'is' yalnız ücret ve adres; boşsa ikisi de
+function duzenleEkran(id,bolum){const o=S.siparis.find(x=>x.id===id);
   if(!o||!surenMi(o))return geri('İş #'+id)+`<main>${sonIslem()}${bos('Bu iş artık düzeltilemez.')}</main>`;
   const uygun=S.profil.filter(k=>k.rol==='kurye'&&k.onay&&!k.silindi&&(o.tur!=='oncelikli'||k.arac==='motor')&&(o.arac!=='araba'||k.arac==='araba'));
-  return geri('İş #'+id+' düzelt')+`<main>${sonIslem()}<div class="card">${row('Durum',DURUM[o.durum])}${row('Kurye',esc(o.kurye_ad||'Henüz yok'))}${sec('du.kurye'+id,'Kuryeyi değiştir',[['',o.durum==='alindi'?'Seç':'Havuza geri koy'],...uygun.map(k=>[k.id,esc(k.ad)+(k.musait?'':' (molada)')])],o.kurye||'')}${btn('kuryedegis','Kuryeyi kaydet',0,id)}</div>
+  return geri('İş #'+id+' düzelt')+`<main>${sonIslem()}${bolum==='is'?'':`<div class="card">${row('Durum',DURUM[o.durum])}${row('Kurye',esc(o.kurye_ad||'Henüz yok'))}${sec('du.kurye'+id,'Kuryeyi değiştir',[['',o.durum==='alindi'?'Seç':'Havuza geri koy'],...uygun.map(k=>[k.id,esc(k.ad)+(k.musait?'':' (molada)')])],o.kurye||'')}${btn('kuryedegis','Kuryeyi kaydet',0,id)}</div>`}${bolum==='kurye'?'':`
   <div class="card">${field('du.ucret'+id,'Ücret (₺)',o.ucret,'inputmode="numeric"')}<span class="mut">Komisyon oranı aynı kalır. Adres değişince ücret kendiliğinden değişmez.</span></div>
   ${duraklar(o).map((d,i)=>d.bitis?`<div class="card mut">${esc(tamAdres(d))}<br>Tamamlandı</div>`:`<div class="card"><b>${i?'Teslimat adresi':'Alım adresi'}</b>${pick('du.i'+d.id,'İlçe',d.ilce)}${field('du.a'+d.id,'Adres',d.adres)}${field('du.n'+d.id,'Kişi',d.ad||'')}${field('du.t'+d.id+'.tel','Telefon',d.tel||'','inputmode="tel"')}</div>`).join('')}
-  ${btn('duzenlekaydet','Değişiklikleri kaydet',1,id)}</main>`}
+  ${btn('duzenlekaydet','Değişiklikleri kaydet',1,id)}`}</main>`}
 function indirimEkran(id){const p=S.profil.find(x=>x.id===id);if(!p)return geri('Müşteri')+'<main></main>';
   return geri(esc(p.ad||'Müşteri'))+`<main>${sonIslem()}<div class="card">${p.ozel_kalan>0?row('Şu anki',(p.ozel_yuzde?'%'+p.ozel_yuzde:tl(p.ozel_tutar))+' · '+p.ozel_kalan+' gönderi'):''}<div class="two">${field('oz.yuzde','İndirim %','','inputmode="numeric"')}${field('oz.tutar','veya tutar (₺)','','inputmode="numeric"')}</div>${field('oz.adet','Kaç gönderide geçerli?','1','inputmode="numeric"')}${field('oz.not','Not (örn. gecikme için özür)')}${btn('ozelver','İndirimi tanımla',1,id)}${p.ozel_kalan>0?btn('ozelsil','İndirimi kaldır',0,id):''}<span class="mut">Sınır yok: %100 yazarsan gönderi bedava olur. Kurye payını eksiksiz alır; müşteriden alınmayan kısım teslimde kuryenin bakiyesine alacak yazılır.</span></div></main>`}
 async function duzenleIslem(a,id){

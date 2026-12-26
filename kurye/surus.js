@@ -6,6 +6,15 @@ function surusAyarla(acik){surusMod=acik;try{localStorage.setItem('peyk-surus',a
 const surusIsi=()=>aktifler().find(o=>o.id===S.surus)||rotaSirasi()[0]?.o;
 const surusAnda=()=>!!(surusMod&&S.tab==='ana'&&!S.alt&&!!surusIsi());
 
+// sürüş ekranı açıkken telefon ekranı kapanmasın (desteklemeyen telefonda sessizce geçilir)
+let uyanik=null,uyanikIstendi=false;
+async function ekranAcikTut(){const lazim=!!S.me&&surusAnda()&&!document.hidden;
+  if(!lazim){uyanik?.release().catch(()=>{});uyanik=null;return}
+  if(uyanik||uyanikIstendi||!navigator.wakeLock)return;uyanikIstendi=true;
+  try{uyanik=await navigator.wakeLock.request('screen');uyanik.addEventListener('release',()=>uyanik=null)}catch(e){}
+  uyanikIstendi=false}
+setInterval(()=>ekranAcikTut(),2000);document.addEventListener('visibilitychange',()=>ekranAcikTut());
+
 // kilometre satırı: alıma kuş uçuşu (konumdan, canlı), alım→teslim yol mesafesi işe bir kez sorulur
 function surusKm(o){const d=duraklar(o).find(x=>!x.bitis);if(!d)return'';
   const l=noktalar(o),uzak=n=>S.konum&&n?.lat?kusKm(S.konum,n):null,yaz=x=>x==null?'—':x.toFixed(1).replace('.',',');

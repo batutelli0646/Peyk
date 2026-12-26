@@ -9,4 +9,4 @@ function bildirimEkran(){const eski=okunan(),l=S.bildirimler||[],bugun=gunu(Date
   const satirlar_=l.map(b=>{const g=gunu(b.olusturma),ad=g===bugun?'Bugün':g===dun?'Dün':'Daha eski',bas=ad!==onceki?`<h3 class="gunbas">${ad}</h3>`:'';onceki=ad;
     const saat=new Date(b.olusturma).toLocaleString('tr-TR',{...(ad==='Daha eski'?{day:'numeric',month:'short'}:{hour:'2-digit',minute:'2-digit'}),timeZone:'Europe/Istanbul'});
     return `${bas}<div class="card bil${b.id>eski?' yeni':''}"><i>${bilSimge(bilTur(b))}</i><span>${b.baslik&&b.baslik!=='Peyk'?`<b>${esc(b.baslik)}</b>`:''}<span>${esc(b.metin)}</span></span><small>${saat}</small></div>`}).join('');
-  return ust('Bildirimler',yeni?yeni+' yeni':'',{geri:'data-a="geri"'})+`<main>${satirlar_||bos('Henüz bildirim yok.')}</main>`}
+  return ust('Bildirimler',yeni?yeni+' yeni':'',{geri:'data-a="geri"'})+`<main>${satirlar_||(APP.ad==='musteri'?mbos(ZIL,'Henüz bildirim yok','Gönderinle ilgili haberler burada görünür.'):bos('Henüz bildirim yok.'))}</main>`}

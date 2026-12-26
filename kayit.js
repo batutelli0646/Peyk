@@ -5,8 +5,13 @@ const EK={
 musteri:[['Ödeme','Ücreti kuryeye nakit ödersin. Onaylı işletme hesapları haftalık toplu öder. Uygulamada kartla ödeme yoktur.'],['Bildirim ve e-posta','İzin verirsen iş durumunu telefonuna bildiririz. Teslimat bitince gönderi özeti e-posta adresine gider.']],
 kurye:[['İş bırakma cezası','Aldığın işi paketi teslim almadan bırakırsan bakiyenden 100₺ ceza düşer. Paketi teslim aldıktan sonra iş bırakılamaz.'],['Bakiye ve komisyon','Komisyon bakiyenden düşer. Bakiye en fazla eksi 100₺ olabilir.']]};
 const YER=['Verilerin tutulduğu yer','Veriler yurt dışındaki sunucularda (Supabase, Frankfurt) tutulur; harita ve adres işlemleri için Google Haritalar kullanılır.'];
-let sartMetni=()=>{const k=kuryeMi()?'kurye':'musteri',kv=METIN[k+'Kvkk'];
-return`<span class="mut">Taslak metin: gerçek kullanımdan önce avukat tarafından gözden geçirilecek. Şimdilik deneme bilgisi gir.</span>${metinKarti(METIN[k+'Soz'])}${metinKarti({baslik:'Uygulama kuralları',m:EK[k]})}${metinKarti({baslik:kv.baslik,m:[...kv.m,YER]})}`};
+// üç sekme: iki uygulama aynı işlevi kullanır, yalnız kart görünümü (sartKarti) ve sekme sırası değişir
+let sartKarti=metinKarti;
+function sartMetni(){const k=kuryeMi()?'kurye':'musteri',kv=METIN[k+'Kvkk'],
+  l=[[kuryeMi()?'Sözleşme':'Kullanıcı sözleşmesi',METIN[k+'Soz']],['KVKK',{baslik:kv.baslik,m:[...kv.m,YER]}],['Kurallar',{baslik:'Uygulama kuralları',m:EK[k]}]];
+  if(kuryeMi())l.splice(1,0,l.pop());
+  const i=S.sartSekme||0;
+  return `<span class="mut">Taslak metin · avukat incelemesinden geçecek. Şimdilik deneme bilgisi gir.</span><div class="cipler">${l.map(([t],n)=>`<button class="${i===n?'on':''}" data-a="k-sek${n}">${t}</button>`).join('')}</div>${sartKarti(l[i][1])}`}
 const sartOnayKutusu=()=>`${onay('sartlar','Kullanım şartlarını ve KVKK metnini okudum, kabul ediyorum')}${btn('k-oku','Metni oku')}`;
 
 function kayitEkran(){
@@ -21,11 +26,12 @@ function kayitEkran(){
   return`<div class="welcome" style="${APP.zemin||''}">${ic}</div>`}
 const geri_k=t=>`<header><button class="ikon" data-a="k-kapat" aria-label="Geri">←</button><h1 style="flex:1">${t}</h1></header>`;
 // bir kez onay vermemiş hesaplar için
-const sartKapisi=()=>S.sartGor?geri_k('Şartlar ve KVKK')+`<main>${sartMetni()}</main>`:`<div class="welcome"><h1>Devam etmeden önce</h1>${sartOnayKutusu()}${btn('k-onayla','Onayla ve devam et',1)}${btn('cikis','Çıkış yap')}</div>`;
+let sartKapisi=()=>S.sartGor?geri_k('Şartlar ve KVKK')+`<main>${sartMetni()}</main>`:`<div class="welcome"><h1>Devam etmeden önce</h1>${sartOnayKutusu()}${btn('k-onayla','Onayla ve devam et',1)}${btn('cikis','Çıkış yap')}</div>`;
 
 async function kayitIslem(a){
   S.hata='';
-  if(a==='k-kayit'){S.ekranK='kayit';S.bilgiNotu=''}
+  if(a.startsWith('k-sek'))S.sartSekme=+a.slice(5);
+  else if(a==='k-kayit'){S.ekranK='kayit';S.bilgiNotu=''}
   else if(a==='k-zaten'){S.ekranK='baglanti';S.bilgiNotu=''}
   else if(a==='k-geri'){S.ekranK='';S.bilgiNotu=''}
   else if(a==='k-oku'){S.sartGor=true;scrollTo(0,0)}
