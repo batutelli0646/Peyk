@@ -112,7 +112,7 @@ APP.islem=async(a,id)=>{
     if(![f.gtel,f.alici].every(t=>/^0\d{10}$/.test(t||'')))return toast('Gönderici ve alıcı telefonu 0 ile başlayan 11 hane olmalı');
     if(String(f.ucret||'').trim()&&!(tamSayi(f.ucret)>0))return toast(SAYI_HATA);
     if(f.tur==='ileri'&&!f.planli)return toast('Alım günü ve saatini seç');
-    const r=await cagir('yeni_gonderi',{p:{...yeniP(f.tur||'standart'),ucret:String(f.ucret||'').trim()?String(tamSayi(f.ucret)):''}},'İş oluşturuldu');
+    const r=await cagir('yeni_gonderi',{p:{...(PC.matches?yeniP:yeniPK)(f.tur||'standart'),ucret:String(f.ucret||'').trim()?String(tamSayi(f.ucret)):''}},'İş oluşturuldu');
     if(r.error)return;if(f.kurye)await cagir('kurye_degistir',{p_id:r.data,p_kurye:f.kurye},'Kurye atandı');
     delete S.draft.y;fiyatIz='';fiyatlar={};S.alt='';S.tab=PC.matches?'siparisler':'atama';return}
   return masaIslem(a,id)};

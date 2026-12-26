@@ -6,7 +6,9 @@ const telBag=(tel,ic,sinif)=>tel?`<a class="${sinif}" href="tel:${esc(String(tel
 
 // Y02 · harita ve altında geciken iş
 const beklemeSirasi=()=>S.siparis.filter(o=>o.durum==='bekliyor').sort((a,b)=>gecikme(b)-gecikme(a));
-function enYakin(o){const d=duraklar(o)[0];if(!d?.lat)return null;
+// telefonla girilen işte adresin konumu yoktur: ilçe merkezi alınır
+const alimYeri=o=>{const d=o&&duraklar(o)[0];return d?.lat?d:(S.ilce||[]).find(i=>i.ad===d?.ilce)};
+function enYakin(o){const d=alimYeri(o);if(!d?.lat)return null;
   const uygun=kuryeHepsi().filter(k=>k.onay&&k.musait&&(o.tur!=='oncelikli'||k.arac==='motor')&&(o.arac!=='araba'||k.arac==='araba')&&!S.siparis.some(x=>x.kurye===k.id&&suren(x)));
   return uygun.map(k=>{const y=(S.konumlar||[]).find(x=>x.kurye===k.id&&Date.now()-Date.parse(x.zaman)<6e5);return y&&{k,u:Math.hypot(y.lat-d.lat,(y.lon-d.lon)*.75)}}).filter(Boolean).sort((a,b)=>a.u-b.u)[0]?.k||null}
 function haritaEkran(){const o=beklemeSirasi()[0],kur=kuryeHepsi().filter(k=>k.onay),yolda=kur.filter(k=>S.siparis.some(x=>x.kurye===k.id&&suren(x))),gec=beklemeSirasi().filter(x=>gecikme(x)>15).length;
@@ -25,7 +27,7 @@ function isEkran(id){const o=S.siparis.find(x=>x.id===id);if(!o)return geri('İ�
   return `<header><button class="ikon" data-a="geri" aria-label="Geri">←</button><div style="flex:1"><h1>İş #${o.id}</h1><span class="sub">${DURUM[o.durum]} · ${zaman(o.olusturma)}</span></div></header><main>${sonIslem()}
   <div class="adimlar">${[0,1,2,3].map(i=>`<i class="${i<adim?'on':''}"></i>`).join('')}</div>
   <div class="card">${d.map((x,i)=>`<div class="yer ${i?'varis':''}"><i></i><div><b>${i?'Teslim':'Alım'} · ${esc(x.ilce)}</b><span class="mut">${esc(tamAdres(x))}</span><span class="mut">${esc([x.ad,x.tel].filter(Boolean).join(' · '))}</span>${x.bitis?`<span class="chip">${zaman(x.bitis)}</span>${kanit(x)}`:x.varis?'<span class="chip w">Kurye adreste</span>':''}</div></div>`).join('')}<span class="mut">${ozet(o)}</span></div>
-  <div class="card kisi"><div class="row"><div><b>${esc(o.kurye_ad||'Kurye atanmadı')}</b><span class="mut">${kurye?(kurye.arac==='araba'?'Araba':'Motor')+(kurye.tel?' · '+esc(kurye.tel):''):'Havuzda bekliyor'}</span></div>${acik?`<button class="kucuk-d" data-a="isduzen" data-id="${id}">${kurye?'Değiştir':'Ata'}</button>`:''}</div></div>
+  <div class="card kisi"><div class="row"><div><b>${esc(o.kurye&&o.kurye_ad||'Kurye atanmadı')}</b><span class="mut">${kurye?(kurye.arac==='araba'?'Araba':'Motor')+(kurye.tel?' · '+esc(kurye.tel):''):'Havuzda bekliyor'}</span></div>${acik?`<button class="kucuk-d" data-a="isduzen" data-id="${id}">${kurye?'Değiştir':'Ata'}</button>`:''}</div></div>
   <div class="card">${para_('Müşteri öder',tl(o.ucret))}${para_('Komisyon',bakiyeYaz(o.komisyon))}${para_('Kuryeye kalan',tl(o.ucret-o.komisyon),'kalan')}</div>
   <b>Müdahale</b><div class="mudlar">${telBag(kurye?.tel,ysim('tel')+'<span>Kurye</span>','mud')}${telBag(ilk?.tel||mus?.tel,ysim('tel')+'<span>Gönderen</span>','mud')}${telBag(son?.tel,ysim('tel')+'<span>Alıcı</span>','mud')}
   ${t('mesaj','Mesaj',`data-a="alt" data-id="s:${o.kurye||o.musteri}"`)}${t('harita','İzle','data-tab="harita"')}${acik?t('para','Ücret',`data-a="isduzen" data-id="${id}"`)+t('adres','Adres',`data-a="isduzen" data-id="${id}"`):''}
