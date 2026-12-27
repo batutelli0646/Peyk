@@ -37,9 +37,9 @@ kurye:()=>[
 ['Bakiyem en fazla ne kadar eksiye düşer?','En fazla eksi 100₺. Yükleme için destekle yazışınız.'],
 ['İşletme işlerinde ödemem ne zaman yapılır?','Ücreti Peyk tahsil eder; payınız teslimattan sonra bakiyenize yansır ve haftanın son günü (Pazar) size ödenir.']]],
 ['Çalışma şekli',[
-['Aynı anda kaç iş alabilirim?','En fazla 1 acil, 2 normal ve 5 gün içi (toplam 8). İleri tarihli işler ayrıca en fazla 9.'],
+['Aynı anda kaç iş alabilirim?','En fazla 1 acil, 2 tane 3 saatlik ve 5 aynı gün (toplam 8). İleri tarihli işler ayrıca en fazla 9.'],
 ['Acil işi ne zaman alabilirim?','Motokuryeyseniz ve elinizde en fazla 2 iş varsa. Acil iş bitene kadar yalnız gün içi ve ileri tarihli iş alabilirsiniz.'],
-['Teslim süresi ne zaman başlar?','İşi aldığınız anda: normal 3 saat, acil 60 dakika. Gün içi işler 18:00’e kadar teslim edilir.'],
+['Teslim süresi ne zaman başlar?','İşi aldığınız anda: 3 saatlik işte 3 saat, acil işte 60 dakika. Aynı gün işler 18:00’e kadar teslim edilir.'],
 ['Teslimatı nasıl tamamlarım?','Alımda teslim edenin, teslimatta teslim alanın adı soyadı ve bir fotoğraf gerekir.'],
 ['Çalışma kuralları nelerdir?','Trafik kurallarına uyunuz, yasaklı ürün taşımayınız, paketi açmayınız, müşteri bilgisini yalnız teslimat için kullanınız.']]],
 ['İptal ve sorunlar',[

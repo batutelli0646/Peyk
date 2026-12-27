@@ -182,3 +182,4 @@ body.pc .pgiris .chip{background:#9ACD32;color:#12372A}
 .pk .olay-pc>div{flex:1;display:flex;flex-direction:column}.pk .olay-pc.k{border-color:#F0C5BA}
 .pk .olay-pc>button{border:0;background:#12372A;color:#9ACD32;border-radius:99px;padding:7px 14px;font:800 12px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer}
 .pk .sol .isk>.row:last-child{justify-content:flex-start;gap:6px}
+.pk .cizelge .blok{min-width:50px;padding:0 6px;white-space:nowrap}

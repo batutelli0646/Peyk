@@ -37,8 +37,7 @@ sonra(){gorduBildir();haritaTak();panelSonra();const sm=surusAnda();document.bod
 degisti(){if(S.me)kanitSakla()},
 ekran(){kanitOku();S.sekme??='bekleyen';const a=S.alt;
   if(a.startsWith('is:'))return ayrinti(+a.slice(3));
-  if(a==='mesajlar')return ust('Mesajlar','Peyk destek',{geri:'data-a="geri"'})+`<main>${sohbet(S.me.id)}</main>`;
-  if(a==='destek')return destekEkran();
+  if(a==='destek'||a==='mesajlar')return destekEkran();
   if(a==='istatistik')return istatistik();
   if(a==='cuzdan')return cuzdan();
   if(a==='kimlik')return kimlik();

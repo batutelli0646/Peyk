@@ -50,7 +50,7 @@ const cipSinif=o=>({teslim:'ac',iptal:'kirmizi',bekliyor:'w',teklif:'w'}[o.durum
 function liste(){const hepsi=benim(),acikKart=hepsi.find(o=>o.id===S.draft.kartAcik);if(acikKart)return ayrinti(acikKart);
 const bitti=S.alt==='biten',q=String(val('ara')).toLocaleLowerCase('tr');
 const l=hepsi.filter(o=>['teslim','iptal'].includes(o.durum)===bitti).filter(o=>!bitti||!q||(o.id+' '+duraklar(o).map(tamAdres).join(' ')+' '+o.icerik).toLocaleLowerCase('tr').includes(q)).reverse();
-return ust('Gönderiler',bitti?'Tamamlanan':l.length?l.length+' gönderin sürüyor':'Aktif')+`<main><div class="sekme"><button class="${bitti?'':'on'}" data-a="geri">Aktif</button><button class="${bitti?'on':''}" data-a="alt" data-id="biten">Tamamlanan</button></div>${bitti?field('ara','Gönderi ara'):bildirimKutu()}<div id="gliste">
+return ust('Gönderiler',bitti?'Geçmiş':l.length?l.length+' gönderin sürüyor':'Aktif')+`<main><div class="sekme"><button class="${bitti?'':'on'}" data-a="geri">Aktif</button><button class="${bitti?'on':''}" data-a="alt" data-id="biten">Geçmiş</button></div>${bitti?field('ara','Gönderi ara'):bildirimKutu()}<div id="gliste">
 ${l.map(o=>`<button class="ozet-kart" data-a="kartac" data-id="${o.id}"><span><u class="chip ${cipSinif(o)}">${durumAdi(o)}</u><b>${esc(kisa(o))}</b><small>No. ${o.id} · ${bitti?zaman(o.teslim_zamani||o.olusturma):TUR[o.tur]}</small></span><strong>${tl(o.ucret)}</strong><i>›</i></button>`).join('')||(bitti?bos('Kayıt yok.'):mbos(I.box,'Yolda gönderin yok','Paketini vermek için birkaç dokunuş yeter.'))}</div></main>`}
 // tek gönderinin sayfası: aşama, kurye, adresler, ücret ve işlemler
 function ayrinti(o){const bitti=['teslim','iptal'].includes(o.durum),k=['bekliyor','teklif'].includes(o.durum),sor=S.draft.iptal===o.id;

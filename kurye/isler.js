@@ -8,7 +8,7 @@ const saat=t=>new Date(t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-d
 const gunAdi=t=>new Date(t).toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'short',timeZone:'Europe/Istanbul'});
 const alimZamani=o=>o.planli?zaman(o.planli):zaman(o.olusturma)+' siparişi';
 // iş türü renkleri: [ad, zemin, yazı]
-const TURLER={oncelikli:['Acil','#7A1F2B','#fff'],aynigun:['Gün içi','#9ACD32','#12372A'],standart:['Normal','#12372A','#fff'],ileri:['İleri tarih','#fff','#12372A']};
+const TURLER={oncelikli:['Acil','#7A1F2B','#fff'],aynigun:['Aynı gün','#9ACD32','#12372A'],standart:['3 saat','#12372A','#fff'],ileri:['İleri tarih','#fff','#12372A']};
 const turBilgi=t=>TURLER[t]||TURLER.standart;
 const turRozet=t=>{const[ad,zemin,yazi]=turBilgi(t);return`<span class="rozet tur" style="background:${zemin};color:${yazi}">${ad}</span>`};
 const rozet=o=>`<span class="rozetler">${turRozet(o.tur)}<span class="rozet ${o.arac}">${o.arac==='araba'?'Araba':'Motor'}</span></span>`;
