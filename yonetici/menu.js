@@ -1,15 +1,15 @@
 // Telefon menüsü: sıralanabilir kutular (ana ekranın kendisi tel-yeni.js'te).
 const menuyeDon=h=>h.replace('<header>','<header class="alt-bas"><button class="ikon" data-tab="ozet" aria-label="Menüye dön">←</button>');
-const MENU_ANAHTAR='peyk-menu';
+const MENU_ANAHTAR='peyk-menu2';
 function menuSirasi(){try{const l=JSON.parse(localStorage.getItem(MENU_ANAHTAR));return Array.isArray(l)?l:[]}catch{return[]}}
 function menuKaydet(l){try{localStorage.setItem(MENU_ANAHTAR,JSON.stringify(l))}catch{}}
 
 function menuKutulari(){const l=S.siparis,bek=l.filter(o=>o.durum==='bekliyor').length,son={};for(const m of S.mesaj)son[m.kullanici]=m;
   const yanit=Object.values(son).filter(m=>!m.destekten).length;
   // [anahtar, başlık, rakam, ikon, sekme mi]
-  const kutular=[['atama','İşler',bek+' bekliyor','koli',1],['harita','Harita','','harita',1],['kurye','Kuryeler',kuryeHepsi().filter(x=>x.onay).length,'kask',1],
-    ['para','Para','','para',1],['destek','Destek',yanit+' yanıtsız','destek',1],['duyuru','Duyurular','','duyuru',1],['ayar','Fiyat ayarları','','fiyat',1],
-    ['rakam','Rapor','','rapor',1],['karne','Kurye karnesi','','karne',0],['musteriler','Müşteriler',S.profil.filter(p=>p.rol==='musteri'&&!p.silindi).length,'musteri',0],['gecmis','Canlı akış','','standart',0]];
+  const kutular=[['atama','İş panosu',bek+' bekliyor','koli',1],['harita','Harita','','harita',1],['kurye','Kuryeler',kuryeHepsi().filter(x=>x.onay).length,'kask',1],
+    ['musteriler','Müşteriler',S.profil.filter(p=>p.rol==='musteri'&&!p.silindi).length,'musteri',0],['destek','Destek',yanit+' yanıtsız','destek',1],['para','Para','','para',1],
+    ['duyuru','Duyurular','','duyuru',1],['ayar','Fiyat ayarları','','fiyat',1],['rakam','Rapor','','rapor',1],['gecmis','Canlı akış','','standart',0]];
   const kayit=menuSirasi(),yer=k=>{const i=kayit.indexOf(k);return i<0?99:i};
   return kutular.sort((a,b)=>yer(a[0])-yer(b[0])).map(([k,ad,deger,ik,sekme],i)=>`<button class="karo${k==='atama'?' buyuk':''}" style="order:${i}" data-k="${k}" ${sekme?`data-tab="${k}"`:`data-a="alt" data-id="${k}"`}><b>${ad}</b>${deger!==''?`<strong>${deger}</strong>`:''}<img src="../ikonlar/${ik}.svg" alt="" draggable="false"></button>`).join('')}
 

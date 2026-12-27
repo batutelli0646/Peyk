@@ -26,15 +26,15 @@ const yeniPc=yeniEkran;
 yeniEkran=function(){if(PC.matches)return yeniPc();
   const f=S.draft.y||{},tur=f.tur||'standart',es=eskiMusteri(),arac=tur==='oncelikli'?'motor':f.arac||'motor',kg=yeniPK(tur).agirlik,kur=kuryeHepsi().filter(k=>k.onay&&k.musait&&(tur!=='oncelikli'||k.arac==='motor')&&(arac!=='araba'||k.arac==='araba'));
   const cip=(a,id,t,on)=>`<button class="${on?'on':''}" data-a="${a}" data-id="${id}">${t}</button>`;
-  return geriBas('Telefonla<br>gelen iş','')+`<main class="yeni">${sonIslem()}${field('y.gtel','Müşteri telefonu','','inputmode="tel"')}${field('y.who','Firma veya kişi')}
+  return geriBas('Yeni iş','')+`<main class="yeni">${sonIslem()}${field('y.gtel','Müşteri telefonu','','inputmode="tel"')}${field('y.who','Firma veya kişi')}
   ${es&&f.a1!==es.adres?`<div class="yap y"><div><b>${esc(es.ad||'Daha önce aradı')}</b><span class="mut">${esc(tamAdres(es))}</span></div><button data-a="doldur">Doldur</button></div>`:''}
   <div class="card"><b>Alım</b><div class="two">${pick('y.a.ilce','Alım ilçesi')}${pickMah('y.a.mahalle',val('y.a.ilce'))}</div>${field('y.a1','Alım adresi')}</div>
   <div class="card"><b>Teslim</b><div class="two">${pick('y.b.ilce','Teslim ilçesi')}${pickMah('y.b.mahalle',val('y.b.ilce'))}</div>${field('y.a2','Teslim adresi')}${field('y.alici','Alıcı telefonu','','inputmode="tel"')}</div>
   <b>Hız</b><div class="hizlar">${[['oncelikli','Acil'],['standart','3 saat'],['aynigun','Aynı gün'],['ileri','İleri tarih']].map(([k,t])=>`<button class="${k===tur?'on':''}" data-a="hiz" data-id="${k}"><span>${t}</span><b>${fiyatlar[k]?tl(fiyatlar[k]):'—'}</b></button>`).join('')}</div>${tur==='ileri'?field('y.planli','Alım günü ve saati','','type="datetime-local"'):''}
   <b>Araç ve ağırlık</b><div class="cipler secim">${cip('yarac','motor','Motor',arac==='motor')}${tur==='oncelikli'?'':cip('yarac','araba','Araba',arac==='araba')}</div><div class="cipler secim">${agirliklar(arac).map(k=>cip('ykg',k,k+' kg',k===kg)).join('')}</div>
   <div class="card" id="yozet">${ozetHtml()}</div>
-  ${sec('y.kurye','Kurye',[['','Havuza ver'],...kur.map(k=>[k.id,esc(k.ad)])],'')}${field('y.ucret','Ücret (boşsa otomatik)','','inputmode="numeric"')}
-  <div class="yalt"><div class="row"><span><small>Müşteri öder</small><b id="ytoplam">${toplamYaz()}</b></span><button class="koyu-d" data-a="ekle">${f.kurye?'Kuryeye ver':'Havuza ver'}</button></div><button class="yesil-d" data-a="ekleyakin">En yakın kuryeye ata</button></div></main>`};
+  ${sec('y.kurye','Kurye',[['','Havuza at'],...kur.map(k=>[k.id,esc(k.ad)])],'')}${field('y.ucret','Ücret (boşsa otomatik)','','inputmode="numeric"')}
+  <div class="yalt"><div class="row"><span><small>Müşteri öder</small><b id="ytoplam">${toplamYaz()}</b></span><button class="koyu-d" data-a="ekle">${f.kurye?'Kuryeye ver':'Havuza at'}</button></div><button class="yesil-d" data-a="ekleyakin">En yakın kuryeye ata</button></div></main>`};
 
 // harita: üstte sayılar, altta geciken iş ve kuryeler
 const uzakKm=(o,k)=>{const d=alimYeri(o),y=(S.konumlar||[]).find(x=>x.kurye===k.id&&Date.now()-Date.parse(x.zaman)<6e5);return d?.lat&&y?Math.hypot(y.lat-d.lat,(y.lon-d.lon)*.755)*111:null};

@@ -52,7 +52,7 @@ const aramaKutu=()=>field('ara','İş no, isim ya da telefon','','type="search"'
 
 // 4 · iş panosu
 function panoEkran(){const l=S.siparis.slice().reverse(),sut=(ad,liste)=>`<section class="sutun-m"><div class="row"><b>${ad}</b>${chip(liste.length)}</div>${liste.slice(0,S.draft.adet||20).map(isSatiri).join('')||'<span class="mut">İş yok.</span>'}${liste.length>(S.draft.adet||20)?btn('dahafazla','Daha fazla'):''}</section>`;
-  return mgeri('İşler')+`<main>${sonIslem()}<div class="pano">${sut('Bekleyen',l.filter(o=>o.durum==='bekliyor'))}${sut('Yolda',l.filter(suren))}${sut('Bugün biten',l.filter(o=>o.durum==='teslim'&&bugunMu(o.teslim_zamani)||o.durum==='iptal'&&bugunMu(o.olusturma)))}</div><span class="mut" style="text-align:center">Sütunlar arasında yana kaydır</span></main>`}
+  return mgeri('İş panosu')+`<main>${sonIslem()}<div class="pano">${sut('Bekleyen',l.filter(o=>o.durum==='bekliyor'))}${sut('Yolda',l.filter(suren))}${sut('Bugün biten',l.filter(o=>o.durum==='teslim'&&bugunMu(o.teslim_zamani)||o.durum==='iptal'&&bugunMu(o.olusturma)))}</div><span class="mut" style="text-align:center">Sütunlar arasında yana kaydır</span></main>`}
 
 // 5 · kurye merkezli
 function kuryeEkran(){const f=S.draft.kf||'hepsi',l=kuryeHepsi().filter(k=>f==='hepsi'||(f==='musait'?k.onay&&k.musait:bakiye(k.id)<0));

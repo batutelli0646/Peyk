@@ -3,7 +3,7 @@ const PC=matchMedia('(min-width:1000px)');
 const pcSinif=()=>document.body.classList.toggle('pc',PC.matches);
 pcSinif();PC.addEventListener('change',()=>{pcSinif();draw(true)});
 const TEL_SEKME=['duyuru','ozet','atama','kurye','destek','ayar','harita','para','rakam','menu','ara'];
-const MENU=[['ozet','home','Özet'],['siparisler','box','İşler'],['operasyon','map','Harita'],['kurye','user','Kuryeler'],['karne','kart','Kurye karnesi'],['musteri','isyeri','Müşteriler'],
+const MENU=[['ozet','home','Özet'],['siparisler','box','İş panosu'],['operasyon','map','Harita'],['kurye','user','Kuryeler'],['musteri','isyeri','Müşteriler'],
   ['komisyon','wallet','Para'],['destek','chat','Destek'],['duyuru','duyuru','Duyurular'],['ayar','ayar','Fiyat ayarları'],['rapor','grafik','Rapor']];
 const kisiAd=id=>S.profil.find(p=>p.id===id)?.ad||'?';
 const kuryeler=()=>S.profil.filter(p=>p.rol==='kurye'&&!p.silindi);
@@ -38,7 +38,7 @@ function pcOzet(){const l=S.siparis,[[,buUy],[,onUy]]=donemler('gun'),bu=donemOz
   return `${bildirimKutu()}<div class="kutu4">${stat('Bugün komisyon',bakiyeYaz(bu.komisyon),!fark?'Dünle aynı':'Düne göre '+tl(Math.abs(fark))+(fark<0?' az':' fazla'),1)}${stat('Ciro',tl(bu.ciro),'Dün '+tl(once.ciro))}${stat('Gelen iş',bu.gelen,'Dün '+once.gelen)}${stat('Müsait kurye',k.filter(x=>x.musait).length+' / '+k.length,yolda+' iş yolda')}</div>
   <div class="iki"><div class="card"><h3>Saatlere göre iş · bugün</h3>${bu.gelen?saatCubuk():ybos('koli','Bugün henüz iş yok','İlk iş geldiğinde burada görünür.',dg('alt','Yeni iş','p','yeni'))}</div>
   <div class="card bekle"><h3>${bek.length?bek.length+' iş seni bekliyor':'Seni bekleyen iş yok'}</h3>${bek.map(([r,a,b,tur,hedef,yazi])=>`<div class="yap ${r}"><div><b>${a}</b><span class="mut">${b}</span></div><button ${tur==='alt'?`data-a="alt" data-id="${hedef}"`:`data-tab="${hedef}"`}>${yazi}</button></div>`).join('')||ybos('tik','Her şey yolunda','Geciken iş, yanıtsız mesaj ya da bekleyen başvuru yok.')}</div></div>
-  ${isTablosu(gorunen,acSatir)}<div class="alt-dizi">${son.length>gorunen.length?dg('dahafazla','Daha fazla iş'):''}${dg('alt','Yapılan işlemler','','gecmis')}${dg('alt','Gizlilik notu','','gizlilik')}</div>`}
+  ${isTablosu(gorunen,acSatir)}<div class="alt-dizi">${son.length>gorunen.length?dg('dahafazla','Daha fazla iş'):''}</div>`}
 
 // 03 · iş panosu: süzgeç, tablo, sağda seçilen iş
 const PC_SUZ=[['hepsi','Hepsi',()=>true],['bekliyor','Bekleyen',o=>o.durum==='bekliyor'],['kabul','Alımda',o=>o.durum==='kabul'],['alindi','Yolda',o=>o.durum==='alindi'],
@@ -54,7 +54,7 @@ function pcPano(){const f=S.draft.suz||'hepsi',l=S.siparis.slice().reverse(),sec
 
 // kabuk: yan menü, başlık, arama
 function pcKabuk(govde,baslik,alt='',secili=S.tab,sinif=''){const say={siparisler:S.siparis.filter(o=>o.durum==='bekliyor').length,kurye:kuryeler().filter(x=>!x.onay&&belgeTamam(x)).length};
-  return `<div class="pk"><aside><div class="marka">${logo('#fff','#9ACD32',30)}<span>peyk</span></div>${MENU.map(([a,i,t])=>`<button data-tab="${a}" class="${a===secili?'on':''}">${ikon(i)}${t}${say[a]?`<span class="say">${say[a]}</span>`:''}</button>`).join('')}<button class="alta" data-a="cikis">${ikon('yasak')}Çıkış yap</button></aside>
+  return `<div class="pk"><aside><div class="marka">${logo('#fff','#9ACD32',30)}<span>peyk</span></div>${MENU.map(([a,i,t])=>`<button data-tab="${a}" class="${a===secili?'on':''}">${ikon(i)}${t}${say[a]?`<span class="say">${say[a]}</span>`:''}</button>`).join('')}<button class="alta ${secili==='gecmis'?'on':''}" data-a="alt" data-id="gecmis">${ikon('list')}Canlı akış</button><button class="${secili==='gizlilik'?'on':''}" data-a="alt" data-id="gizlilik">${ikon('bilgi')}Gizlilik notu</button><button data-a="cikis">${ikon('yasak')}Çıkış yap</button></aside>
   <div class="sag-t"><div class="ust"><div><h1>${baslik}</h1><span>${alt||new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long',timeZone:'Europe/Istanbul'})}</span></div><div class="ara"><input data-k="pcq" placeholder="İş no, isim ya da telefon" value="${esc(val('pcq'))}" aria-label="Ara" autocomplete="peyk-kapali">${dg('pcara','Ara','cerceve')}${dg('alt','Yeni iş +','p','yeni')}</div></div>
   <div class="govde ${sinif}">${govde}</div></div></div>`}
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.dataset?.k==='pcq'){e.target.blur();document.querySelector('[data-a=pcara]').click()}else if(e.target.matches?.('tr.tik'))e.target.click()});

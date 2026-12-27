@@ -6,4 +6,4 @@ const anahtar=()=>`<button class="anahtar ${S.me.musait?'on':''}" data-a="musait
 function kuryeAna(){const bugun=gunKey(Date.now()),biten=bitenler().filter(o=>o.teslim_zamani&&gunKey(o.teslim_zamani)===bugun);
   const kart=(k,s,ad,a,n)=>`<button class="akart" data-a="anagit" data-id="${k}"><i>${simgeK(s,26)}</i><span><b>${ad}</b><small>${a}</small></span><strong>${n}</strong></button>`;
   return `<header class="mbas koyu"><div class="mbas-ust">${logo('#F4F4F0','#9ACD32',34)}${anahtar()}</div><button class="kazanc-ozet" data-a="anagit" data-id="kazanc"><span>Bugünkü kazancın</span><b>${tl(toplam(biten,net))}</b><small>${biten.length} teslimat · dokun, hafta ve geçmiş</small></button></header><main>
-  ${kart('bekleyen','box','Bekleyen işler',S.me.musait?'Yakınındaki işler':'Çevrimdışısın',S.me.musait?(S.havuz||[]).length:'–')}${kart('aktif','saat','Üzerimdeki işler','Aldığın işler',aktifler().length)}${kart('rotam','map','Rota','Durakların sırası',rotaSirasi().length)}</main>`}
+  ${kart('bekleyen','box','Bekleyen işler',S.me.musait?'Yakınındaki işler':'Çevrimdışısın',S.me.musait?(S.havuz||[]).length:'–')}</main>`}

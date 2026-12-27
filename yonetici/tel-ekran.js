@@ -26,17 +26,17 @@ function kuryeSayfa(id){const k=S.profil.find(p=>p.id===id);if(!k)return geriBas
   ${bolum('kb:'+k.id,'Bilgiler',kuryeBilgi(k),'Ad, telefon, vergi, IBAN')}${bolum('kd:'+k.id,'Belgeler',kuryeBelge(k),belgeler(k).length+' / 5')}${kuryeIslem(k)}</main>`}
 
 // canlı akış: işlerde olanlar ve yönetici işlemleri tek zaman çizgisinde
-function akisEkran(){const l=[],ek=(z,ik,a,b,tus='',r='')=>z&&l.push({z:Date.parse(z),ik,a,b,tus,r});
+function akisListe(){const l=[],ek=(z,ik,a,b,tus='',r='')=>z&&l.push({z:Date.parse(z),ik,a,b,tus,r});
   const ac=(h,t)=>`<button data-a="alt" data-id="${h}">${t}</button>`;
   for(const o of S.siparis.slice(-60)){const ilce=ilceler(o);
     if(!(S.islemler||[]).some(x=>!x.geri&&String(x.metin).endsWith('#'+o.id)&&String(x.metin).startsWith('İş oluşturuldu')))ek(o.olusturma,'belge','Yeni iş #'+o.id,ilce+' · '+tl(o.ucret),ac('is:'+o.id,'Gör'));
     ek(o.kabul_zamani,'tik',esc(o.kurye_ad||'Kurye')+' işi aldı','#'+o.id+' · '+ilce);
-    if(o.durum==='teslim')ek(o.teslim_zamani,'tik','#'+o.id+' teslim edildi',ilce,ac('is:'+o.id,'Fotoğraf ve ayrıntı'));
-    if(o.durum==='bekliyor'&&gecikme(o)>=15)ek(new Date().toISOString(),'uyari','#'+o.id+' hâlâ alınmadı',gecikme(o)+' dakika oldu',ac('is:'+o.id,'Ata'),'k')}
+    if(o.durum==='teslim')ek(o.teslim_zamani,'tik','#'+o.id+' teslim edildi',ilce,ac('is:'+o.id,'Fotoğraf ve ayrıntı'));}
   for(const k of kuryeHepsi().filter(k=>!k.onay))ek(k.olusturma,'mesaj','Yeni kurye kaydı',esc(k.ad)+(belgeTamam(k)?' · belgeler hazır':''),ac('k:'+k.id,'İncele'));
   for(const d of(S.duyurular||[]).filter(d=>d.gonderildi))ek(d.gonderildi,'mesaj','Duyuru gönderildi',esc(d.baslik));
   for(const x of S.islemler||[])ek(x.zaman,/₺|Cari|Fiyat|indirim|Bakiye/i.test(x.metin)?'para':'belge',esc(bitisik(x.metin)),x.geri?'Geri alındı':'Yönetici işlemi',x.geri?'':`<button data-a="gerial" data-id="${x.islem}">${S.draft.gerial===x.islem?'Emin misin?':'Geri al'}</button>`);
-  const n=S.draft.akis||40,s=l.sort((a,b)=>b.z-a.z);
+  return l.sort((a,b)=>b.z-a.z)}
+function akisEkran(){const n=S.draft.akis||40,s=akisListe();
   return geriBas('Canlı akış','',chip('● canlı'))+`<main><div class="akis">${s.slice(0,n).map(x=>`<div class="olay ${x.r}"><time>${gunu(x.z)===gunu(Date.now())?new Date(x.z).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'}):new Date(x.z).toLocaleDateString('tr-TR',{day:'numeric',month:'short',timeZone:'Europe/Istanbul'})}</time><i>${ysim(x.ik,18)}</i><div><b>${x.a}</b><span class="mut">${x.b}</span>${x.tus}</div></div>`).join('')||ybos('standart','Henüz hareket yok','Yeni işler ve yaptığın işlemler burada sırayla görünür.')}</div>${s.length>n?btn('akisdaha','Daha eskiler'):''}</main>`}
 const gizlilikEkran=()=>geriBas('Gizlilik ve<br>veri güvenliği','Taslak metin')+`<main>${metinKarti(METIN.yonetici)}</main>`;
 

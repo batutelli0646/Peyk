@@ -32,10 +32,10 @@ function pcRapor(){const G=86400000,ilkGun=gunu(Date.now()-29*G),oncekiIlk=gunu(
   <div class="card"><div class="row"><h3>Dönem karşılaştırması</h3><div class="suz">${[['gun','Günlük'],['hafta','Haftalık'],['ay','Aylık']].map(([a,x])=>`<button class="${a===tur?'on':''}" data-a="donem" data-id="${a}">${x}</button>`).join('')}</div></div>
     <div class="kiyas"><span></span><b>${buAd}</b><small>${onAd}</small>${[['Komisyon','komisyon'],['Ciro','ciro'],['Gelen iş','gelen'],['Teslim','teslim'],['İptal','iptal']].map(([x,k])=>{const f=k==='ciro'||k==='komisyon'?tl:v=>v;return `<span>${x}</span><b>${f(bu[k])}</b><small>${f(on_[k])}</small>`}).join('')}</div></div>`}
 
-// 17 · yapılan işlemler: güne göre zaman çizgisi
-function pcGecmis(){const l=(S.islemler||[]).slice(0,S.draft.akis||60);if(!l.length)return pcBos('standart','Henüz işlem yok','Yaptığın her işlem burada görünür ve geri alınabilir.');
+// 17 · canlı akış: güne göre zaman çizgisi (telefondaki akışla aynı liste)
+function pcGecmis(){const tum=akisListe(),l=tum.slice(0,S.draft.akis||60);if(!l.length)return pcBos('standart','Henüz hareket yok','Yeni işler ve yaptığın işlemler burada sırayla görünür.');
   let gun='';const baslik=g=>g===gunu(Date.now())?'Bugün':g===gunu(Date.now()-86400000)?'Dün':pcGun(g+'T12:00:00+03:00');
-  return `<div class="zaman-pc">${l.map(x=>{const g=gunu(x.zaman),h=g===gun?'':`<h3>${baslik(g)}</h3>`;gun=g;return `${h}<div class="card olay-pc"><time>${pcSaat(x.zaman)}</time><i></i><b>${esc(bitisik(x.metin))}</b>${x.geri?'<span class="mut">Geri alındı</span>':dg('gerial',S.draft.gerial===x.islem?'Emin misin?':'Geri al','kucuk p',x.islem)}</div>`}).join('')}${(S.islemler||[]).length>l.length?dg('akisdaha','Daha eskiler'):''}</div>`}
+  return `<div class="zaman-pc">${l.map(x=>{const g=gunu(x.z),h=g===gun?'':`<h3>${baslik(g)}</h3>`;gun=g;return `${h}<div class="card olay-pc ${x.r}"><time>${pcSaat(x.z)}</time><i></i><div><b>${x.a}</b><span class="mut">${x.b}</span></div>${x.tus}</div>`}).join('')}${tum.length>l.length?dg('akisdaha','Daha eskiler'):''}</div>`}
 
 // 20 · gizlilik notu
 const pcGizlilik=()=>`<div class="ucluk">${[['musteri','Yalnız operasyon için','Müşteri ve kurye bilgileri yalnız operasyon için kullanılır.'],['onay','Paylaşılmaz','Belgeler ve telefonlar başkalarıyla paylaşılmaz.'],['standart','Çıkış yap','Ortak bilgisayarda işin bitince çıkış yap.']].map(([ik,a,b])=>`<div class="card ucgen">${yres(ik,56)}<h3>${a}</h3><span class="mut">${b}</span></div>`).join('')}</div><details class="card"><summary>Metnin tamamı</summary>${metinKarti(METIN.yonetici)}</details>`;
@@ -64,13 +64,13 @@ function pcEkran(){
   if(a.startsWith('m:'))return pcKabuk(indirimEkran(arg).replace(/<header>.*?<\/header>/,''),esc(kisiAd(arg)),'Kişiye özel indirim','musteri','dar');
   if(a.startsWith('s:'))return pcKabuk(pcDestek(),'Destek','Gelen mesajlar','destek');
   if(a==='ara')return pcKabuk(pcArama(),'Arama',esc(val('pcq')),'');
-  if(a==='gecmis')return pcKabuk(pcGecmis(),'Yapılan işlemler','Her işlem geri alınabilir','ozet');
-  if(a==='gizlilik')return pcKabuk(pcGizlilik(),'Gizlilik ve veri güvenliği','Taslak metin · yönetici panelini kullananlar için','ozet');
+  if(a==='gecmis')return pcKabuk(pcGecmis(),'Canlı akış','Olanlar ve yaptığın işlemler','gecmis');
+  if(a==='gizlilik')return pcKabuk(pcGizlilik(),'Gizlilik ve veri güvenliği','Taslak metin · yönetici panelini kullananlar için','gizlilik');
   if(a)S.alt='';
-  const s={ozet:[pcOzet,'Operasyon özeti'],siparisler:[pcPano,'İşler','Satıra tıkla, sağda açılır'],atama:[pcYeni,'Yeni iş','Telefonla gelen'],operasyon:[pcHarita,'Harita','Canlı kurye konumları'],kurye:[pcKuryeler,'Kurye çizelgesi','Kim, ne zaman, hangi işte'],karne:[pcKarne,'Kurye karnesi','Teslime göre sıralı'],
+  const s={ozet:[pcOzet,'Operasyon özeti'],siparisler:[pcPano,'İş panosu','Satıra tıkla, sağda açılır'],atama:[pcYeni,'Yeni iş'],operasyon:[pcHarita,'Harita','Canlı kurye konumları'],kurye:[pcKuryeler,'Kurye çizelgesi','Kim, ne zaman, hangi işte'],karne:[()=>`<div class="suz"><button data-tab="kurye">← Kuryeler</button></div>${pcKarne()}`,'Kurye karnesi','Teslime göre sıralı'],
     musteri:[pcMusteri,'Müşteriler'],komisyon:[pcPara,'Para ve cari'],destek:[pcDestek,'Destek','Gelen mesajlar'],duyuru:[pcDuyuru,'Duyurular','Mesaj ve üst bant'],ayar:[pcAyar,'Fiyat ayarları','Örnek: 10 km, aynı yaka'],rapor:[pcRapor,'Rapor','Rakamlarla']}[S.tab];
   if(!s){S.tab='ozet';return pcEkran()}
-  return pcKabuk((S.tab==='ozet'&&sonIslem()?`<div class="serit">${sonIslem()}</div>`:'')+s[0](),s[1],s[2]||'',S.tab==='atama'?'siparisler':S.tab,S.tab==='operasyon'?'genis':'')}
+  return pcKabuk((S.tab==='ozet'&&sonIslem()?`<div class="serit">${sonIslem()}</div>`:'')+s[0](),s[1],s[2]||'',S.tab==='atama'?'siparisler':S.tab==='karne'?'kurye':S.tab,S.tab==='operasyon'?'genis':'')}
 const telEkran=APP.ekran,telIslem=APP.islem;
 APP.ekran=()=>{if(PC.matches)return pcEkran();if(!TEL_SEKME.includes(S.tab))S.tab='ozet';
   const a=S.alt;return a==='ara'?((S.alt=''),telEkran()):telEkran()};

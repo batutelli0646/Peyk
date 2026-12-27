@@ -33,8 +33,8 @@ function cuzdan(){let gun='';
   const l=bitenler().concat(aktifler()).map(o=>({zaman:o.teslim_zamani||o.olusturma,o})).concat(cezalar().map(c=>({zaman:c.zaman,c})),(S.yukleme||[]).map(y=>({zaman:y.zaman,y}))).sort((a,b)=>new Date(b.zaman)-new Date(a.zaman)).slice(0,60);
   const kart=({o,c,y})=>y?`<div class="card"><div class="row"><b>${y.tutar>0?'Bakiye yükleme':'Sana ödeme / düzeltme'}</b><span class="${y.tutar>0?'arti':'eksi'}">${y.tutar>0?'+':''}${bakiyeYaz(y.tutar)}</span></div></div>`
     :c?`<div class="card"><div class="row"><b>Gönderi #${c.siparis_id}</b><span class="eksi">−${tl(c.ceza)}</span></div><span class="mut">İş bırakma cezası</span></div>`
-    :o.veresiye?`<div class="card"><div class="row"><b>Gönderi #${o.id}</b><span class="arti">${o.durum==='teslim'?'+'+tl(o.ucret-o.komisyon):'teslimde'}</span></div><span class="mut">İşletme işi · senin payın</span></div>`
-    :`<div class="card"><div class="row"><b>Gönderi #${o.id}</b><span class="${o.komisyon<0?'':'eksi'}">${o.komisyon<0?'+':'−'}${tl(Math.abs(o.komisyon))}</span></div><span class="mut">Komisyon · ücret ${tl(o.ucret)}</span></div>`;
+    :o.veresiye?`<div class="card"><div class="row"><b>Gönderi #${o.id}</b><span class="arti">${o.durum==='teslim'?'+'+tl(o.ucret-o.komisyon):'teslimde'}</span></div><span class="mut">${ilceYolu(o)} · işletme işi · senin payın</span></div>`
+    :`<div class="card"><div class="row"><b>Gönderi #${o.id}</b><span class="${o.komisyon<0?'':'eksi'}">${o.komisyon<0?'+':'−'}${tl(Math.abs(o.komisyon))}</span></div><span class="mut">${ilceYolu(o)} · ücret ${tl(o.ucret)} · komisyon</span></div>`;
   return ust('Cüzdan','',{geri:'data-a="geri"'})+`<main><div class="koyu-kart"><span class="soluk">Bakiyen</span><b class="dev">${bakiyeYaz(bakiye(S.me.id))}</b><span class="soluk">Komisyon buradan düşer; en fazla eksi 100₺.</span><button class="btn yesil" data-a="alt" data-id="mesajlar">Yükleme için destekten yaz</button></div>
   ${l.map(x=>{const t=gunAdi(x.zaman),b=t===gun?'':`<h3 class="gunbas">${t}</h3>`;gun=t;return b+kart(x)}).join('')||bosDurum('wallet','Henüz hareket yok','Yüklemeler ve komisyonlar burada görünür.')}</main>`}
 

@@ -15,9 +15,10 @@ const kisa=o=>{const l=duraklar(o);return l.length?l[0].ilce+' → '+l.at(-1).il
 const satirlar=l=>`<div class="satirlar">${l.join('')}</div>`;
 const satir=(s,t,a,sag='›',x='')=>`<${x?'button':'div'} class="msatir" ${x}><i>${simge(s,22)}</i><span><b>${t}</b>${a?`<small>${a}</small>`:''}</span><em>${sag}</em></${x?'button':'div'}>`;
 function anaEkran(){const acik=benim().filter(o=>!['teslim','iptal'].includes(o.durum)).reverse();
-  const kartlar=acik.map(o=>{const yolda=['kabul','alindi'].includes(o.durum);return `<div class="koyu-kart"><div class="row"><span class="chip ${yolda?'':'w'}">${yolda?DURUM[o.durum]:'Kurye aranıyor'}</span><span class="soluk">No. ${o.id}</span></div><b class="yol">${esc(kisa(o))}</b>${steps({kabul:2,alindi:3}[o.durum]||1)}<button class="btn yesil" ${yolda?`data-a="takip" data-id="${o.id}"`:`data-a="gor" data-id="${o.id}"`}>${yolda?'Canlı izle':'Gönderiyi gör'}</button></div>`}).join('');
+  const ilk=acik.find(o=>['kabul','alindi'].includes(o.durum))||acik[0];
+  const kartlar=(ilk?[ilk]:[]).map(o=>{const yolda=['kabul','alindi'].includes(o.durum);return `<div class="koyu-kart"><div class="row"><span class="chip ${yolda?'':'w'}">${yolda?DURUM[o.durum]:'Kurye aranıyor'}</span><span class="soluk">No. ${o.id}</span></div><b class="yol">${esc(kisa(o))}</b>${steps({kabul:2,alindi:3}[o.durum]||1)}<button class="btn yesil" ${yolda?`data-a="takip" data-id="${o.id}"`:`data-a="gor" data-id="${o.id}"`}>${yolda?'Canlı izle':'Gönderiyi gör'}</button></div>`}).join('');
   return `<header class="mbas"><div class="mbas-ust">${logo('#12372A','#9ACD32',34)}</div><h1>Merhaba<br>${esc(String(S.me.ad||'').split(' ')[0])}.</h1><p class="alt-yazi">Paketi nereden alalım?</p></header><main>
-  ${kartlar||'<img class="sehir" src="sehir.svg" alt="">'}
+  ${kartlar||'<img class="sehir" src="sehir.svg" alt="">'}${acik.length>1?`<button class="btn" data-tab="liste">Tümünü gör (${acik.length})</button>`:''}
   <div class="hizmetler">${HIZMET.map(([t,ad])=>`<button class="hizmet" data-a="hizmet" data-id="${t}"><i>${simge(t,26)}</i><span><b>${ad}</b><small>${KISA[t]}</small></span><strong>${baslangic(t==='ileri'?'standart':t)}+</strong></button>`).join('')}</div>
   ${S.isletme.some(x=>x.kullanici===S.me.id)?'':`<button class="isletme-davet" data-a="isletmeye"><i>${ikon('isyeri')}</i><span><b>İşletmen mi var?</b><small>Nakit uğraşma: ücretler haftalık toplansın.</small></span><em>›</em></button>`}</main>`}
 
