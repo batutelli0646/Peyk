@@ -30,7 +30,7 @@ function pcRapor(){const G=86400000,ilkGun=gunu(Date.now()-29*G),oncekiIlk=gunu(
     <div class="card"><h3>Ciro ve komisyon</h3><svg class="grafik" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${cizgiP(v=>v.ciro)}" vector-effect="non-scaling-stroke"/><polyline class="k" points="${cizgiP(v=>v.komisyon)}" vector-effect="non-scaling-stroke"/></svg><span class="mut">Koyu çizgi ciro, yeşil çizgi komisyon · son 30 gün</span></div>
     <div class="card"><h3>En iyi kuryeler</h3>${sira(kur,5).map(([a,n])=>`<div class="ksat">${harf(a)}<div><b>${esc(a)}</b><span class="mut">teslim</span></div><b class="buyuk">${n}</b></div>`).join('')||'<span class="mut">Henüz teslim yok.</span>'}</div></div>
   <div class="card"><div class="row"><h3>Dönem karşılaştırması</h3><div class="suz">${[['gun','Günlük'],['hafta','Haftalık'],['ay','Aylık']].map(([a,x])=>`<button class="${a===tur?'on':''}" data-a="donem" data-id="${a}">${x}</button>`).join('')}</div></div>
-    <div class="kiyas"><span></span><b>${buAd}</b><small>${onAd}</small>${[['Komisyon','komisyon'],['Ciro','ciro'],['Gelen iş','gelen'],['Teslim','teslim'],['İptal','iptal']].map(([x,k])=>{const f=k==='ciro'||k==='komisyon'?tl:v=>v;return `<span>${x}</span><b>${f(bu[k])}</b><small>${f(on_[k])}</small>`}).join('')}</div></div>`}
+    <div class="kiyas"><span></span><b>${buAd}</b><small>${onAd}</small>${[['Komisyon','komisyon'],['Ciro','ciro'],['Gelen iş','gelen'],['Teslim','teslim'],['İptal','iptal']].map(([x,k])=>{const f=k==='ciro'||k==='komisyon'?tl:v=>v;return `<span>${x}</span><b>${f(bu[k])}</b><small>${f(on_[k])}</small>`}).join('')}</div></div>${dokumKutu()}`}
 
 // 17 · canlı akış: güne göre zaman çizgisi (telefondaki akışla aynı liste)
 function pcGecmis(){const tum=akisListe(),l=tum.slice(0,S.draft.akis||60);if(!l.length)return pcBos('standart','Henüz hareket yok','Yeni işler ve yaptığın işlemler burada sırayla görünür.');
@@ -48,7 +48,7 @@ function pcArama(){const q=String(val('pcq')).trim().toLocaleLowerCase('tr'),uy=
   return `${kisi.length?`<h3>Kişiler · ${kisi.length}</h3>${tablo(['Ad','Telefon','Tür',''],kisi.map(p=>[esc(p.ad),esc(p.tel||'-'),p.rol==='kurye'?'Kurye':'Müşteri',ac((p.rol==='kurye'?'k:':'m:')+p.id,'Aç')]),'')}`:''}${sip.length?`<h3>İşler · ${sip.length}</h3>${isTablosu(sip,acSatir)}`:''}`}
 
 // 01 · giriş
-const pcGiris=()=>`<div class="pgiris">${logo('#fff','#9ACD32',92)}<h1>peyk</h1><span class="chip">YÖNETİCİ</span><div class="card"><h2>${S.kayit?'Yeni hesap':'Giriş'}</h2>${S.kayit?field('ad','Ad'):''}${field('eposta','E-posta','','type="email" autocomplete="email"')}${field('sifre','Şifre','',`type="password" autocomplete="${S.kayit?'new-password':'current-password'}"`)}${S.hata?`<div class="err">${esc(S.hata)}</div>`:''}<button class="btn p" data-a="giris">${S.kayit?'Kayıt ol':'Giriş yap'}</button></div><button class="mod" data-a="mod">${S.kayit?'Hesabım var':'Yeni hesap aç'}</button></div>`;
+const pcGiris=()=>`<div class="pgiris">${logo('#fff','#9ACD32',92)}<h1>peyk</h1><span class="chip">YÖNETİCİ</span><div class="card"><h2>${S.kayit?'Yeni hesap':'Giriş'}</h2>${S.kayit?field('ad','Ad'):''}${field('eposta','E-posta','','type="email" autocomplete="email"')}${field('sifre','Şifre','',`type="password" autocomplete="${S.kayit?'new-password':'current-password'}"`)}${S.hata?`<div class="err">${esc(S.hata)}</div>`:''}<button class="btn p" data-a="giris">${S.kayit?'Kayıt ol':'Giriş yap'}</button></div></div>`;
 
 // yönlendirme
 function pcEkran(){

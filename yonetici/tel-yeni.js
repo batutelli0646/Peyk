@@ -8,7 +8,7 @@ const ybos=(ik,baslik,metin,dugme='')=>`<div class="ybos"><i>${YCIZGI[ik]?ycizgi
 APP.giris=()=>{if(PC.matches)return pcGiris();
   return `<div class="ygiris"><div class="ust">${logo('#fff','#9ACD32',96)}<h1>peyk</h1><span class="chip">YÖNETİCİ</span></div>
   ${S.kayit?field('ad','Ad'):''}${field('eposta','E-posta','','type="email" autocomplete="email"')}${field('sifre','Şifre','',`type="password" autocomplete="${S.kayit?'new-password':'current-password'}"`)}
-  ${S.hata?`<div class="err">${esc(S.hata)}</div>`:''}<button class="gir" data-a="giris">${S.kayit?'Kayıt ol':'Giriş yap'}</button><small>Yalnız yönetici hesabı girebilir</small><button class="mod" data-a="mod">${S.kayit?'Hesabım var':'Yeni hesap aç'}</button></div>`};
+  ${S.hata?`<div class="err">${esc(S.hata)}</div>`:''}<button class="gir" data-a="giris">${S.kayit?'Kayıt ol':'Giriş yap'}</button><small>Yalnız yönetici hesabı girebilir</small></div>`};
 
 anaEkran=function(){const l=S.siparis,bugun=donemOzeti(l,g=>g===gunu(Date.now())),kur=kuryeHepsi().filter(k=>k.onay),n=bekleyenListe().length,ara=String(val('ara')).trim(),
     say=(v,a)=>`<span><b>${v}</b><small>${a}</small></span>`;
@@ -51,11 +51,11 @@ rakamEkran=function(){const l=S.siparis,tur=S.draft.donem||'gun',[[buAd,buUy],[o
     satir=([t,k])=>{const f=k==='ciro'||k==='komisyon'?tl:x=>x;return `<div class="rsatir"><span>${t}</span><b>${f(bu[k])}</b><small>${f(once[k])}</small>${fark(k,bu[k],once[k])}</div>`},
     cipler=`<div class="secim cipler">${[['gun','Günlük'],['hafta','Haftalık'],['ay','Aylık']].map(([k,t])=>`<button class="${k===tur?'on':''}" data-a="donem" data-id="${k}">${t}</button>`).join('')}</div>`,
     bas=mgeri('Rapor',`<span class="sub">${new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',timeZone:'Europe/Istanbul'})}</span>`);
-  if(tur==='gun'&&!bu.teslim&&!bu.gelen)return bas+`<main>${cipler}${ybos('rapor','Bugün henüz teslim yok','İlk teslimatla birlikte sayılar burada oluşur.')}</main>`;
+  if(tur==='gun'&&!bu.teslim&&!bu.gelen)return bas+`<main>${cipler}${ybos('rapor','Bugün henüz teslim yok','İlk teslimatla birlikte sayılar burada oluşur.')}${dokumKutu()}</main>`;
   const kutu=(ik,a,v,n)=>`<div class="card ybirinci">${yres(ik)}<span class="mut">${a}</span><b>${v?esc(v[0]):'-'}</b><span class="mut">${v?v[1]+' '+n:''}</span></div>`;
   return bas+`<main>${cipler}<div class="card rtablo"><div class="rsatir bas"><span></span><b>${buAd}</b><small>${onAd}</small><em></em></div>${[['Komisyon','komisyon'],['Ciro','ciro'],['Gelen iş','gelen'],['Teslim','teslim'],['İptal','iptal']].map(satir).join('')}</div>
   <div class="card"><div class="row"><b>Saatlere göre iş</b>${en?chip('En yoğun '+String(saatte.indexOf(en)).padStart(2,'0')+':00'):''}</div><div class="isi">${saatte.map((v,h)=>`<i class="i${v?Math.max(1,Math.ceil(v/en*4)):0}" title="${h}:00 · ${v}">${String(h).padStart(2,'0')}</i>`).join('')}</div><span class="mut">Koyu kutu = o saatte daha çok iş</span></div>
-  <div class="two">${kutu('harita','En yoğun ilçe',ilce,'iş')}${kutu('kask','En çok teslim',kurye,'teslim')}</div></main>`};
+  <div class="two">${kutu('harita','En yoğun ilçe',ilce,'iş')}${kutu('kask','En çok teslim',kurye,'teslim')}</div>${dokumKutu()}</main>`};
 
 // duyuru yokken önce boş ekran; "Duyuru yaz" formu açar
 const duyuruTum=duyuruEkran;
