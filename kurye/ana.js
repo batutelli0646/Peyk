@@ -3,7 +3,10 @@ const EK_SIMGE={motor:'M5 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 19a3 3 0 1 0 0-6 3 
 const simgeK=(k,b=22)=>`<svg viewBox="0 0 24 24" width="${b}" height="${b}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${EK_SIMGE[k]||I[k]}"/></svg>`;
 const bosDurum=(s,t,a,x='')=>`<div class="bosd"><i>${simgeK(s,44)}</i><h2>${t}</h2><p>${a}</p>${x}</div>`;
 const anahtar=()=>`<button class="anahtar ${S.me.musait?'on':''}" data-a="musait" aria-pressed="${S.me.musait}">${S.me.musait?'Çevrimiçi':'Çevrimdışı'}<i></i></button>`;
+// sürücü belgesi: tarihi yönetici girer; 30 gün kala uyarır, dolunca yeni iş alınamaz
+function ehliyetUyari(){if(!S.me.ehliyet_bitis)return'';const g=Math.round((Date.parse(S.me.ehliyet_bitis)-Date.parse(new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Istanbul'})))/864e5);
+  if(g>30)return'';return`<div class="card ehliyet-uyari ${g<0?'bitti':''}"><b>${g<0?'Sürücü belgenin süresi doldu':'Sürücü belgen '+(g?g+' gün sonra':'bugün')+' bitiyor'}</b><span>${g<0?'Yeni iş alamazsın. Yeni belgeni Ayarlar > Belgelerim sayfasından yükle.':'Yenisini Ayarlar > Belgelerim sayfasından yükle.'}</span></div>`}
 function kuryeAna(){const bugun=gunKey(Date.now()),biten=bitenler().filter(o=>o.teslim_zamani&&gunKey(o.teslim_zamani)===bugun);
   const kart=(k,s,ad,a,n)=>`<button class="akart" data-a="anagit" data-id="${k}"><i>${simgeK(s,26)}</i><span><b>${ad}</b><small>${a}</small></span><strong>${n}</strong></button>`;
   return `<header class="mbas koyu"><div class="mbas-ust">${logo('#F4F4F0','#9ACD32',34)}${anahtar()}</div><button class="kazanc-ozet" data-a="anagit" data-id="kazanc"><span>Bugünkü kazancın</span><b>${tl(toplam(biten,net))}</b><small>${biten.length} teslimat · dokun, hafta ve geçmiş</small></button></header><main>
-  ${kart('bekleyen','box','Bekleyen işler',S.me.musait?'Yakınındaki işler':'Çevrimdışısın',S.me.musait?(S.havuz||[]).length:'–')}</main>`}
+  ${ehliyetUyari()}${kart('bekleyen','box','Bekleyen işler',S.me.musait?'Yakınındaki işler':'Çevrimdışısın',S.me.musait?(S.havuz||[]).length:'–')}</main>`}

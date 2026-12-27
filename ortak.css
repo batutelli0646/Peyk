@@ -59,3 +59,8 @@ button:not(:disabled):active,a.btn:active{scale:.93;transition:none}
 .zil{position:relative;flex:none;margin-left:auto;width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:#12372A;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(18,55,42,.12)}
 .zil i{position:absolute;top:2px;right:0;min-width:18px;height:18px;border-radius:9px;background:#C0462B;color:#fff;font:800 11px/18px 'Plus Jakarta Sans',system-ui,sans-serif;font-style:normal;padding:0 4px}
 .card.bil.yeni{border-left:5px solid #9ACD32}
+#pencere{position:fixed;inset:0;z-index:3000;background:rgba(11,31,23,.5);display:flex;align-items:flex-end;justify-content:center}
+#pencere .pk-kutu{width:100%;max-width:480px;max-height:90vh;overflow:auto;box-sizing:border-box;background:#fff;border-radius:26px 26px 0 0;padding:20px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+#pencere b{font-size:20px;color:#12372A}#pencere p{margin:0;font-size:13px;color:#55645D}
+#pencere button{flex-shrink:0;min-height:48px;border:0;border-radius:16px;background:#F0F3EC;color:#12372A;font:700 15px system-ui,sans-serif}
+#pencere .vazgec{background:none;color:#55645D}

@@ -110,7 +110,7 @@ else if(a==='ekle'){const l=form().duraklar;l.push(d0());durakAc(l.length-1)}
 else if(a==='durakac'){durakAc(+id);scrollTo(0,0)}
 else if(a==='durakkapat'){durakAc(+id,false);rotaDiz()}
 else if(a==='hizmet'){const f=form();f.tur=id;if(id==='oncelikli'){f.duraklar.length=2;f.arac='motor';f.agirlik=2}S.tab='yeni';S.alt='';scrollTo(0,0)}
-else if(a==='sil'){form().duraklar.splice(+id,1);delete S.draft.acik;rotaDiz();scrollTo(0,0)}
+else if(a==='sil'){if(!await secimPenceresi('Bu adres kaldırılsın mı?','',['Evet, kaldır']))return;form().duraklar.splice(+id,1);delete S.draft.acik;rotaDiz();scrollTo(0,0)}
 else if(a==='takas'){form().duraklar.reverse();delete S.draft.acik}
 else if(a==='rota'){rotaAcKapa();delete S.draft.acik}
 else if(a==='temizle'){if(!S.draft.temizOnay)S.draft.temizOnay=1;else{delete S.draft.temizOnay;taslakSil()}}
@@ -121,7 +121,7 @@ else if(a==='olustur'){const eksik=form().duraklar.findIndex(d=>!d.mahalle||!Str
 else if(a==='takip')takipAc(+id);
 else if(a==='gor'){delete S.draft.iptal;S.tab='liste';S.alt='';S.draft.kartAcik=+id;scrollTo(0,0)}
 else if(a==='kartac'){delete S.draft.iptal;S.draft.kartAcik=S.draft.kartAcik===+id?0:+id;scrollTo(0,0)}
-else if(a==='iptal'){if(S.draft.iptal!==+id)S.draft.iptal=+id;else{delete S.draft.iptal;await cagir('iptal_et',{p_id:+id},'İptal edildi')}}
+else if(a==='iptal'){delete S.draft.iptal;await iptalSor(id,IPTAL_MUSTERI)}
 else if(a==='yildiz'){const[s,n]=id.split(':');koy('yildiz'+s,+n)}
 else if(a==='puanla'){if(!val('yildiz'+id))return toast('Önce yıldız seç');await cagir('puan_ver',{p_id:+id,p_yildiz:val('yildiz'+id),p_yorum:val('yorum'+id)},'Teşekkürler')}
 else if(a==='adreskaydet'){if(!String(form().duraklar[+id].adres||'').trim())return toast('Önce adresi yaz');S.draft.adresKaydet=+id;S.draft.adresAc=null}

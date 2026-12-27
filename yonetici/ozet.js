@@ -40,14 +40,17 @@ function ozetPanel(){
 }
 
 // Döküm: tüm işler ya da para hareketleri, Excel'de açılan dosya (.csv)
-const dokumKutu=()=>`<div class="card"><b>Dosya olarak indir</b><span class="mut">Tüm kayıtlar; Excel’de açılır.</span><button class="btn" data-dokum="is">İş listesi</button><button class="btn" data-dokum="para">Para hareketleri</button></div>`;
+// son 30 günün iptalleri, nedenine göre
+function iptalKutu(){const say={};for(const o of S.siparis)if(o.durum==='iptal'&&Date.now()-Date.parse(o.olusturma)<30*864e5){const n=o.iptal_neden||'Belirtilmedi';say[n]=(say[n]||0)+1}
+  const l=Object.entries(say).sort((a,b)=>b[1]-a[1]);return`<div class="card"><h3>İptal nedenleri · 30 gün</h3>${l.map(([n,a])=>row(esc(n),a)).join('')||'<span class="mut">İptal yok.</span>'}</div>`}
+const dokumKutu=()=>iptalKutu()+`<div class="card"><b>Dosya olarak indir</b><span class="mut">Tüm kayıtlar; Excel’de açılır.</span><button class="btn" data-dokum="is">İş listesi</button><button class="btn" data-dokum="para">Para hareketleri</button></div>`;
 const dokumZaman=z=>z?new Date(z).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).replace(',',''):'';
 const dokumKim=id=>S.profil.find(p=>p.id===id)?.ad||'';
 // = + - @ ile başlayan yazı, tabloda formül sayılmasın
 const dokumHucre=v=>{let s=String(v??'');if(typeof v==='string'&&/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
 function dokumSatirlari(tur){
-  if(tur==='is')return[['İş no','Tarih','Durum','Hız','Müşteri','Kurye','Alım ilçesi','Teslim ilçesi','Ücret','Komisyon','Ödeme','Teslim zamanı'],
-    ...S.siparis.map(o=>{const d=duraklar(o);return[o.id,dokumZaman(o.olusturma),DURUM[o.durum]||o.durum,TUR[o.tur]||o.tur,dokumKim(o.musteri),o.kurye_ad||'',d[0]?.ilce||'',d.at(-1)?.ilce||'',o.ucret,o.komisyon,o.veresiye?(o.tahsil_zamani?'İşletme · ödendi':'İşletme · ödenmedi'):'Nakit',dokumZaman(o.teslim_zamani)]})];
+  if(tur==='is')return[['İş no','Tarih','Durum','Hız','Müşteri','Kurye','Alım ilçesi','Teslim ilçesi','Ücret','Komisyon','Ödeme','Teslim zamanı','İptal nedeni'],
+    ...S.siparis.map(o=>{const d=duraklar(o);return[o.id,dokumZaman(o.olusturma),DURUM[o.durum]||o.durum,TUR[o.tur]||o.tur,dokumKim(o.musteri),o.kurye_ad||'',d[0]?.ilce||'',d.at(-1)?.ilce||'',o.ucret,o.komisyon,o.veresiye?(o.tahsil_zamani?'İşletme · ödendi':'İşletme · ödenmedi'):'Nakit',dokumZaman(o.teslim_zamani),o.iptal_neden||'']})];
   const l=[...(S.cari||[]).map(h=>[h.zaman,CARI_AD[h.tur]||h.tur,dokumKim(h.musteri),h.tutar,h.aciklama||'']),
     ...(S.yukleme||[]).map(y=>[y.zaman,y.tutar>0?'Kurye bakiye yükleme':'Kuryeye ödeme / düzeltme',dokumKim(y.kurye),y.tutar,'']),
     ...(S.birakma||[]).filter(b=>b.ceza>0).map(b=>[b.zaman,'İş bırakma cezası',dokumKim(b.kurye),b.ceza,'İş #'+b.siparis_id])];
