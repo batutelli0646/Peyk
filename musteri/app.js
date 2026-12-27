@@ -8,11 +8,9 @@ function taslakOku(){try{const f=JSON.parse(localStorage.getItem(taslakAnahtar()
 function taslakSil(){delete S.draft.f;delete S.draft.acik;S.fiyat=null;S.fiyatlar=null;fiyatAnahtar='';try{localStorage.removeItem(taslakAnahtar())}catch(e){}}
 addEventListener('pagehide',taslakSakla);document.addEventListener('visibilitychange',()=>{if(document.hidden)taslakSakla()});
 const form=()=>{const f=S.draft.f??=taslakOku()||{tur:'standart',arac:'motor',agirlik:2,odeyen:'gonderen',duraklar:[d0(),d0()]};f.duraklar[0].ad??=S.me.ad;f.duraklar[0].tel??=S.me.tel;return f};
-const yuk=f=>({...f,duraklar:f.duraklar.map(d=>({...d,adres:mahEkle(d.mahalle,d.adres)})),agirlik:+f.agirlik||2,deger:+String(f.deger||'').replace(/\D/g,'').slice(0,7)||0,yukleme:f.arac==='araba'&&!!f.yukleme,planli:f.planli?f.planli+':00+03:00':''});
+const yuk=({rota,...f})=>({...f,duraklar:f.duraklar.map(({sira0,...d})=>({...d,adres:mahEkle(d.mahalle,d.adres)})),agirlik:+f.agirlik||2,deger:+String(f.deger||'').replace(/\D/g,'').slice(0,7)||0,yukleme:f.arac==='araba'&&!!f.yukleme,planli:f.planli?f.planli+':00+03:00':''});
 let fiyatAnahtar='',fiyatZaman;
 const seciliFiyat=()=>S.fiyatlar?.bekle?{bekle:true}:S.fiyatlar?.[form().tur]||(S.fiyatlar?.hata?{hata:S.fiyatlar.hata}:null);
-const ekler=f=>[['Köprü',f.kopru],['Güvence',f.guvence],['Bildirim',f.bildirim_ucret]].filter(x=>x[1]).map(([t,v])=>t+' '+tl(v)).join(' · ');
-function fiyatHtml(){const f=seciliFiyat();return f?.bekle?'<span class="mut">Ücret hesaplanıyor…</span>':f?.hata?`<span class="mut">${esc(f.hata)}</span>`:f?`<div class="row"><span class="mut">${f.km} km${f.indirim?' · indirim '+tl(f.indirim):''}</span><span class="big">${tl(f.ucret)}</span></div>${ekler(f)?`<span class="mut">Dahil: ${ekler(f)}</span>`:''}${f.kod_notu?`<span class="mut">${esc(f.kod_notu)}</span>`:''}`:`<span class="mut">${form().tur==='ileri'&&!form().planli?'Gün ve saati seçince ücret görünür.':'İlçeleri seçince ücret görünür.'}</span>`}
 // dört teslimat türünün fiyatı birlikte hesaplanır ki kartlarda yan yana görünsün
 function fiyatla(){if(!S.me)return;const p=yuk(form());const hazir=p.duraklar.every(d=>d.ilce);const k=hazir?JSON.stringify([p.arac,p.agirlik,p.yukleme,p.deger,p.kod,p.planli,p.duraklar.map(d=>[d.ilce,d.lat,d.lon,d.mahalle,d.adres,d.bina])]):'';if(k===fiyatAnahtar)return;fiyatAnahtar=k;clearTimeout(fiyatZaman);
 // seçim değişince eski tutar ekranda kalmasın
@@ -38,7 +36,7 @@ const acik=f.duraklar.findIndex((d,i)=>acikMi(i));if(acik>=0)return adresSayfa(a
 return ust('Yeni<br>gönderi','İstanbul içi',{sag:`<button class="temizle" data-a="temizle">${S.draft.temizOnay?'Silinsin mi? Tekrar dokun':'Formu temizle'}</button>`})+`<main>
 <h2>Ne zaman?</h2>${zamanKartlari()}
 <h2>Nereden nereye?</h2>${f.duraklar.map((d,i)=>durakSatir(d,i,n)).join('')}
-<div class="two">${n<(isletmeli()?51:6)&&f.tur!=='oncelikli'?btn('ekle','+ Adres ekle'):'<span></span>'}${n>3?btn('sirala','Kısa rotaya diz'):n===2?btn('takas','Yerlerini değiştir'):'<span></span>'}</div>
+<div class="two">${n<(isletmeli()?51:6)&&f.tur!=='oncelikli'?btn('ekle','+ Adres ekle'):'<span></span>'}${n===2?btn('takas','Yerlerini değiştir'):'<span></span>'}</div>${n>2?rotaAnahtari(f):''}
 <h2>Ne gönderiyorsun?</h2><div class="cipler">${['Evrak','Koli','Yemek','Hediye','Çiçek','Giyim','Elektronik'].map(t=>`<button class="${f.icerik===t?'on':''}" data-a="icerik" data-id="${t}">${t}</button>`).join('')}</div>${field('f.icerik','İçinde ne var?')}
 ${field('f.deger','Ürünün değeri (₺)','','inputmode="numeric"')}<span class="mut">Güvence bedeli değerin %${String((y.guvence_binde??16)/10).replace('.',',')}’sı. En çok ${tl(y.guvence_ust??20000)} güvenceye alınır; değer yazmazsan güvence olmaz.</span>
 ${secim('arac',[['motor','Motor','20 kg, 40×40×40 cm','box'],...(f.tur==='oncelikli'?[]:[['araba','Araba','200 kg’a kadar','isyeri']])])}${sec('f.agirlik','Ağırlık',(f.arac==='motor'?[2,5,10,15,20]:[20,50,100,200]).map(k=>[k,k+' kg’a kadar']),2)}<button class="yasak-bag" data-a="alt" data-id="yasak">${ikon('yasak')}Gönderilemeyecek ürünler</button>${f.arac==='araba'?onay('f.yukleme','Yükleme / boşaltma gerekiyor'):''}
@@ -104,16 +102,17 @@ return profil()},
 async islem(a,id){
 if(a==='sec'){const[k,v]=id.split(':'),f=form();f[k]=v;if(k==='arac')f.agirlik=v==='motor'?2:20;if(v==='oncelikli')f.duraklar.length=2}
 else if(a==='icerik')form().icerik=id;
+ else if(a==='dokum')S.draft.dokum=!S.draft.dokum;
 else if(a==='gunluk'){S.draft.tekrar=+id;delete S.draft.tsaat}
 else if(a==='gunlukkaydet'){if(!val('tsaat'))return toast('Saat seç');const r=await cagir('tekrar_ekle',{p_siparis:+id,p_saat:val('tsaat')},'Her gün bu saatte açılacak');if(!r.error){delete S.draft.tekrar;delete S.draft.tsaat}}
 else if(a==='gunluksil')await cagir('tekrar_sil',{p_id:+id},'Tekrar durduruldu');
 else if(a==='ekle'){const l=form().duraklar;l.push(d0());durakAc(l.length-1)}
 else if(a==='durakac'){durakAc(+id);scrollTo(0,0)}
-else if(a==='durakkapat')durakAc(+id,false);
+else if(a==='durakkapat'){durakAc(+id,false);rotaDiz()}
 else if(a==='hizmet'){const f=form();f.tur=id;if(id==='oncelikli'){f.duraklar.length=2;f.arac='motor';f.agirlik=2}S.tab='yeni';S.alt='';scrollTo(0,0)}
-else if(a==='sil'){form().duraklar.splice(+id,1);delete S.draft.acik;scrollTo(0,0)}
+else if(a==='sil'){form().duraklar.splice(+id,1);delete S.draft.acik;rotaDiz();scrollTo(0,0)}
 else if(a==='takas'){form().duraklar.reverse();delete S.draft.acik}
-else if(a==='sirala'){sirala();delete S.draft.acik}
+else if(a==='rota'){rotaAcKapa();delete S.draft.acik}
 else if(a==='temizle'){if(!S.draft.temizOnay)S.draft.temizOnay=1;else{delete S.draft.temizOnay;taslakSil()}}
 else if(a==='harita'){const d=form().duraklar[+id];haritaAc(d,+id?'Teslimat adresi':'Alım adresi',r=>{if(!r.ilce){delete r.ilce;delete r.mahalle}else if(!r.mahalle&&r.ilce===d.ilce)delete r.mahalle;Object.assign(d,r);durakAc(+id);taslakSakla();draw(true);fiyatla()})}
 else if(a==='forma'){S.alt='';draw(true)}
@@ -138,8 +137,6 @@ else if(a==='kaydet'){const r=await cagir('profil_guncelle',{p_ad:val('p_ad',S.m
 else if(a==='silme'){if(!S.draft.silOnay)S.draft.silOnay=true;else{delete S.draft.silOnay;await cagir('silme_iste',{},'Hesabın silindi')}}
 else if(a==='basvur'){const i=S.isletme.find(x=>x.kullanici===S.me.id);const r=await cagir('isletme_basvur',{p_unvan:val('i_unvan',i?.unvan||''),p_vergi_no:val('i_no',i?.vergi_no||''),p_daire:val('i_daire',i?.vergi_dairesi||'')},'Başvurun alındı');if(!r.error)delete S.draft.isduzen}
  else if(a==='isduzen'){S.draft.isduzen=1}}};
-// teslimat duraklarını en yakın komşu sırasıyla diz
-function sirala(){const f=form(),yer=d=>d.lat?[+d.lat,+d.lon]:(i=>i?[+i.lat,+i.lon]:null)(S.ilce.find(i=>i.ad===d.ilce));if(f.duraklar.some(d=>!yer(d)))return toast('Önce tüm ilçeleri seç');const kalan=f.duraklar.slice(1),sira=[f.duraklar[0]];while(kalan.length){const a=yer(sira.at(-1)),u=d=>{const b=yer(d);return Math.hypot(b[0]-a[0],(b[1]-a[1])*.75)};kalan.sort((x,y)=>u(x)-u(y));sira.push(kalan.shift())}f.duraklar=sira;toast('Rota sıralandı')}
 
 // alt menüden sekmeye dokununca açık gönderi ve adres sayfası kapanır
 document.addEventListener('click',e=>{if(e.target.closest('[data-tab]')){S.draft.kartAcik=0;S.draft.acik={}}},true);

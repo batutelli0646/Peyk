@@ -91,3 +91,10 @@ main.harita{padding:0;gap:0}
 .kkarsi .marka{font-style:normal;letter-spacing:0}.kkarsi .marka .chip{background:var(--k);color:var(--y);align-self:center}
 .kkarsi h1{margin:18px 0 0;font-size:42px;line-height:1.02;letter-spacing:-1.5px}
 .kkarsi img{width:100%;max-width:340px;margin:auto}
+
+/* İşler: harita sol altta, çevrimiçi anahtarı sağ altta */
+.yuzen{position:fixed;left:0;right:0;bottom:calc(78px + env(safe-area-inset-bottom));max-width:480px;margin:auto;padding:0 14px;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:6}
+.yuzen>*{pointer-events:auto}
+.yuzen .yuvarlak{position:static;width:54px;height:54px;background:#fff;box-shadow:0 4px 16px rgba(18,55,42,.22)}
+.yuzen .anahtar{min-height:54px;border-radius:30px;box-shadow:0 4px 16px rgba(18,55,42,.22)}
+main.is{padding-bottom:150px}

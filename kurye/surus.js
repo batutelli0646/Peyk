@@ -33,13 +33,14 @@ setInterval(()=>{if(document.hidden||!S.me||!surusAnda())return;
 function surusEkran(o){const d=duraklar(o).find(x=>!x.bitis);if(!d)return kuryeAna();
   const ek=[d.bina&&'No '+d.bina,d.kat&&'Kat '+d.kat,d.daire&&'Daire '+d.daire].filter(Boolean).join(' · '),
     tel=String(d.tel||'').replace(/[^\d+]/g,'');
-  return`<section class="sekran"><div class="sbas"><span>${d.sira?'TESLİM':'ALIM'}</span><button data-a="surusbit">Kapat</button>${sayac(o)}</div>
+  return`<section class="sekran"><div class="sbas"><span>${d.sira?'TESLİM':'ALIM'}</span>${sayac(o)}</div>
   <h1>${esc(d.ilce)}</h1><div class="sadres">${esc(d.adres)}${ek?'<br>'+esc(ek):''}${d.talimat?`<small>Not: ${esc(d.talimat)}</small>`:''}</div>
   <div class="skm">${surusKm(o)}</div>
   <div class="stahsil"><span>Tahsil edilecek</span><b>${tl(o.veresiye?0:o.ucret)}</b></div>
   <a class="stus beyaz" href="${yol(d)}" target="_blank" rel="noopener">Yol tarifi</a>
   ${tel?`<a class="stus" href="tel:${esc(tel)}">Müşteriyi ara</a>`:''}
-  <div class="kaydir" role="button" tabindex="0" data-durak="${d.id}" data-varis="${d.varis?1:''}"><i aria-hidden="true">›</i><span>Kaydır: ${d.varis?(d.sira?'teslim et':'paketi al'):'vardım'}</span></div></section>`}
+  <div class="kaydir" role="button" tabindex="0" data-durak="${d.id}" data-varis="${d.varis?1:''}"><i aria-hidden="true">›</i><span>Kaydır: ${d.varis?(d.sira?'teslim et':'paketi al'):'vardım'}</span></div>
+  <button class="skapat" data-a="surusbit" aria-label="Sürüş modunu kapat"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></section>`}
 
 // kaydırarak onay: yanlışlıkla dokunmayla tetiklenmez
 async function surusOnay(k){const o=surusIsi();if(!o)return;
