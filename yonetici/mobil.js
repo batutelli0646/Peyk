@@ -47,7 +47,7 @@ function aramaSonuc(){const q=String(val('ara')).trim().toLocaleLowerCase('tr');
     kisi=S.profil.filter(p=>!p.silindi&&p.rol!=='yonetici'&&(uy(p.ad)||tel(p.tel)));
   const satir=(a,b,hedef)=>`<div class="yap"><div><b>${a}</b><span class="mut">${b}</span></div><button data-a="alt" data-id="${hedef}">Aç</button></div>`;
   return (isler.length?`<b>İşler · ${isler.length}</b>`+isler.slice(0,30).map(o=>satir('#'+o.id+' · '+ilceler(o),DURUM[o.durum]+' · '+tl(o.ucret)+' · '+esc(o.gonderen||duraklar(o)[0]?.ad||''),'is:'+o.id)).join(''):'')
-    +(kisi.length?`<b>Kişiler · ${kisi.length}</b>`+kisi.slice(0,20).map(p=>satir(esc(p.ad),(p.rol==='kurye'?'Kurye':'Müşteri')+' · '+esc(p.tel||'-'),(p.rol==='kurye'?'k:':'m:')+p.id)).join(''):'')
+    +(kisi.length?`<b>Kişiler · ${kisi.length}</b>`+kisi.slice(0,20).map(p=>satir(esc(p.ad),(p.rol==='kurye'?'Kurye':'Müşteri')+' · '+esc(p.tel||'-'),(p.rol==='kurye'?'k:':'mk:')+p.id)).join(''):'')
     ||(PC.matches?bos('Sonuç yok.'):ybos('ara','Sonuç bulunamadı','İş numarasını, adı ya da telefonu kontrol et.',btn('aratemizle','Aramayı temizle',1)))}
 const aramaKutu=()=>field('ara','İş no, isim ya da telefon','','type="search"');
 
@@ -98,6 +98,8 @@ APP.ekran=()=>{if(PC.matches)return masaEkran();
   if(S.alt==='karne')return karneEkran();
   if(S.tab==='duyuru'&&!S.alt)return menuyeDon(duyuruEkran());
   if(S.alt.startsWith('isl:'))return isletmeEkran(S.alt.slice(4));
+  if(S.alt.startsWith('mk:')){const i=S.alt.slice(3);return rBas(esc(S.profil.find(p=>p.id===i)?.ad||'Müşteri'),'musteriler')+`<main>${sonIslem()}${musteriKartIc(i)}</main>`}
+  if(S.alt.startsWith('eks:')){const i=S.alt.slice(4);return rBas('Aylık ekstre','isl:'+i)+`<main>${ekstreIc(i)}</main>`}
   if(S.alt.startsWith('is:'))return isEkran(+S.alt.slice(3));
   if(S.alt)return masaEkran();
   const e={ozet:anaEkran,menu:anaEkran,rakam:rakamEkran,harita:haritaEkran,atama:panoEkran,kurye:kuryeEkran,para:paraEkran}[S.tab];

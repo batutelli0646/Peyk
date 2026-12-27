@@ -45,7 +45,7 @@ function pcArama(){const q=String(val('pcq')).trim().toLocaleLowerCase('tr'),uy=
   const sip=q?S.siparis.filter(o=>String(o.id)===no||uy(o.gonderen)||uy(o.kurye_ad)||duraklar(o).some(d=>uy(d.ad)||uy(d.tel)||uy(d.ilce)||uy(d.adres))).reverse().slice(0,50):[];
   const kisi=q?S.profil.filter(p=>!p.silindi&&p.rol!=='yonetici'&&(uy(p.ad)||uy(p.tel))).slice(0,30):[];
   if(!sip.length&&!kisi.length)return pcBos('ara','Sonuç bulunamadı','İş numarasını, adı ya da telefonu kontrol et.',dg('pcsil','Aramayı temizle','p'));
-  return `${kisi.length?`<h3>Kişiler · ${kisi.length}</h3>${tablo(['Ad','Telefon','Tür',''],kisi.map(p=>[esc(p.ad),esc(p.tel||'-'),p.rol==='kurye'?'Kurye':'Müşteri',ac((p.rol==='kurye'?'k:':'m:')+p.id,'Aç')]),'')}`:''}${sip.length?`<h3>İşler · ${sip.length}</h3>${isTablosu(sip,acSatir)}`:''}`}
+  return `${kisi.length?`<h3>Kişiler · ${kisi.length}</h3>${tablo(['Ad','Telefon','Tür',''],kisi.map(p=>[esc(p.ad),esc(p.tel||'-'),p.rol==='kurye'?'Kurye':'Müşteri',ac((p.rol==='kurye'?'k:':'mk:')+p.id,'Aç')]),'')}`:''}${sip.length?`<h3>İşler · ${sip.length}</h3>${isTablosu(sip,acSatir)}`:''}`}
 
 // 01 · giriş
 const pcGiris=()=>`<div class="pgiris">${logo('#fff','#9ACD32',92)}<h1>peyk</h1><span class="chip">YÖNETİCİ</span><div class="card"><h2>${S.kayit?'Yeni hesap':'Giriş'}</h2>${S.kayit?field('ad','Ad'):''}${field('eposta','E-posta','','type="email" autocomplete="email"')}${field('sifre','Şifre','',`type="password" autocomplete="${S.kayit?'new-password':'current-password'}"`)}${S.hata?`<div class="err">${esc(S.hata)}</div>`:''}<button class="btn p" data-a="giris">${S.kayit?'Kayıt ol':'Giriş yap'}</button></div></div>`;
@@ -61,13 +61,15 @@ function pcEkran(){
   if(a.startsWith('is:'))return pcKabuk(pcIs(+arg),'İş #'+arg,'İş ayrıntısı ve düzeltme','siparisler','genis');
   if(a.startsWith('k:')){const k=S.profil.find(p=>p.id===arg);return pcKabuk(pcKurye(arg),k&&!k.onay?esc(k.ad):'Kurye kartı',k&&!k.onay?(k.arac==='araba'?'Araba':'Motor')+' · '+esc(k.tel||'-')+' · Onay bekliyor':'Kuryeler › '+esc(k?.ad||''),'kurye')}
   if(a.startsWith('isl:')){const i=S.isletme.find(x=>x.kullanici===arg);return pcKabuk(pcCari(arg),esc(i?.unvan||'İşletme'),i?DURUM_ISL[i.durum]+' işletme · Yetkili '+esc(kisiAd(arg)):'','musteri')}
+  if(a.startsWith('mk:'))return pcKabuk(musteriKartIc(arg),esc(kisiAd(arg)),'Müşteri kartı','musteri','dar');
+  if(a.startsWith('eks:'))return pcKabuk(ekstreIc(arg),'Aylık ekstre',esc(S.isletme.find(x=>x.kullanici===arg)?.unvan||''),'musteri','dar');
   if(a.startsWith('m:'))return pcKabuk(indirimEkran(arg).replace(/<header>.*?<\/header>/,''),esc(kisiAd(arg)),'Kişiye özel indirim','musteri','dar');
   if(a.startsWith('s:'))return pcKabuk(pcDestek(),'Destek','Gelen mesajlar','destek');
   if(a==='ara')return pcKabuk(pcArama(),'Arama',esc(val('pcq')),'');
   if(a==='gecmis')return pcKabuk(pcGecmis(),'Canlı akış','Olanlar ve yaptığın işlemler','gecmis');
   if(a==='gizlilik')return pcKabuk(pcGizlilik(),'Gizlilik ve veri güvenliği','Taslak metin · yönetici panelini kullananlar için','gizlilik');
   if(a)S.alt='';
-  const s={ozet:[pcOzet,'Operasyon özeti'],siparisler:[pcPano,'İş panosu','Satıra tıkla, sağda açılır'],atama:[pcYeni,'Yeni iş'],operasyon:[pcHarita,'Harita','Canlı kurye konumları'],kurye:[pcKuryeler,'Kurye çizelgesi','Kim, ne zaman, hangi işte'],karne:[()=>`<div class="suz"><button data-tab="kurye">← Kuryeler</button></div>${pcKarne()}`,'Kurye karnesi','Teslime göre sıralı'],
+  const s={ozet:[pcOzet,'Operasyon özeti'],siparisler:[pcPano,'İş panosu','Satıra tıkla, sağda açılır'],atama:[pcYeni,'Yeni iş'],operasyon:[pcHarita,'Harita','Canlı kurye konumları'],kurye:[pcKuryeler,'Kurye çizelgesi','Kim, ne zaman, hangi işte'],karne:[()=>`<div class="suz"><button data-tab="kurye">← Kuryeler</button></div>${pcKarne()}`,'Kurye raporu','Sana kazandırdığına göre sıralı'],
     musteri:[pcMusteri,'Müşteriler'],komisyon:[pcPara,'Para ve cari'],destek:[pcDestek,'Destek','Gelen mesajlar'],duyuru:[pcDuyuru,'Duyurular','Mesaj ve üst bant'],ayar:[pcAyar,'Fiyat ayarları','Örnek: 10 km, aynı yaka'],rapor:[pcRapor,'Rapor','Rakamlarla']}[S.tab];
   if(!s){S.tab='ozet';return pcEkran()}
   return pcKabuk((S.tab==='ozet'&&sonIslem()?`<div class="serit">${sonIslem()}</div>`:'')+s[0](),s[1],s[2]||'',S.tab==='atama'?'siparisler':S.tab==='karne'?'kurye':S.tab,S.tab==='operasyon'?'genis':'')}

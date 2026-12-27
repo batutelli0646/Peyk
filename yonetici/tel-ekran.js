@@ -9,13 +9,6 @@ panoEkran=function(){const s=S.draft.pano||'bekliyor',l=S.siparis.slice().revers
   const kart=o=>{const bek=o.durum==='bekliyor',dk=Math.max(0,gecikme(o));return `<div class="card isk-y"><div class="row">${turCip(o)}<span class="mut">#${o.id}</span><span class="${bek&&dk>15?'err':'mut'}">${bek?dk+' dk':DURUM[o.durum]}</span></div><b>${ilceler(o)}</b>${o.kurye&&o.kurye_ad?`<span class="mut">${esc(o.kurye_ad)}</span>`:''}<div class="row"><b class="big2">${tl(o.ucret)}</b><span class="tuslar">${bek?`<button class="ata" data-a="enyakin" data-id="${o.id}">${S.draft.yakin===o.id?'Emin misin?':'Ata'}</button>`:''}<button data-a="alt" data-id="is:${o.id}">Ayrıntı</button></span></div></div>`};
   return `<header><div><h1>İş panosu</h1></div><button class="arti" data-a="alt" data-id="yeni" aria-label="Yeni iş">+</button></header><main>${sonIslem()}<div class="sutunsec">${PANO.map(([k,t,f])=>`<button class="${k===s?'on':''}" data-a="pano" data-id="${k}">${t} <small>${l.filter(f).length}</small></button>`).join('')}</div>${liste.slice(0,n).map(kart).join('')||(s==='bekliyor'?ybos('koli','Bekleyen iş yok','Bütün işler bir kuryede. Telefonla iş gelirse buradan açabilirsin.',btn('alt','Yeni iş',1,'yeni')):bos('İş yok.'))}${liste.length>n?btn('dahafazla','Daha fazla'):''}</main>`};
 
-// kurye karnesi: üç büyük sayı
-const karnePc=karneEkran;
-karneEkran=function(){if(PC.matches)return karnePc();
-  const l=kuryeHepsi().filter(k=>k.onay).map(k=>{const t=S.siparis.filter(o=>o.kurye===k.id&&o.durum==='teslim'),p=(S.puan||[]).filter(x=>x.kurye===k.id);
-    return{k,teslim:t.length,ay:t.filter(o=>gunu(o.teslim_zamani||o.olusturma).slice(0,7)===gunu(Date.now()).slice(0,7)).length,gec:t.filter(gecKaldi).length,puan:p.length?p.reduce((x,y)=>x+y.yildiz,0)/p.length:0,oy:p.length,birak:(S.birakma||[]).filter(b=>b.kurye===k.id).length}}).sort((a,b)=>b.teslim-a.teslim);
-  const sorunlu=x=>(x.oy&&x.puan<3.5)||(x.teslim>=5&&x.gec/x.teslim>.2)||x.birak>=3,say=(v,a)=>`<span><b>${v}</b><small>${a}</small></span>`;
-  return geriBas('Kurye karnesi','Teslime göre sıralı')+`<main>${l.map(x=>`<div class="card"><div class="row"><b>${esc(x.k.ad)}</b><span>${sorunlu(x)?chip('Dikkat',1):''} ${x.oy?'★ '+x.puan.toFixed(1)+' ('+x.oy+')':''}</span></div><div class="uc-say">${say(x.teslim,'teslim · bu ay '+x.ay)}${say(x.gec,'geç')}${say(x.birak,'bırakma')}</div>${btn('alt','Kurye kartını aç',0,'k:'+x.k.id)}</div>`).join('')||ybos('karne','Karne henüz boş','Onaylı kuryeler teslimat yaptıkça puanları burada oluşur.')}</main>`};
 
 // kurye sayfası: onaylı kurye kartı ya da bekleyen başvuru
 function kuryeSayfa(id){const k=S.profil.find(p=>p.id===id);if(!k)return geriBas('Kurye','')+`<main>${bos('Kurye bulunamadı.')}</main>`;

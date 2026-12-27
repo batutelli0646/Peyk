@@ -1,4 +1,4 @@
-// Duyurular (üst şerit, mesaj, zamanlama, şablonlar) ve kurye karnesi
+// Duyurular (üst şerit, mesaj, zamanlama, şablonlar) ve geç teslim hesabı
 const UYG_AD={musteri:'Müşteri uygulaması',kurye:'Kurye uygulaması'};
 // uygulamanın renklerine uyan 12 hazır ikili: [ad, arka plan, yazı]
 const RENKLER=[['Fıstık','#9ACD32','#12372A'],['Koyu yeşil','#12372A','#F4F4F0'],['Gece fıstık','#12372A','#9ACD32'],['Açık fıstık','#DDF0B5','#12372A'],['Krem','#E8EBDD','#12372A'],['Yaprak','#3F7D12','#FFFFFF'],
@@ -42,7 +42,4 @@ async function yayinIslem(a,id){const u=dUyg();
 // kurye karnesi: geç = acil 60 dk, diğerleri 3 saat (aynı gün 18:00) aşıldıysa
 function gecKaldi(o){if(!o.teslim_zamani)return false;const t=Date.parse(o.teslim_zamani),b=Date.parse(o.planli||o.olusturma);
   if(o.tur==='aynigun')return t>Date.parse(gunu(o.planli||o.olusturma)+'T18:00:00+03:00');return t-b>(o.tur==='oncelikli'?60:180)*60000}
-function karneEkran(){const l=S.profil.filter(p=>p.rol==='kurye'&&!p.silindi&&p.onay).map(k=>{const t=S.siparis.filter(o=>o.kurye===k.id&&o.durum==='teslim'),p=(S.puan||[]).filter(x=>x.kurye===k.id);
-    return{k,teslim:t.length,ay:t.filter(o=>gunu(o.teslim_zamani||o.olusturma).slice(0,7)===gunu(Date.now()).slice(0,7)).length,gec:t.filter(gecKaldi).length,puan:p.length?p.reduce((x,y)=>x+y.yildiz,0)/p.length:0,oy:p.length,birak:(S.birakma||[]).filter(b=>b.kurye===k.id).length}}).sort((a,b)=>b.teslim-a.teslim);
-  const sorunlu=x=>(x.oy&&x.puan<3.5)||(x.teslim>=5&&x.gec/x.teslim>.2)||x.birak>=3;
-  return `<header><button class="ikon" data-a="geri" aria-label="Geri">←</button><h1 style="flex:1">Kurye karnesi</h1></header><main>${l.map(x=>`<div class="card"><div class="row"><b>${esc(x.k.ad)}</b>${sorunlu(x)?chip('Dikkat',1):''}</div>${row('Teslim',x.teslim+' · bu ay '+x.ay)}${row('Geç teslim',x.gec)}${row('Puan',x.oy?'★ '+x.puan.toFixed(1)+' ('+x.oy+')':'-')}${row('İş bırakma',x.birak)}${btn('alt','Kurye kartını aç',0,'k:'+x.k.id)}</div>`).join('')||bos('Henüz onaylı kurye yok.')}</main>`}
+function karneEkran(){return geri('Kurye raporu')+`<main>${kuryeRaporIc()}</main>`}

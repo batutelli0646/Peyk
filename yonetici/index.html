@@ -62,6 +62,8 @@ return head('Ayarlar','Fiyat ve indirim')+`<main>${sonIslem()}<div id="ornek" cl
 async islem(a,id){
 if(a==='gerial'){if(S.draft.gerial!==+id)S.draft.gerial=+id;else{delete S.draft.gerial;await cagir('geri_al',{p_islem:+id},'Geri alındı')}return}
 if(a==='donem')S.draft.donem=id;
+if(a==='krdonem')S.draft.kr=id;
+if(a==='eksay')S.draft.eay=id;
 if(a==='mtab')S.draft.mtab=id;
 await yayinIslem(a,id);
 if(a==='engel'){if(S.draft.engel!==id)S.draft.engel=id;else{delete S.draft.engel;const e=!S.profil.find(p=>p.id===id)?.engelli;await cagir('musteri_engelle',{p_id:id,p_engel:e},e?'Müşteri engellendi':'Engel kaldırıldı')}}
@@ -114,6 +116,7 @@ if(a==='ayar'){if([...Object.values(S.draft.a||{}),...Object.values(S.draft.g||{
 <script src="tel-ekran.js"></script>
 <script src="tel-para.js"></script>
 <script src="tel-yeni.js"></script>
+<script src="raporlar.js"></script>
 <script src="../pencere.js"></script>
 <script src="../ortak.js"></script>
 <script>

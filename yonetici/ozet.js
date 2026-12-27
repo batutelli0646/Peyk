@@ -55,7 +55,7 @@ function dokumSatirlari(tur){
     ...(S.yukleme||[]).map(y=>[y.zaman,y.tutar>0?'Kurye bakiye yükleme':'Kuryeye ödeme / düzeltme',dokumKim(y.kurye),y.tutar,'']),
     ...(S.birakma||[]).filter(b=>b.ceza>0).map(b=>[b.zaman,'İş bırakma cezası',dokumKim(b.kurye),b.ceza,'İş #'+b.siparis_id])];
   return[['Tarih','Hareket','Kişi','Tutar','Not'],...l.sort((a,b)=>new Date(a[0])-new Date(b[0])).map(([z,...x])=>[dokumZaman(z),...x])]}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-dokum]');if(!b)return;const tur=b.dataset.dokum,s=dokumSatirlari(tur);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dokum]');if(!b)return;const tur=b.dataset.dokum,r=tur==='kurye'||tur.startsWith('ekstre:')?raporSatirlari(tur):{ad:tur==='is'?'isler':'para',s:dokumSatirlari(tur)},s=r.s;
   if(s.length<2)return toast('İndirilecek kayıt yok');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+s.map(r=>r.map(dokumHucre).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
-  a.download='peyk-'+(tur==='is'?'isler':'para')+'-'+gunu(Date.now())+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)});
+  a.download='peyk-'+r.ad+'-'+gunu(Date.now())+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)});
