@@ -61,14 +61,17 @@ ${o.durum==='iptal'?durumKart(MYOL.x,'Gönderi iptal edildi','Senden ücret alı
 ${o.durum==='teslim'&&o.kurye?`<div class="card orta-kart"><h2>Kuryen nasıldı?</h2>${puanKutu(o)}</div>`:''}
 ${o.kurye_ad&&!k&&o.durum!=='iptal'?`<div class="card kurye-satir"><i>${esc(o.kurye_ad.split(' ').map(x=>x[0]).join('').slice(0,2))}</i><span><b>${esc(o.kurye_ad)}</b><small>${o.arac==='araba'?'Arabalı':'Motorlu'} kurye</small></span>${tel?`<a class="ara-tus" href="tel:${esc(tel)}" aria-label="Kuryeyi ara">${mciz(MYOL.tel)}</a>`:''}</div>`:''}
 <div class="card">${rota(o)}</div>
-<div class="tutar-kutu"><span>${o.durum==='iptal'?'Ücret (alınmadı)':o.veresiye?'Ücret (haftalık hesaba)':'Ücret ('+(o.odeyen==='alici'?'alıcı':'gönderen')+' nakit öder)'}</span><b>${tl(o.ucret)}</b></div>
+<div class="tutar-kutu"><span>${o.durum==='iptal'?'Ücret (alınmadı)':o.veresiye?'Ücret (haftalık hesaba)':'Ücret ('+(o.odeyen==='alici'?'alıcı':'gönderen')+' nakit öder)'}</span><b>${tl(o.ucret)}</b></div>${beklemeNotu(o)}
 ${!bitti&&!k?btn('takip','Kuryenin konumunu gör',1,o.id):''}
 ${bitti?btn('tekrar','Aynısını tekrar gönder',o.durum==='iptal'||!isletmeli(),o.id):''}${tekrarKutu(o)}
 ${o.durum==='alindi'?'<span class="mut">Paket teslim alındı, iptal için destekten yaz.</span>':bitti?'':sor?`${durumKart(MYOL.uyari,'İptal edilsin mi?','Paket alınmadan iptal ücretsiz.','kirmizi')}<button class="btn kirmizi-d" data-a="iptal" data-id="${o.id}">Evet, iptal et</button>`:`<button class="btn sil" data-a="iptal" data-id="${o.id}">İptal et</button>`}</main>`}
 
-const YASAK=['Patlayıcı, yanıcı ve parlayıcı maddeler','Ateşli silah, mühimmat, silah taklidi, kesici aletler','Uyuşturucu, kaçak ve satışı yasak ürünler','Canlı hayvan','Tehlikeli kimyasallar ve biyolojik materyal','Tütün, elektronik sigara ve alkol','Nakit para ve kıymetli maden','Sızdıran veya güvenli paketlenmemiş ürünler'];
+// kurye adresteyken bekleme kuralı, ücret eklendiyse tutarı
+const beklemeNotu=o=>{const b=o.bekleme?row('İçindeki bekleme ücreti',tl(o.bekleme)):'',d=['kabul','alindi'].includes(o.durum)&&duraklar(o).find(x=>x.varis&&!x.bitis);
+  return b+(d?`<span class="mut">Kurye ${d.sira?'teslimat':'alım'} adresinde. 15 dakika ücretsiz bekler, sonrası dakikası ${tl(S.ayar.bekleme_dk??5)}.</span>`:'')};
+const YASAK=['Patlayıcı, yanıcı ve parlayıcı maddeler','Ateşli silah, mühimmat, silah taklidi, kesici aletler','Uyuşturucu, kaçak ve satışı yasak ürünler','Canlı hayvan','Tehlikeli kimyasallar ve biyolojik materyal','Tütün, elektronik sigara ve alkol','Nakit para, döviz, çek, değerli evrak ve kıymetli maden','Sıcaktan bozulan ürünler','Sızdıran veya güvenli paketlenmemiş ürünler'];
 const metin=(t,p,s='',sag='')=>ust(t,s,{geri:'data-a="geri"',sag})+`<main>${p}</main>`;
-const YASAK_SIMGE=['oncelikli','yasak','yasak','user','yasak','yasak','wallet','box'];
+const YASAK_SIMGE=['oncelikli','yasak','yasak','user','yasak','yasak','wallet','yasak','box'];
 const DURUM_IS={bekliyor:'İncelemede',onayli:'Onaylı',red:'Reddedildi'};
 function isletmeEkran(){const isl=S.isletme.find(i=>i.kullanici===S.me.id),onayli=isl?.durum==='onayli',red=isl?.durum==='red';
 const borc=benim().filter(o=>o.veresiye&&o.durum==='teslim'&&!o.tahsil_zamani).reduce((t,o)=>t+o.ucret,0);

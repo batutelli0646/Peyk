@@ -14,17 +14,17 @@ function isSatiri(o){const l=noktalar(o),d=l[0],uzak=S.konum&&d?.lat?kmYaz(kusKm
 // 4 · sıradaki adım: sayaç, adım çizgisi, altta tek büyük düğme
 function adimEkran(o){const l=duraklar(o),sira=l.find(d=>!d.bitis);
   const govde=d=>`<span class="aralik">◷ ${aralik(o,d)}</span><div class="two">${tarif(d)}${telLink(d)||'<span></span>'}</div>${field('alan'+d.id,d.sira?'Teslim alanın adı soyadı':'Teslim edenin adı soyadı','','autocomplete="off" autocapitalize="words"')}${S.draft['foto'+d.id]?`<img class="onizleme" src="${S.draft['foto'+d.id]}" alt="Çekilen fotoğraf">`:''}<div class="two">${btn('cek',S.draft['foto'+d.id]?'Yeniden çek':'Fotoğraf çek',0,d.id)}${btn('bitir',d.sira?'Teslimatı tamamla':'Paketi teslim aldım',!!d.varis,d.id)}</div>`;
-  const adim=d=>{const s=d===sira;return `<div class="adim ${d.bitis?'bitti':s?'simdi':''}"><i>${d.bitis?'✓':''}</i><div><b>${d.sira?(d.bitis?'Teslim edildi':'Teslimata git'):(d.bitis?'Paketi aldın':'Alıma git')}</b><span class="${s?'':'mut'}">${esc(tamAdres(d))}${d.ad?' · '+esc(d.ad):''}</span>${d.talimat?`<span class="mut">Not: ${esc(d.talimat)}</span>`:''}${d.bitis?`<span class="mut">${zaman(d.bitis)}</span>${kanit(d)}`:d.varis?`<span class="chip w">Adrestesin: ${zaman(d.varis)}</span>`:''}${s?govde(d):d.bitis?'':`<span class="aralik mut">◷ ${aralik(o,d)}</span>`}</div></div>`};
-  const teslimde=o.durum==='alindi',cez=S.ayar.birakma_ceza??100;
+  const adim=d=>{const s=d===sira;return `<div class="adim ${d.bitis?'bitti':s?'simdi':''}"><i>${d.bitis?'✓':''}</i><div><b>${d.sira?(d.bitis?'Teslim edildi':'Teslimata git'):(d.bitis?'Paketi aldın':'Alıma git')}</b><span class="${s?'':'mut'}">${esc(tamAdres(d))}${d.ad?' · '+esc(d.ad):''}</span>${d.talimat?`<span class="mut">Not: ${esc(d.talimat)}</span>`:''}${d.bitis?`<span class="mut">${zaman(d.bitis)}</span>${kanit(d)}`:d.varis?`<span class="chip w">Adrestesin: ${zaman(d.varis)}</span>${beklemeKutu(o,d)}`:''}${s?govde(d)+ulasTus(d):d.bitis?'':`<span class="aralik mut">◷ ${aralik(o,d)}</span>`}</div></div>`};
+  const teslimde=o.durum==='alindi';
   return ust(teslimde?'Teslim et.':'İş #'+o.id,(teslimde?'İş #'+o.id+' · ':'')+turBilgi(o.tur)[0]+' · '+(o.arac==='araba'?'Araba':'Motor'),{geri:aktifler().length>1?'data-a="isliste"':'data-a="sekme" data-id="bekleyen"',sag:turRozet(o.tur)})+`<main class="is">
   <div class="kalan-kutu"><div><span class="mut">Teslime kalan</span>${sayac(o)}</div><div><b>${tl(net(o))}</b><span class="mut">sana kalan</span></div></div>
   <div class="tahsil-kutu">${tahsil(o)}</div>
   <div class="two">${btn('surus','Sürüş modu')}${btn('adimharita','Haritada gör')}</div>
   <div class="card">${l.map(adim).join('')}</div>
   <details class="card" data-b="ayr:${o.id}" ${S.draft.ac?.['ayr:'+o.id]?'open':''}><summary><b>Ücret, paket ve iş işlemleri</b></summary>${mesafeSatiri(o)}<span class="mut">${paket(o)}</span>${ucretler(o)}</details>
-  ${teslimde?`<button class="btn sil" data-a="ulasamadim" data-id="${o.id}">Alıcıya ulaşamadım, desteğe yaz</button>`:o.durum==='kabul'?`<button class="btn sil" data-a="birak" data-id="${o.id}">${S.draft.birak===o.id?(cez?tl(cez)+' ceza kesilecek. ':'')+'Onaylamak için tekrar dokun':cez?'İşi bırak ('+tl(cez)+' ceza)':'İşi bırak'}</button>`:''}
+  ${birakTus(o)}
   <span class="mut">Müşteri seni haritada görebilsin diye uygulama açık kalsın.</span>
-  <div class="dip sabit"><span class="mut">${sonYazi(o)}</span>${sira&&!sira.varis?`<button class="btn yesil" data-a="vardim" data-id="${sira.id}">Adrese vardım</button>`:''}</div></main>`}
+  <div class="dip sabit"><span class="mut">${sonYazi(o)}</span>${sira&&!sira.varis?`<button class="btn yesil" data-a="vardim" data-id="${sira.id}">Adrese geldim</button>`:''}</div></main>`}
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset?.b){(S.draft.ac||={})[d.dataset.b]=d.open}},true);
 
 // 6 · rota: tüm aktif işlerin kalan durakları; bir işin durakları kendi sırasını korur

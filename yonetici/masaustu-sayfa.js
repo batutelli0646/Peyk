@@ -10,6 +10,7 @@ function pcIs(id){const o=S.siparis.find(x=>x.id===id);if(!o)return bos('İş bu
   <div class="sutun"><div id="cyer" class="buyuk-harita"></div><span class="mut">Haritada kurye konumları görünür; kurye uygulaması açıkken güncellenir.</span></div>
   <div class="sutun kayar"><div class="card"><div class="row"><b class="buyuk">#${o.id}</b>${durumCip(o)}</div><span class="mut">${zaman(o.olusturma)} · ${ozet(o)}</span>${o.durum==='iptal'?row('İptal nedeni',esc(o.iptal_neden||'Belirtilmedi')):''}${noktaHtml(d)}
     ${row('Müşteri',esc(kisiAd(o.musteri)))}${row('Müşteri öder',tl(o.ucret))}${row('Komisyon',bakiyeYaz(o.komisyon))}${row('Kuryeye kalan',tl(o.ucret-o.komisyon))}${o.teslim_zamani?row('Teslim',zaman(o.teslim_zamani)):''}</div>
+  ${olayKart(o)}
   <div class="card"><div class="uclu">${telBag(d[0]?.tel,'Göndereni ara','btn')}${d.length>2?d.slice(1).map((x,i)=>telBag(x.tel,'Alıcı '+(i+1)+' ara','btn')).join(''):telBag(d[1]?.tel,'Alıcıyı ara','btn')}${kurye?telBag(kurye.tel,'Kuryeyi ara','btn'):''}</div></div>
   <div class="card"><div class="row"><div><b>${esc(o.kurye&&o.kurye_ad||'Kurye atanmadı')}</b><span class="mut">${kurye?(kurye.arac==='araba'?'Araba':'Motor')+(kurye.tel?' · '+esc(kurye.tel):''):'Havuzda bekliyor'}</span></div>${gorduCip(o)}</div>
     ${acik?dg('iskurye',kurye?'Kuryeyi değiştir':'Kurye seç','',id):''}${o.kurye?ac('s:'+o.kurye,'Kuryeye mesaj','btn'):o.musteri?ac('s:'+o.musteri,'Müşteriye mesaj','btn'):''}

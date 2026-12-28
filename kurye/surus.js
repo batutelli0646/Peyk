@@ -39,7 +39,8 @@ function surusEkran(o){const d=duraklar(o).find(x=>!x.bitis);if(!d)return kuryeA
   <div class="stahsil"><span>Tahsil edilecek</span><b>${tl(o.veresiye?0:o.ucret)}</b></div>
   <a class="stus beyaz" href="${yol(d)}" target="_blank" rel="noopener">Yol tarifi</a>
   ${tel?`<a class="stus" href="tel:${esc(tel)}">Müşteriyi ara</a>`:''}
-  <div class="kaydir" role="button" tabindex="0" data-durak="${d.id}" data-varis="${d.varis?1:''}"><i aria-hidden="true">›</i><span>Kaydır: ${d.varis?(d.sira?'teslim et':'paketi al'):'vardım'}</span></div>
+  <div class="kaydir" role="button" tabindex="0" data-durak="${d.id}" data-varis="${d.varis?1:''}"><i aria-hidden="true">›</i><span>Kaydır: ${d.varis?(d.sira?'teslim et':'paketi al'):'adrese geldim'}</span></div>
+  ${beklemeKutu(o,d)}
   <button class="skapat" data-a="surusbit" aria-label="Sürüş modunu kapat"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></section>`}
 
 // kaydırarak onay: yanlışlıkla dokunmayla tetiklenmez

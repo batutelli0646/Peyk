@@ -24,7 +24,7 @@ function raporVeri(){const tur=S.draft.kr||'ay',bugun=gunu(Date.now()),
   const l=S.profil.filter(p=>p.rol==='kurye'&&!p.silindi&&p.onay).map(k=>{const t=S.siparis.filter(o=>o.kurye===k.id&&o.durum==='teslim'&&teslimGunu(o)>=bas),p=(S.puan||[]).filter(x=>x.kurye===k.id),gunler={};
     for(const o of t){const g=gunler[teslimGunu(o)]??={is:0,ciro:0,kom:0};g.is++;g.ciro+=o.ucret;g.kom+=o.komisyon}
     return{k,teslim:t.length,ciro:topla(t,o=>o.ucret),kom:topla(t,o=>o.komisyon),gec:t.filter(gecKaldi).length,puan:p.length?topla(p,y=>y.yildiz)/p.length:0,oy:p.length,
-      birak:(S.birakma||[]).filter(b=>b.kurye===k.id&&gunu(b.zaman)>=bas).length,gunler:Object.entries(gunler).sort((a,b)=>b[0].localeCompare(a[0]))}}).sort((a,b)=>b.kom-a.kom||b.teslim-a.teslim);
+      birak:(S.birakma||[]).filter(b=>b.kurye===k.id&&b.karar!=='cezasiz'&&gunu(b.zaman)>=bas).length,gunler:Object.entries(gunler).sort((a,b)=>b[0].localeCompare(a[0]))}}).sort((a,b)=>b.kom-a.kom||b.teslim-a.teslim);
   return{tur,l}}
 const rGun=g=>new Date(g+'T12:00:00+03:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'short'});
 const sorunlu=x=>(x.oy&&x.puan<3.5)||(x.teslim>=5&&x.gec/x.teslim>.2)||x.birak>=3;

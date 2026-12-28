@@ -1,7 +1,7 @@
 let gorulen,onceAktif,konumDenendi=false,kanitSahibi;
 // teslim alanın adı ve fotoğrafı iş tamamlanana kadar telefonda saklanır
 const kanitAnahtar=()=>'peyk-kanit:'+S.me.id;
-function kanitSakla(){try{localStorage.setItem(kanitAnahtar(),JSON.stringify(Object.fromEntries(Object.entries(S.draft).filter(([k])=>/^(alan|foto)\d+$/.test(k)))))}catch(e){}}
+function kanitSakla(){try{localStorage.setItem(kanitAnahtar(),JSON.stringify(Object.fromEntries(Object.entries(S.draft).filter(([k])=>/^(alan|foto|fotob|bnot|bneden)\d+$/.test(k)))))}catch(e){}}
 function kanitOku(){if(!S.me||kanitSahibi===S.me.id)return;kanitSahibi=S.me.id;try{Object.assign(S.draft,JSON.parse(localStorage.getItem(kanitAnahtar()))||{})}catch(e){}}
 function konumAl(){navigator.geolocation?.getCurrentPosition(p=>{S.konum={lat:p.coords.latitude,lon:p.coords.longitude};draw()},()=>{},{maximumAge:60000,timeout:10000})}
 setInterval(()=>{if(!document.hidden&&S.konum)konumAl()},60000);
@@ -37,6 +37,7 @@ sonra(){gorduBildir();haritaTak();panelSonra();const sm=surusAnda();document.bod
 degisti(){if(S.me)kanitSakla()},
 ekran(){kanitOku();S.sekme??='bekleyen';const a=S.alt;
   if(a.startsWith('is:'))return ayrinti(+a.slice(3));
+  if(a.startsWith('birak:'))return birakEkran(+a.slice(6));
   if(a==='destek'||a==='mesajlar')return destekEkran();
   if(a==='istatistik')return istatistik();
   if(a==='cuzdan')return cuzdan();
@@ -63,7 +64,7 @@ async islem(a,id){
   else if(a==='anagit'){S.alt='';if(id==='bekleyen'||id==='aktif'){S.tab='isler';S.sekme=id;S.harita=false}else S.tab=id;scrollTo(0,0)}
   else if(a==='musait'){const acik=!S.me.musait;await cagir('musaitlik',{p:acik},acik?'Çevrimiçisin':'Çevrimdışısın');if(acik)konumAl()}
   else if(a==='basvur'){const r=await cagir('basvur',{p_id:+id},'İş senin');if(!r.error){S.adimHarita=false;S.isAcik=+id;S.panelKucuk=false;S.sekme='aktif';S.alt='';S.harita=false;S.secili=0}else await yukle()}
-  else if(a==='birak'){if(S.draft.birak!==+id)S.draft.birak=+id;else{delete S.draft.birak;await cagir('birak',{p_id:+id},'İş bırakıldı')}}
+  else if(['birakac','bneden','birak','ulasamiyorum'].includes(a))await olayIslem(a,id);
   else if(a==='vardim')await cagir('vardim',{p_durak:+id});
   else if(a==='cek')fotoCek(id);
   else if(a==='bitir'){const r=await cagir('durak_tamamla',{p_durak:+id,p_ad:String(val('alan'+id)),p_foto:S.draft['foto'+id]||''},'Kaydedildi');if(!r.error){delete S.draft['alan'+id];delete S.draft['foto'+id];kanitSakla()}}
@@ -71,6 +72,5 @@ async islem(a,id){
   else if(a==='bilgikaydet'){const eski=S.bilgi.find(x=>x.kullanici===S.me.id)||{};const r=await cagir('kurye_bilgi_kaydet',{p:{...eski,...S.draft.b}},'Kaydedildi');if(!r.error)delete S.draft.b}
   else if(a==='adressec')haritaAc({},'Adresin',r=>{koy('b.adres',[r.mahalle&&r.mahalle+' Mah.',r.adres,r.bina&&'No '+r.bina,r.kat&&'Kat '+r.kat,r.daire&&'Daire '+r.daire,r.ilce&&r.ilce+'/İstanbul'].filter(Boolean).join(', '));draw(true)});
   else if(a==='belgesec')belgeSec(id);
-  else if(a==='ulasamadim'){S.draft.mesaj='Gönderi #'+id+': alıcıya ulaşamadım.';S.alt='mesajlar';scrollTo(0,0)}
   else if(a==='hesapsil'){if(!S.draft.silOnay)S.draft.silOnay=true;else{delete S.draft.silOnay;await cagir('silme_iste',{},'Hesabın silindi')}}
   else if(a==='aracsec')await cagir('kurye_arac_sec',{p_arac:id},'Kaydedildi')}};

@@ -1,0 +1,33 @@
+// İş sırasında olanlar: adrese geldikten sonra bekleme süresi, "Ulaşamıyorum", nedeniyle işi bırakma
+const beklemeBas=(o,d)=>Math.max(Date.parse(d.varis),d.sira===0&&o.planli?Date.parse(o.planli):0);
+const beklemeHesap=bas=>{const sn=Math.max(0,Math.floor((Date.now()-bas)/1000)),a=S.ayar,bos=a.bekleme_ucretsiz??15,dk=Math.min(a.bekleme_azami??15,Math.max(0,Math.floor(sn/60)-bos));
+  return{sn,ek:dk*(a.bekleme_dk??5),kalan:Math.max(0,bos*60-sn)}};
+const dkYaz=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const beklemeYazi=(bas,tahsilat)=>{const h=beklemeHesap(bas);
+  return`Bekleme <b>${dkYaz(h.sn)}</b> · ${h.ek?'ücret <b>+'+tl(h.ek)+'</b>'+(tahsilat===''?'':' · tamamlayınca tahsil edilecek <b>'+tl(+tahsilat+h.ek)+'</b>'):h.kalan?dkYaz(h.kalan)+' sonra ücret başlar':'ücret başlamak üzere'}`};
+const beklemeKutu=(o,d)=>{if(!d.varis||d.bitis)return'';const t=o.veresiye?'':o.ucret,b=beklemeBas(o,d);return`<div class="bekle-sure" data-bekle="${b}" data-tahsil="${t}">${beklemeYazi(b,t)}</div>`};
+setInterval(()=>{if(!document.hidden)for(const e of document.querySelectorAll('[data-bekle]'))e.innerHTML=beklemeYazi(+e.dataset.bekle,e.dataset.tahsil)},1000);
+const ulasTus=d=>d?`<button class="btn" data-a="ulasamiyorum" data-id="${d.id}">${d.sira?'Alıcıya':'Göndericiye'} ulaşamıyorum</button>`:'';
+const birakTus=o=>o.durum==='kabul'?`<button class="btn sil" data-a="birakac" data-id="${o.id}">İşi bırak</button>`:'';
+
+const NEDEN={ariza:'Arıza',kaza:'Kaza',diger:'Diğer'};
+function birakEkran(id){const o=S.siparis.find(x=>x.id===id&&x.kurye===S.me.id),geri={geri:'data-a="geri"'};
+  if(!o||o.durum!=='kabul')return ust('İşi bırak','',geri)+`<main>${bosDurum('iptal','Bu iş bırakılamaz','Paket alındıktan sonra iş bırakılamaz; sorun varsa destekten yaz.')}</main>`;
+  const n=S.draft['bneden'+id],c=S.ayar.birakma_ceza??100,kanitli=n==='ariza'||n==='kaza',foto=S.draft['fotob'+id];
+  return ust('İşi bırak','İş #'+id,geri)+`<main class="is"><div class="card"><b>Neden bırakıyorsun?</b><div class="cipler">${Object.entries(NEDEN).map(([k,t])=>`<button class="${n===k?'on':''}" data-a="bneden" data-id="${id}:${k}" aria-pressed="${n===k}">${t}</button>`).join('')}</div>
+  ${kanitli?`<span class="mut">Önce kendini güvene al. Fotoğraf ekle ve kısaca yaz. Yönetici onaylarsa ${c?tl(c)+' ceza kesilmez':'kayıt kapanır'}.</span>${field('bnot'+id,'Ne oldu?','','maxlength="300"')}${foto?`<img class="onizleme" src="${foto}" alt="Çekilen fotoğraf">`:''}${btn('cek',foto?'Fotoğrafı yeniden çek':'Fotoğraf çek',0,'b'+id)}`:n?`<span class="${c?'err':'mut'}">${c?'Bakiyenden '+tl(c)+' ceza düşer.':'Ceza kesilmez.'}</span>`:''}</div>
+  ${n?`<button class="btn sil" data-a="birak" data-id="${id}">${S.draft.birak===id?'Onaylamak için tekrar dokun':'İşi bırak'}</button>`:''}</main>`}
+
+async function olayIslem(a,id){
+  if(a==='birakac'){S.alt='birak:'+id;delete S.draft.birak;scrollTo(0,0)}
+  else if(a==='bneden'){const[no,k]=id.split(':');S.draft['bneden'+no]=k;delete S.draft.birak;kanitSakla()}
+  else if(a==='birak'){const n=S.draft['bneden'+id],not=String(val('bnot'+id)).trim(),foto=S.draft['fotob'+id]||'';
+    if(n!=='diger'&&not.length<5)return toast('Kısaca ne olduğunu yaz');
+    if(n!=='diger'&&!foto)return toast('Fotoğraf ekle');
+    if(S.draft.birak!==+id){S.draft.birak=+id;return}
+    delete S.draft.birak;
+    const r=await cagir('birak',{p_id:+id,p_neden:n,p_aciklama:n==='diger'?'':not,p_foto:n==='diger'?'':foto},n==='diger'?'İş bırakıldı':'İş bırakıldı, yönetici bakacak');
+    if(!r.error){for(const k of['bneden','bnot','fotob'])delete S.draft[k+id];kanitSakla();S.alt='';draw(true)}}
+  else if(a==='ulasamiyorum'){const o=S.siparis.find(x=>duraklar(x).some(d=>d.id===+id)),d=o&&duraklar(o).find(x=>x.id===+id);if(!d)return;
+    const r=await cagir('ulasilamadi',{p_durak:+id},'Yöneticiye bildirildi');if(r.error)return;
+    S.draft.mesaj='Gönderi #'+o.id+': '+(d.sira?'alıcıya':'göndericiye')+' ulaşamıyorum.';S.alt='mesajlar';scrollTo(0,0)}}

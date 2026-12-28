@@ -135,3 +135,5 @@
 .fiyat-ac i{font-style:normal;font-size:20px;color:#C5E38A}
 .dokum{display:flex;flex-direction:column;gap:6px;padding-bottom:8px;margin-bottom:6px;border-bottom:1px solid #ffffff2e;font-size:14px}
 .dokum .row span{color:#C5E38A}
+
+.sure-notu{display:block;font-size:13px;opacity:.75;text-align:center}

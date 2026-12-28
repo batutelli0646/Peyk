@@ -1,4 +1,5 @@
 // Ana sayfa, ortak sayfa başlığı, gönderi formundaki adres ve zaman kartları
+const SURE_NOTU='<span class="sure-notu">Süreler tahminidir, trafik ve havaya göre değişebilir.</span>';
 const HIZMET=[['oncelikli','Acil · 60 dakika','Kurye yalnız senin gönderinle ilgilenir, 60 dakikada teslim eder. Yalnız motor.'],['standart','3 saat içinde','Yakındaki bir kurye paketini alır, aldıktan sonra 3 saat içinde teslim eder.'],['aynigun','Aynı gün','13:00’e kadar ver, 18:00’e kadar teslim edilsin. Daha uygun fiyat.'],['ileri','İleri tarih','Kurye seçtiğin saatte alır.']];
 const SEKIL={standart:'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l3 2M9 2h6',oncelikli:'M13 2L4 14h6l-1 8 9-12h-6z',aynigun:'M2 7h11v9H2zM13 10h4l4 3v3h-8M6 19a2 2 0 1 0 0-.1M17 19a2 2 0 1 0 0-.1',ileri:'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5M12 13v3h3'};
 const simge=(t,b=24)=>`<svg viewBox="0 0 24 24" width="${b}" height="${b}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${SEKIL[t]||I[t]}"/></svg>`;
@@ -20,6 +21,7 @@ function anaEkran(){const acik=benim().filter(o=>!['teslim','iptal'].includes(o.
   return `<header class="mbas"><div class="mbas-ust">${logo('#12372A','#9ACD32',34)}</div><h1>Merhaba<br>${esc(String(S.me.ad||'').split(' ')[0])}.</h1><p class="alt-yazi">Paketi nereden alalım?</p></header><main>
   ${kartlar||'<img class="sehir" src="sehir.svg" alt="">'}${acik.length>1?`<button class="btn" data-tab="liste">Tümünü gör (${acik.length})</button>`:''}
   <div class="hizmetler">${HIZMET.map(([t,ad])=>`<button class="hizmet" data-a="hizmet" data-id="${t}"><i>${simge(t,26)}</i><span><b>${ad}</b><small>${KISA[t]}</small></span><strong>${baslangic(t==='ileri'?'standart':t)}+</strong></button>`).join('')}</div>
+  ${SURE_NOTU}
   ${S.isletme.some(x=>x.kullanici===S.me.id)?'':`<button class="isletme-davet" data-a="isletmeye"><i>${ikon('isyeri')}</i><span><b>İşletmen mi var?</b><small>Nakit uğraşma: ücretler haftalık toplansın.</small></span><em>›</em></button>`}</main>`}
 
 const acikMi=i=>!!S.draft.acik?.[i];
@@ -31,7 +33,7 @@ function durakSatir(d,i,n){const ozet_=[d.adres,d.mahalle,d.ilce].filter(Boolean
 // "Ne zaman?": yana kaydırılan kartlar, seçilenin açıklaması altında
 function zamanKartlari(){const f=form(),y=S.ayar;
   const ek=f.tur==='aynigun'?' %'+(f.arac==='araba'?y.aynigun_indirim_araba??y.aynigun_indirim:y.aynigun_indirim)+' indirimli. 13:00’ten sonra verilirse ertesi gün 18:00’e kadar teslim edilir.':'';
-  return `<div class="zaman" onscroll="S.zx=this.scrollLeft">${HIZMET.filter(([t])=>!(f.arac==='araba'&&t==='oncelikli')).map(([t,ad])=>`<button class="${f.tur===t?'on':''}" data-a="sec" data-id="tur:${t}">${simge(t)}<b>${ad}</b><strong id="fy-${t}">${kartFiyati(t)}</strong></button>`).join('')}</div>${f.tur==='ileri'?field('f.planli','Alım günü ve saati','','type="datetime-local"'):''}<span class="mut zaman-not">${HIZMET.find(h=>h[0]===f.tur)?.[2]||''}${ek}</span>`}
+  return `<div class="zaman" onscroll="S.zx=this.scrollLeft">${HIZMET.filter(([t])=>!(f.arac==='araba'&&t==='oncelikli')).map(([t,ad])=>`<button class="${f.tur===t?'on':''}" data-a="sec" data-id="tur:${t}">${simge(t)}<b>${ad}</b><strong id="fy-${t}">${kartFiyati(t)}</strong></button>`).join('')}</div>${f.tur==='ileri'?field('f.planli','Alım günü ve saati','','type="datetime-local"'):''}<span class="mut zaman-not">${HIZMET.find(h=>h[0]===f.tur)?.[2]||''}${ek}</span>${SURE_NOTU}`}
 // adresler girilmeden önce motorun başlangıç fiyatı görünür
 const kartFiyati=t=>S.fiyatlar?.[t]?.ucret!=null?tl(S.fiyatlar[t].ucret):form().arac==='araba'&&t!=='oncelikli'?'':baslangic(t==='ileri'?'standart':t)+'+';
 // yeniden çizimde kaydırma yeri korunur, seçili kart görünür kalır

@@ -22,3 +22,5 @@ details.card{display:block}details.card>summary{cursor:pointer;min-height:28px}d
 .haftalik{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:90px;margin-top:6px}.haftalik div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;font-size:11px;min-height:0}.haftalik i{display:block;width:100%;min-height:3px;max-height:70px;border-radius:6px;background:#9ACD3288}.haftalik .bugun i{background:#9ACD32}
 .hareket{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #E3E6E1;padding:6px 0;flex-shrink:0}.hareket div{display:flex;flex-direction:column;min-width:0}
 .bitenler>summary{background:#fff;border-radius:14px;padding:13px 14px;font-weight:700;cursor:pointer}.bitenler[open]>summary{margin-bottom:10px}
+
+.bekle-sure{font-size:14px;padding:9px 12px;border-radius:12px;background:rgba(154,205,50,.16);font-variant-numeric:tabular-nums}

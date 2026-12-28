@@ -1,9 +1,11 @@
 // Şifresiz kayıt, e-posta bağlantısıyla geri giriş, kullanım şartları ve kişisel veri metni (müşteri ve kurye)
 const kuryeMi=()=>APP.ad==='kurye';
+// sunucudaki sartlar_surumu() ile aynı tarih: metin değişince herkes bir kez daha onaylar
+const SARTLAR_SURUMU='2026-12-28';
 // metinler.js'te olmayan, uygulamanın işleyişine ait kurallar
 const EK={
-musteri:[['Ödeme','Ücreti kuryeye nakit ödersin. Onaylı işletme hesapları haftalık toplu öder. Uygulamada kartla ödeme yoktur.'],['Bildirim ve e-posta','İzin verirsen iş durumunu telefonuna bildiririz. Teslimat bitince gönderi özeti e-posta adresine gider.']],
-kurye:[['İş bırakma cezası','Aldığın işi paketi teslim almadan bırakırsan bakiyenden 100₺ ceza düşer. Paketi teslim aldıktan sonra iş bırakılamaz.'],['Bakiye ve komisyon','Komisyon bakiyenden düşer. Bakiye en fazla eksi 100₺ olabilir.']]};
+musteri:[['Ödeme','Ücreti kuryeye nakit ödersin. Onaylı işletme hesapları haftalık toplu öder. Uygulamada kartla ödeme yoktur.'],['Bekleme ücreti','Kurye her adreste 15 dakika ücretsiz bekler; sonrası dakikası 5₺, en çok 75₺.'],['Bildirim ve e-posta','İzin verirsen iş durumunu telefonuna bildiririz. Teslimat bitince gönderi özeti e-posta adresine gider.']],
+kurye:[['İş bırakma cezası','Aldığın işi paketi teslim almadan bırakırsan bakiyenden 100₺ ceza düşer. Arıza ya da kazayı fotoğrafla bildirirsen ve yönetici onaylarsa ceza kesilmez. Paketi teslim aldıktan sonra iş bırakılamaz.'],['Bekleme ücreti','Adrese gelince “Adrese geldim” de. 15 dakika ücretsiz; sonrası dakikası 5₺, adres başına en çok 75₺. Tamamı sana kalır.'],['Bakiye ve komisyon','Komisyon bakiyenden düşer. Bakiye en fazla eksi 100₺ olabilir.']]};
 const YER=['Verilerin tutulduğu yer','Veriler yurt dışındaki sunucularda (Supabase, Frankfurt) tutulur; harita ve adres işlemleri için Google Haritalar kullanılır.'];
 // üç sekme: iki uygulama aynı işlevi kullanır, yalnız kart görünümü (sartKarti) ve sekme sırası değişir
 let sartKarti=metinKarti;
@@ -26,7 +28,7 @@ function kayitEkran(){
   return`<div class="welcome" style="${APP.zemin||''}">${ic}</div>`}
 const geri_k=t=>`<header><button class="ikon" data-a="k-kapat" aria-label="Geri">←</button><h1 style="flex:1">${t}</h1></header>`;
 // bir kez onay vermemiş hesaplar için
-let sartKapisi=()=>S.sartGor?geri_k('Şartlar ve KVKK')+`<main>${sartMetni()}</main>`:`<div class="welcome"><h1>Devam etmeden önce</h1>${sartOnayKutusu()}${btn('k-onayla','Onayla ve devam et',1)}${btn('cikis','Çıkış yap')}</div>`;
+let sartKapisi=()=>S.sartGor?geri_k('Şartlar ve KVKK')+`<main>${sartMetni()}</main>`:`<div class="welcome"><h1>${S.me?.sartlar?'Sözleşme güncellendi':'Devam etmeden önce'}</h1>${sartOnayKutusu()}${btn('k-onayla','Onayla ve devam et',1)}${btn('cikis','Çıkış yap')}</div>`;
 
 async function kayitIslem(a){
   S.hata='';

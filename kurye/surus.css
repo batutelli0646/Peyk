@@ -21,3 +21,5 @@ body.surus nav .anahtar{display:none}
 .sekran .stus.beyaz{margin-top:auto;background:#fff;color:#0B1F17}
 .kaydir{position:relative;flex-shrink:0;height:92px;box-sizing:border-box;border-radius:99px;background:#1C4433;border:3px solid #9ACD32;display:flex;align-items:center;justify-content:center;padding-left:70px;font-size:28px;font-weight:800;touch-action:none;user-select:none;-webkit-user-select:none}
 .kaydir i{position:absolute;left:6px;top:6px;width:74px;height:74px;border-radius:50%;background:#9ACD32;color:#0B1F17;display:flex;align-items:center;justify-content:center;font-size:48px;font-style:normal;cursor:grab}
+
+.sekran .bekle-sure{text-align:center;color:inherit}

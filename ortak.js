@@ -56,7 +56,7 @@ function draw(zorla){
   if(!S.oturum)h=giris();
   else if(!S.me)h=`<div class="welcome">${S.hata?`<div class="err">${esc(S.hata)}</div>`:'<span>Yükleniyor…</span>'}${btn('cikis','Çıkış yap')}</div>`;
   else if(S.me.silindi)h=`<div class="welcome"><h1>Hesabın silindi</h1><span>Bu hesapla işlem yapılamaz.</span>${btn('cikis','Çıkış yap')}</div>`;
-  else if(!APP.tekGiris&&S.me.sartlar===null)h=sartKapisi();
+  else if(!APP.tekGiris&&(S.me.sartlar===null||S.me.sartlar&&!(S.me.sartlar_surum>=SARTLAR_SURUMU)))h=sartKapisi();
   else{const kapi=APP.kapi&&APP.kapi();h=kapi?`<div class="welcome">${kapi}${btn('yenile','Yeniden kontrol et',1)}${btn('cikis','Çıkış yap')}</div>`:(window.duyuruEkle?duyuruEkle(APP.ekran()):APP.ekran())+nav()}
   if(h===son)return;
   const e=document.activeElement;if(!zorla&&e&&/INPUT|SELECT|TEXTAREA/.test(e.tagName)&&e.type!=='checkbox')return;
@@ -111,7 +111,7 @@ async function oku(tam){
 }
 // Bu işlemlerden sonra yalnız değişenler okunup ekran hemen güncellenir; tam okuma arkadan gelir.
 // İş alma/bırakma gibi görünen kayıtları değiştirenler ve ayar işlemleri tam okumayı bekler.
-const HIZLI=['yeni_gonderi','iptal_et','vardim','durak_tamamla','mesaj_gonder','puan_ver','adres_kaydet','adres_sil','tekrar_ekle','tekrar_sil','musaitlik','belge_yukle','kurye_arac_sec','kurye_bilgi_kaydet'];
+const HIZLI=['ulasilamadi','yeni_gonderi','iptal_et','vardim','durak_tamamla','mesaj_gonder','puan_ver','adres_kaydet','adres_sil','tekrar_ekle','tekrar_sil','musaitlik','belge_yukle','kurye_arac_sec','kurye_bilgi_kaydet'];
 async function cagir(ad,p,ok){const{data,error}=await sb.rpc(ad,p);if(error){toast(cevir(error));return{error}}if(ok)toast(ok);
   const h=HIZLI.includes(ad);await yukle(h?'hizli':true);draw(true);if(h)yukle(true);return{data}}
 
