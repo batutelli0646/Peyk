@@ -111,7 +111,7 @@ async function oku(tam){
 }
 // Bu işlemlerden sonra yalnız değişenler okunup ekran hemen güncellenir; tam okuma arkadan gelir.
 // İş alma/bırakma gibi görünen kayıtları değiştirenler ve ayar işlemleri tam okumayı bekler.
-const HIZLI=['ulasilamadi','yeni_gonderi','iptal_et','vardim','durak_tamamla','mesaj_gonder','puan_ver','adres_kaydet','adres_sil','tekrar_ekle','tekrar_sil','musaitlik','belge_yukle','kurye_arac_sec','kurye_bilgi_kaydet'];
+const HIZLI=['ulasilamadi','vardim_konum','yeni_gonderi','iptal_et','vardim','durak_tamamla','mesaj_gonder','puan_ver','adres_kaydet','adres_sil','tekrar_ekle','tekrar_sil','musaitlik','belge_yukle','kurye_arac_sec','kurye_bilgi_kaydet'];
 async function cagir(ad,p,ok){const{data,error}=await sb.rpc(ad,p);if(error){toast(cevir(error));return{error}}if(ok)toast(ok);
   const h=HIZLI.includes(ad);await yukle(h?'hizli':true);draw(true);if(h)yukle(true);return{data}}
 

@@ -108,7 +108,7 @@ APP.sonra=()=>{masaSonra&&masaSonra();fiyatBak();if(!PC.matches){if(S.tab==='har
 async function konumAlYonetici(){S.konumlar=[];const r=await sb.rpc('yonetici_konumlar');if(!r.error){S.konumlar=r.data;draw()}}
 setInterval(()=>{if(S.me&&!PC.matches&&S.tab==='harita'&&!S.alt&&!document.hidden)konumAlYonetici()},10000);
 APP.islem=async(a,id)=>{
-  if(a==='bkarar'||a==='bfoto')return olayYonet(a,id);
+  if(a==='bkarar'||a==='bfoto'||a==='gelsay')return olayYonet(a,id);
   if(a==='isduzen'||a==='iskurye'){const h=a==='iskurye'?'k'+id:+id;S.draft.duzAc=S.draft.duzAc===h?0:h;if(S.draft.duzAc){draw(true);$('duzalan')?.scrollIntoView({block:'start'})}return}
   if(a==='teslimsay'){if(S.draft.tsay!==+id){S.draft.tsay=+id;return}delete S.draft.tsay;return masaIslem('bitti',id)}
   if(a==='enyakin'){if(S.draft.yakin!==+id){S.draft.yakin=+id;await konumAlYonetici();return}delete S.draft.yakin;const o=S.siparis.find(x=>x.id===+id),k=o&&enYakin(o);

@@ -50,6 +50,7 @@ kurye:()=>[
 ['Aynı anda kaç iş alabilirim?','En fazla 1 acil, 2 tane 3 saatlik ve 5 aynı gün (toplam 8). İleri tarihli işler ayrıca en fazla 9.'],
 ['Acil işi ne zaman alabilirim?','Motokuryeyseniz ve elinizde en fazla 2 iş varsa. Acil iş bitene kadar yalnız gün içi ve ileri tarihli iş alabilirsiniz.'],
 ['Teslim süresi ne zaman başlar?','İşi aldığınız anda: 3 saatlik işte 3 saat, acil işte 60 dakika. Aynı gün işler 18:00’e kadar teslim edilir.'],
+['“Adresten çok uzaktasınız” yazıyorsa?','“Adrese geldim” yalnız adrese yaklaşınca çalışır. Adresteysen ve konum yanlışsa desteğe yaz.'],
 ['Gönderici hazır değilse?','“Adrese geldim” de. 15 dakika ücretsiz beklenir; sonra dakikası 5₺, en çok 75₺. Ulaşamıyorsan “Ulaşamıyorum” düğmesine bas.'],
 ['Paket yazılandan büyük ya da kötü paketlenmişse?','Alma, fotoğrafını destekten gönder.'],
 ['Gecikeceksem?','Destekten hemen bildir.'],

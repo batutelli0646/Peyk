@@ -46,7 +46,8 @@ function surusEkran(o){const d=duraklar(o).find(x=>!x.bitis);if(!d)return kuryeA
 // kaydırarak onay: yanlışlıkla dokunmayla tetiklenmez
 async function surusOnay(k){const o=surusIsi();if(!o)return;
   if(k.dataset.varis){S.tab='isler';S.sekme='aktif';S.isAcik=o.id;S.adimHarita=false;draw(true);scrollTo(0,0);return}
-  navigator.vibrate&&navigator.vibrate(60);await cagir('vardim',{p_durak:+k.dataset.durak})}
+  navigator.vibrate&&navigator.vibrate(60);const r=await geldim(k.dataset.durak);
+  if(r.error&&S.draft.uzak){S.tab='isler';S.sekme='aktif';S.isAcik=o.id;S.adimHarita=false;draw(true);scrollTo(0,0)}}
 let kay=null;
 addEventListener('pointerdown',e=>{const i=e.target.closest?.('.kaydir i');if(!i)return;const k=i.parentElement;
   kay={k,i,x:e.clientX,f:0,son:k.clientWidth-i.offsetWidth-12};i.setPointerCapture?.(e.pointerId)});

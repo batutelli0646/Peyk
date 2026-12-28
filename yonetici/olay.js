@@ -12,6 +12,8 @@ function olayKart(o){const l=duraklar(o),ad=d=>d.sira?'Teslim adresi':'Alım adr
     if(d.ulasilamadi&&!d.bitis)satir.push(`<span class="err">${ad(d)}: kurye ${d.sira?'alıcıya':'göndericiye'} ulaşamıyor (${olaySaat(d.ulasilamadi)})</span>`);
     if(d.varis&&!d.bitis)satir.push(row(ad(d)+' · kurye bekliyor',beklemeSuresi(d)));
     else if(d.varis&&d.bitis)satir.push(row(ad(d)+' · adreste kalma',Math.max(0,Math.round((Date.parse(d.bitis)-Date.parse(d.varis))/60000))+' dk'+(d.bekleme?' · +'+tl(d.bekleme):'')))}
+  const sira=['kabul','alindi'].includes(o.durum)&&l.find(d=>!d.bitis);
+  if(sira&&!sira.varis)satir.push(`<span class="mut">${ad(sira)}: kurye “geldim” demedi. Konum hatası bildirirse buradan işaretle.</span>`+btn('gelsay',S.draft.gelsay===sira.id?'Emin misin?':'Adrese geldi say',0,sira.id));
   if(o.bekleme)satir.push(row('Bekleme ücreti (ücrete dahil, kuryeye)',tl(o.bekleme)));
   const br=(S.birakma||[]).filter(b=>b.siparis_id===o.id).map(b=>{const c=b.ceza_aday,onay=k=>S.draft.bk===b.id+':'+k;
     return `<div class="card"><b>İş bırakıldı · ${NEDEN[b.neden]||'Diğer'}</b><span class="mut">${esc(kuryeAdi(b.kurye))} · ${zaman(b.zaman)}</span>${b.aciklama?`<span>${esc(b.aciklama)}</span>`:''}${b.neden==='ariza'||b.neden==='kaza'?btn('bfoto','Fotoğrafı gör',0,b.id):''}
@@ -20,5 +22,6 @@ function olayKart(o){const l=duraklar(o),ad=d=>d.sira?'Teslim adresi':'Alım adr
 async function olayYonet(a,id){
   if(a==='bfoto'){const{data,error}=await sb.rpc('birakma_foto',{p_id:+id});if(error||!data)return toast('Fotoğraf açılamadı');
     const e=document.createElement('button');e.id='foto';e.setAttribute('aria-label','Kapat');const i=new Image();i.src=data;i.alt='Kuryenin fotoğrafı';e.append(i,'Kapatmak için dokun');e.onclick=ev=>{ev.stopPropagation();e.remove()};document.body.append(e);return}
+  if(a==='gelsay'){if(S.draft.gelsay!==+id){S.draft.gelsay=+id;return}delete S.draft.gelsay;await cagir('yonetici_geldi',{p_durak:+id},'İşaretlendi');return}
   if(S.draft.bk!==id){S.draft.bk=id;return}delete S.draft.bk;const[no,onay]=id.split(':');
   await cagir('birakma_karar',{p_id:+no,p_cezasiz:onay==='1'},onay==='1'?'Onaylandı, ceza kesilmedi':'Ceza kesildi')}
