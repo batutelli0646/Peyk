@@ -66,3 +66,5 @@ button:not(:disabled):active,a.btn:active{scale:.93;transition:none}
 #pencere .vazgec{background:none;color:#55645D}
 
 .nasil{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:7px}
+/* Peyk yazısı: her yerde aynı eğik kalem */
+.pyk{display:inline-block;font-family:Outfit,system-ui,sans-serif!important;font-weight:700!important;font-style:normal!important;letter-spacing:0!important;transform:skewX(-9deg)}

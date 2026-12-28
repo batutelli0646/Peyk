@@ -39,7 +39,7 @@ function cuzdan(){let gun='';
   ${(S.birakma||[]).filter(b=>b.kurye===S.me.id&&b.karar==='bekliyor').map(b=>`<div class="card"><div class="row"><b>Gönderi #${b.siparis_id}</b><span class="mut">Karar bekliyor</span></div><span class="mut">İş bırakma: ${b.neden==='kaza'?'kaza':'arıza'} bildirimin yönetici onayında.</span></div>`).join('')}
   ${l.map(x=>{const t=gunAdi(x.zaman),b=t===gun?'':`<h3 class="gunbas">${t}</h3>`;gun=t;return b+kart(x)}).join('')||bosDurum('wallet','Henüz hareket yok','Yüklemeler ve komisyonlar burada görünür.')}</main>`}
 
-const kimlik=()=>ust('Kimlik','',{geri:'data-a="geri"'})+`<main><div class="koyu-kart kimlik">${logo('#F4F4F0','#9ACD32',46)}<b>peyk</b>${basHarf()}<b>${esc(S.me.ad)}</b><span class="chip">KURYE</span></div><div class="card">${row('Kimlik no',kimNo())}${row('Bölge','İstanbul')}${row('Telefon',esc(S.me.tel||'-'))}${row('Araç',S.me.arac==='araba'?'Araba':'Motor')}</div></main>`;
+const kimlik=()=>ust('Kimlik','',{geri:'data-a="geri"'})+`<main><div class="koyu-kart kimlik">${logo('#F4F4F0','#9ACD32',46)}<b><span class="pyk">Peyk</span></b>${basHarf()}<b>${esc(S.me.ad)}</b><span class="chip">KURYE</span></div><div class="card">${row('Kimlik no',kimNo())}${row('Bölge','İstanbul')}${row('Telefon',esc(S.me.tel||'-'))}${row('Araç',S.me.arac==='araba'?'Araba':'Motor')}</div></main>`;
 
 function ayarEkran(alt){const b=(S.bilgi||[]).find(x=>x.kullanici===S.me.id)||{},bas=(t,s)=>ust(t,s,{geri:'data-a="alt" data-id="ayarlar"'}),kaydet=btn('bilgikaydet','Kaydet',1);
   if(alt==='ayarlar'){const n=BELGELER.filter(([t])=>belgem(t)).length;

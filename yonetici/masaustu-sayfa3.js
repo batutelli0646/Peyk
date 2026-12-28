@@ -48,7 +48,7 @@ function pcArama(){const q=String(val('pcq')).trim().toLocaleLowerCase('tr'),uy=
   return `${kisi.length?`<h3>Kişiler · ${kisi.length}</h3>${tablo(['Ad','Telefon','Tür',''],kisi.map(p=>[esc(p.ad),esc(p.tel||'-'),p.rol==='kurye'?'Kurye':'Müşteri',ac((p.rol==='kurye'?'k:':'mk:')+p.id,'Aç')]),'')}`:''}${sip.length?`<h3>İşler · ${sip.length}</h3>${isTablosu(sip,acSatir)}`:''}`}
 
 // 01 · giriş
-const pcGiris=()=>`<div class="pgiris">${logo('#fff','#9ACD32',92)}<h1>peyk</h1><span class="chip">YÖNETİCİ</span><div class="card"><h2>${S.kayit?'Yeni hesap':'Giriş'}</h2>${S.kayit?field('ad','Ad'):''}${field('eposta','E-posta','','type="email" autocomplete="email"')}${field('sifre','Şifre','',`type="password" autocomplete="${S.kayit?'new-password':'current-password'}"`)}${S.hata?`<div class="err">${esc(S.hata)}</div>`:''}<button class="btn p" data-a="giris">${S.kayit?'Kayıt ol':'Giriş yap'}</button></div></div>`;
+const pcGiris=()=>`<div class="pgiris">${logo('#fff','#9ACD32',92)}<h1><span class="pyk">Peyk</span></h1><span class="chip">YÖNETİCİ</span><div class="card"><h2>${S.kayit?'Yeni hesap':'Giriş'}</h2>${S.kayit?field('ad','Ad'):''}${field('eposta','E-posta','','type="email" autocomplete="email"')}${field('sifre','Şifre','',`type="password" autocomplete="${S.kayit?'new-password':'current-password'}"`)}${S.hata?`<div class="err">${esc(S.hata)}</div>`:''}<button class="btn p" data-a="giris">${S.kayit?'Kayıt ol':'Giriş yap'}</button></div></div>`;
 
 // yönlendirme
 function pcEkran(){

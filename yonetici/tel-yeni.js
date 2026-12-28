@@ -6,7 +6,7 @@ const YCIZGI={tik:'M5 12.5l4.5 4.5L19 7.5',ara:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0
 const ybos=(ik,baslik,metin,dugme='')=>`<div class="ybos"><i>${YCIZGI[ik]?ycizgi(YCIZGI[ik]):yres(ik,92)}</i><h2>${baslik}</h2><p>${metin}</p>${dugme}</div>`;
 
 APP.giris=()=>{if(PC.matches)return pcGiris();
-  return `<div class="ygiris"><div class="ust">${logo('#fff','#9ACD32',96)}<h1>peyk</h1><span class="chip">YÖNETİCİ</span></div>
+  return `<div class="ygiris"><div class="ust">${logo('#fff','#9ACD32',96)}<h1><span class="pyk">Peyk</span></h1><span class="chip">YÖNETİCİ</span></div>
   ${S.kayit?field('ad','Ad'):''}${field('eposta','E-posta','','type="email" autocomplete="email"')}${field('sifre','Şifre','',`type="password" autocomplete="${S.kayit?'new-password':'current-password'}"`)}
   ${S.hata?`<div class="err">${esc(S.hata)}</div>`:''}<button class="gir" data-a="giris">${S.kayit?'Kayıt ol':'Giriş yap'}</button><small>Yalnız yönetici hesabı girebilir</small></div>`};
 

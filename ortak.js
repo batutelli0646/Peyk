@@ -46,7 +46,7 @@ const HATA={'Invalid login credentials':'E-posta veya şifre yanlış','User alr
 const bitisik=t=>String(t).replace(/(\d) ₺/g,'$1₺');
 const cevir=e=>HATA[e.message]||(/fetch/i.test(e.message)?'Bağlantı yok':bitisik(e.message));
 
-function giris(){const g=APP.giris&&APP.giris();if(g)return g;return !APP.tekGiris?kayitEkran():`<div class="welcome" style="${APP.zemin||''}"><div class="row"><h1 style="font-size:28px">peyk</h1>${APP.rozet?chip(APP.rozet):''}</div><div style="display:flex;justify-content:center">${logo(APP.hos[0],APP.hos[1],130)}</div><h1>${APP.slogan}</h1>
+function giris(){const g=APP.giris&&APP.giris();if(g)return g;return !APP.tekGiris?kayitEkran():`<div class="welcome" style="${APP.zemin||''}"><div class="row"><h1 style="font-size:28px"><span class="pyk">Peyk</span></h1>${APP.rozet?chip(APP.rozet):''}</div><div style="display:flex;justify-content:center">${logo(APP.hos[0],APP.hos[1],130)}</div><h1>${APP.slogan}</h1>
 ${S.kayit?field('ad','Ad'):''}${field('eposta','E-posta','','type="email" autocomplete="email"')}${field('sifre','Şifre (en az 6 karakter)','',`type="password" autocomplete="${S.kayit?'new-password':'current-password'}"`)}
 ${S.hata?`<div class="err">${esc(S.hata)}</div>`:''}<button class="btn" style="background:#12372A;color:#fff;border-color:#12372A" data-a="giris">${S.kayit?'Kayıt ol':'Giriş yap'}</button></div>`}
 

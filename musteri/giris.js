@@ -1,6 +1,6 @@
 // Karşılama, e-posta ile giriş, kayıt ve şartlar ekranları (müşteri görünümü). İşlemler kayit.js'tedir.
 const mGeri=a=>`<button class="yuv" data-a="${a}" aria-label="Geri"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>`;
-const marka=(c,a)=>`<span class="marka">${logo(c,a,34)}<b>PEYK</b></span>`;
+const marka=(c,a)=>`<span class="marka">${logo(c,a,34)}<b><span class="pyk">Peyk</span></b></span>`;
 kayitEkran=function(){
   if(S.sartGor)return sartEkran();
   const hata=S.hata?`<div class="err">${esc(S.hata)}</div>`:'',bilgi=S.bilgiNotu?`<div class="bilgi">${esc(S.bilgiNotu)}</div>`:'';
