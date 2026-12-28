@@ -90,7 +90,7 @@ if(S.alt==='isletme')return isletmeEkran();
 if(S.alt==='yasak')return metin('Bunları<br>taşımıyoruz',`${satirlar(YASAK.map((x,i)=>satir(YASAK_SIMGE[i],x,'','<u>✕</u>')))}${btn('forma','Forma dön',1)}`,'Gönderilemeyecek ürünler');
 if(S.alt==='hakkinda')return metin('Hakkında',`<div class="card"><b>Peyk · deneme sürümü</b></div>${sartMetni()}`);
 return ''}
-function destek(){return ust('Destek','Bize yaz')+`<main>${sohbet(S.me.id)}<h2>Sık sorulan sorular</h2>${sssListe()}</main>`}
+function destek(){return ust('Destek','Bize yaz')+`<main>${DESTEK_SAATI}${sohbet(S.me.id)}<h2>Sık sorulan sorular</h2>${sssListe()}</main>`}
 function profil(){const ad=String(S.me.ad||'');return ust('Profil','')+`<main><div class="koyu-kart kisi"><i>${esc(ad.charAt(0).toLocaleUpperCase('tr'))}</i><span><b>${esc(ad)}</b><span class="soluk">${esc(S.me.tel||'Müşteri hesabı')}</span></span></div>${satirlar([['bilgi','Kişisel bilgiler','Ad, telefon, e-posta','user'],['adresler','Adreslerim',(S.adresler||[]).length+' kayıtlı adres','map'],['isletme','İşletme hesabı','Haftalık ödeme','isyeri'],['yasak','Gönderilemeyecek ürünler','','yasak'],['hakkinda','Hakkında','Şartlar ve gizlilik','bilgi']].map(([k,t,a,s])=>satir(s,t,a,'›',`data-a="alt" data-id="${k}"`)))}<button class="btn sil" data-a="cikis">Çıkış yap</button></main>`}
 
 const APP={ad:'musteri',

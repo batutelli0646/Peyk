@@ -78,4 +78,5 @@ const NASIL={
 musteri:['Alış ve teslim adresini gir.','Teslimat türünü ve aracı seç, ne gönderdiğini yaz.','Fiyatı gör, gönderiyi oluştur.','Kurye işi alınca adı ve yeri ekranda görünür.','Paketi hazır tut; ücreti nakit öde.','Teslim alanın adı ve fotoğraf Gönderiler ekranında.'],
 kurye:['Belgelerini yükle, onay bekle.','Çevrimiçi ol, listeden işi seç ve al.','Alım adresine git, “Adrese geldim” de.','Teslim edenin adını yaz, fotoğraf çek.','Teslimat adresine git, aynı şekilde tamamla.','Ulaşamazsan “Ulaşamıyorum”, arıza ya da kazada “İşi bırak”.']};
 const nasilKart=()=>ackapa('nasil','<b>Nasıl kullanılır?</b>',`<ol class="nasil">${NASIL[APP.ad].map(x=>`<li>${x}</li>`).join('')}</ol>`,'card');
+const DESTEK_SAATI='<span class="mut">Destek saatleri: 08.00 – 20.00</span>';
 const sssListe=()=>nasilKart()+SORULAR[APP.ad]().map(([kat,l],i)=>ackapa(i,`<b>${kat}</b>`,l.map(([s,c],j)=>ackapa(i+'.'+j,s,`<p class="mut">${c}</p>`,'soru')).join(''),'card')).join('');
