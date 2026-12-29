@@ -18,7 +18,7 @@ const noktaListe=(o,en=9)=>{const l=noktalar(o);return l.slice(0,en).map((d,i)=>
 const tahsil=o=>'Müşteriden tahsil edilecek tutar: '+tl(o.veresiye?0:o.ucret);
 const kalan=o=>`<span class="kalan">Sana kalan ${tl(o.ucret-o.komisyon)}</span><span class="mut">${tahsil(o)}</span>`;
 
-const sekmeler=()=>`<div class="sekme">${[['bekleyen','Bekleyen'],['aktif','Aktif'],['biten','Tamamlanan']].map(([k,t])=>`<button class="${S.sekme===k?'on':''}" data-a="sekme" data-id="${k}">${t}${k==='aktif'&&aktifler().length?' ('+aktifler().length+')':''}</button>`).join('')}</div>`;
+const sekmeler=()=>`<div class="sekme">${[['bekleyen','Bekleyen'],['onerilen','Önerilen'],['aktif','Aktif'],['biten','Tamamlanan']].map(([k,t])=>`<button class="${S.sekme===k?'on':''}" data-a="sekme" data-id="${k}">${t}${k==='onerilen'&&oneriSayisi()?' ('+oneriSayisi()+')':''}${k==='aktif'&&aktifler().length?' ('+aktifler().length+')':''}</button>`).join('')}</div>`;
 const bitenKart=o=>`<div class="card biten"><div class="row"><b class="big2">${tl(net(o))}</b>${turRozet(o.tur)}</div><b>${ilceYolu(o)}</b><div class="row"><span class="mut">#${o.id}${o.teslim_zamani?' · teslim '+saat(o.teslim_zamani):''}</span><button class="hap" data-a="alt" data-id="is:${o.id}">Ayrıntı ›</button></div></div>`;
 function gonderiEkran(){
   // açık iş ekranı ve haritalar kendi başlığıyla (ya da başlıksız, tam ekran) gelir
@@ -29,10 +29,12 @@ function gonderiEkran(){
   if(S.sekme==='bekleyen'){
     alt=S.me.musait?(S.havuz||[]).length+' açık iş':'';
     g=S.me.musait?havuzListe():bosDurum('saat','Çalışıyor durumunda değilsin','Çevrimdışıyken açık işleri göremez, başvuramazsın.',btn('musait','Çalışmaya devam et',1));
+  }else if(S.sekme==='onerilen'){alt='Yoluna ve hedefine göre';
+    g=S.me.musait?oneriListe():bosDurum('saat','Çalışıyor durumunda değilsin','Çevrimdışıyken öneri gösterilmez.',btn('musait','Çalışmaya devam et',1));
   }else if(S.sekme==='aktif'){alt=aktifler().length?'En az süresi kalan üstte':'Aktif';
     g=isListesi()||bosDurum('box','Üzerinde aktif iş yok','Aldığın işler burada görünür.')}
   else{alt='Tamamlanan';let gun='';g=bitenler().slice().sort((a,b)=>new Date(b.teslim_zamani)-new Date(a.teslim_zamani)).map(o=>{const t=gunAdi(o.teslim_zamani||o.olusturma),b=t===gun?'':`<h3 class="gunbas">${t}</h3>`;gun=t;return b+bitenKart(o)}).join('')||bosDurum('tik','Henüz tamamlanan iş yok','Teslim ettiğin işler burada birikir.')}
-  return ust('İşler',alt)+`<main class="is">${ehliyetUyari()}${sekmeler()}${g}</main><div class="yuzen">${S.sekme==='bekleyen'&&S.me.musait?yuvarlak('gorunum','harita','Haritada gör'):'<span></span>'}${anahtar()}</div>`}
+  return ust('İşler',alt)+`<main class="is">${ehliyetUyari()}${sekmeler()}${g}</main><div class="yuzen">${S.sekme==='bekleyen'&&S.me.musait?yuvarlak('gorunum','harita','Haritada gör'):'<span></span>'}${anahtar()}</div>${hedefPencere()}`}
 const yol=d=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(d.lat&&!d.yaklasik?d.lat+','+d.lon:d.adres+', '+d.ilce+', İstanbul');
 const ucretler=o=>`${row('Teslimat ücreti',tl(o.ucret))}${o.bekleme?row('İçindeki bekleme ücreti',tl(o.bekleme)):''}${(k=>row('Komisyon',(k<0?'+':'−')+tl(Math.abs(k))))(o.komisyon-(o.guvence||0)-(o.bildirim_ucret||0))}${o.guvence+o.bildirim_ucret>0?row('Güvence ve bildirim (Peyk)','−'+tl(o.guvence+o.bildirim_ucret)):''}${o.kopru?row('Köprü (sana kalır)',tl(o.kopru)):''}${row('Sana kalan',tl(o.ucret-o.komisyon))}${!o.ucret&&!o.veresiye?row('Nakit alma','Ücretsiz gönderi: payın bakiyene eklenir'):o.veresiye?row('Nakit alma','İşletme hesabı: payın bakiyene eklenir'):row('Nakdi ödeyen',o.odeyen==='alici'?'Alıcı (teslimde)':'Gönderen (alımda)')}`;
 function ayrinti(id){const o=bul(id),kapat='data-a="geri"';

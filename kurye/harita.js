@@ -14,6 +14,7 @@ async function haritaTak(){const yer=$('yer'),v=APP.haritaVerisi&&APP.haritaVeri
   const sigdir=v.ad+(v.cizgi.length?'+yol':''),yeni=khSigdir!==sigdir;khSigdir=sigdir;khAnahtar=anahtar;
   khImler.forEach(m=>m.setMap(null));
   khImler=imler.map(i=>{const m=isaretCiz(i);
+    if(i.oneri)m.addListener('click',()=>{S.alt='is:'+i.oneri;draw(true)});
     if(i.is)m.addListener('click',()=>{if(i.kume)return kumeAc(i.kume);S.secili=i.is;S.kume=null;draw(true)});return m});
   // yol üzerinden rota (kurye/rota.js)
   khCizgi?.setMap(null);khCizgi=new google.maps.Polyline({map:kh,path:v.cizgi||[],strokeColor:'#5C9E1F',strokeWeight:4});

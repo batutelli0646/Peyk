@@ -45,6 +45,7 @@ ekran(){kanitOku();S.sekme??='bekleyen';const a=S.alt;
 async islem(a,id){
   if(a!=='listeal')delete S.draft.al;
   if(a==='sekme'){S.sekme=id;S.harita=false}
+  else if(['hedefac','hedefkapat','hedefsec','hedefsil','yaka'].includes(a))oneriIslem(a,id);
   else if(a==='listeal'){if(S.draft.al!==+id)S.draft.al=+id;else{delete S.draft.al;await APP.islem('basvur',id)}}
   else if(a==='surus'){surusAyarla(true);S.surus=acikIs()?.id;S.tab='ana';S.alt='';konumAl();scrollTo(0,0)}
   else if(a==='surusbit'){surusAyarla(false);S.surus=0;scrollTo(0,0)}
@@ -59,7 +60,7 @@ async islem(a,id){
   else if(a==='gorunum'){S.secili=0;S.kume=null;S.harita=!S.harita;scrollTo(0,0);if(S.harita)konumAl()}
   else if(a==='donem')S.donem=id;
   else if(a==='sirala')S.sira=id;
-  else if(a==='anagit'){S.alt='';if(id==='bekleyen'||id==='aktif'){S.tab='isler';S.sekme=id;S.harita=false}else S.tab=id;scrollTo(0,0)}
+  else if(a==='anagit'){S.alt='';if(id==='bekleyen'||id==='onerilen'||id==='aktif'){S.tab='isler';S.sekme=id;S.harita=false}else S.tab=id;scrollTo(0,0)}
   else if(a==='musait'){const acik=!S.me.musait;await cagir('musaitlik',{p:acik},acik?'Çevrimiçisin':'Çevrimdışısın');if(acik)konumAl()}
   else if(a==='basvur'){const r=await cagir('basvur',{p_id:+id},'İş senin');if(!r.error){S.adimHarita=false;S.isAcik=+id;S.panelKucuk=false;S.sekme='aktif';S.alt='';S.harita=false;S.secili=0}else await yukle()}
   else if(['vardim','uzakyaz','birakac','bneden','birak','ulasamiyorum'].includes(a))await olayIslem(a,id);

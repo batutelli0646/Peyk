@@ -1,0 +1,16 @@
+/* önerilen işler ve hedef seçme */
+.sekme button{white-space:nowrap;padding:0 4px;font-size:13px}
+.hedef-kart{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:64px;border:2px solid transparent;border-radius:22px;background:#fff;color:var(--k);padding:10px 14px;text-align:left}
+.hedef-kart.on{border-color:var(--y)}.hedef-kart span{display:flex;flex-direction:column}.hedef-kart small{font-size:12px;color:var(--s)}.hedef-kart b{font-size:18px}
+.hedef-kart em{font-style:normal;font-size:13px;font-weight:800;background:var(--z);border-radius:14px;padding:8px 14px}
+.oneri-bas{display:flex;align-items:baseline;justify-content:space-between;margin-top:6px}.oneri-bas b{font-size:16px}.oneri-bas small{font-size:12px;color:var(--s)}
+.rozet.neden{background:#E2F1C2}
+.rota-oneri{display:flex;flex-direction:column;gap:8px}
+.perde{position:fixed;inset:0;width:100%;border:0;background:rgba(8,30,22,.55);z-index:40}
+.hedef-pencere{position:fixed;left:0;right:0;bottom:0;max-height:82vh;overflow-y:auto;z-index:41;background:#fff;color:var(--k);border-radius:28px 28px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.hedef-pencere>.row>b{font-size:21px}.hedef-pencere small{color:var(--s);font-size:12px}
+.hedef-pencere input{border:0;border-radius:16px;background:var(--z);padding:13px 16px;font-size:16px}
+.kapat-tus{border:0;background:var(--z);color:var(--k);border-radius:16px;min-height:44px;padding:0 16px;font-weight:700}
+#ilceListe{display:flex;flex-direction:column;gap:10px}
+.yakalar{display:flex;gap:8px}.yakalar button{flex:1;min-height:56px;border:0;border-radius:20px;background:var(--z);color:var(--k);font-size:17px;font-weight:800}.yakalar button.on{background:var(--k);color:var(--y)}
+.ilceler{display:flex;flex-wrap:wrap;gap:8px}.ilceler button{min-height:46px;border:0;border-radius:20px;background:var(--z);color:var(--k);padding:0 16px;font-size:15px;font-weight:600}.ilceler button.on{background:var(--y)}

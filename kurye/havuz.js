@@ -18,7 +18,7 @@ const uzaklik=o=>{const d=noktalar(o)[0];return S.konum&&d?.lat?kusKm(S.konum,d)
 const siraliIsler=()=>[...(S.havuz||[])].sort((a,b)=>S.sira==='ucret'?b.ucret-a.ucret:S.sira==='km'?kmBasi(b)-kmBasi(a):uzaklik(a)-uzaklik(b));
 function havuzListe(){
   const dugme=(k,t)=>`<button class="${(S.sira||'yakin')===k?'on':''}" data-a="sirala" data-id="${k}">${t}</button>`;
-  const satirlar=siraliIsler().map(isSatiri).join('');
+  const satirlar=siraliIsler().map(o=>isSatiri(o)).join('');
   const acil=aktifler().some(o=>o.tur==='oncelikli')?'<span class="mut">Elinde acil iş var: yalnız gün içi ve ileri tarihli işler görünür.</span>':'';
   return `<div class="sirala"><div class="cipler">${dugme('yakin','En yakın')}${dugme('ucret','En yüksek ücret')}${dugme('km','₺/km')}</div></div>`+acil+(satirlar||bosDurum('box','Şu an açık iş yok','Yeni iş geldiğinde burada görünür.'))}
 const seciliIs=()=>(S.havuz||[]).find(o=>o.id===S.secili);
