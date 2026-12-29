@@ -1,5 +1,5 @@
 // Önerilen işler: aktif işin yol üstündekiler ve kuryenin seçtiği hedef ilçe yönündekiler
-const YOL_KM=2;
+const YOL_KM=2,YAKIN_KM=3;
 const ANADOLU=['Adalar','Ataşehir','Beykoz','Çekmeköy','Kadıköy','Kartal','Maltepe','Pendik','Sancaktepe','Sultanbeyli','Şile','Tuzla','Ümraniye','Üsküdar'];
 const sayiNokta=p=>({lat:+p.lat,lon:+(p.lon??p.lng)});
 // noktanın çizgiye uzaklığı (km) ve çizgi boyunca kaçıncı km'ye denk geldiği
@@ -18,6 +18,13 @@ function yolUstu(){const yollar=aktifYollar();if(!yollar.length)return[];
   return(S.havuz||[]).map(o=>{const u=uclar(o);if(!u)return null;let sapma=1e9;
       for(const c of yollar){const a=cizgiye(u[0],c),t=cizgiye(u[1],c);if(a.u<=YOL_KM&&t.u<=YOL_KM&&t.y>a.y+.3)sapma=Math.min(sapma,Math.max(a.u,t.u))}
       return sapma<1e9?{o,sapma,etiket:'Rotana '+kmYaz(sapma)}:null}).filter(Boolean).sort((a,b)=>a.sapma-b.sapma)}
+// işine yakın: teslim yerinin yakınından alınanlar ya da yolundan alınıp teslim yerine doğru gidenler
+function isineYakin(haric){const yollar=aktifYollar();if(!yollar.length)return[];
+  return(S.havuz||[]).map(o=>{if(haric.has(o.id))return null;const u=uclar(o);if(!u)return null;const[a,t]=u;let en=null;
+      for(const c of yollar){const son=c.at(-1),al=kusKm(a,son),sapma=cizgiye(a,c).u;
+        const x=al<=YAKIN_KM?{uzak:al,etiket:'Teslim yerine '+kmYaz(al)}:sapma<=YAKIN_KM&&kusKm(t,son)<=4&&al>kusKm(t,son)?{uzak:sapma,etiket:'Aynı yöne'}:null;
+        if(x&&(!en||x.uzak<en.uzak))en=x}
+      return en&&{o,...en}}).filter(Boolean).sort((a,b)=>a.uzak-b.uzak).slice(0,8)}
 const hedefAnahtar=()=>'peyk-hedef:'+S.me.id;
 function hedefBilgi(){try{const v=JSON.parse(localStorage.getItem(hedefAnahtar()));if(v?.son)return v}catch(e){}return S.hedefYedek||{secili:'',son:[]}}
 function hedefYaz(secili){const v=hedefBilgi();v.secili=secili;if(secili)v.son=[secili,...v.son.filter(x=>x!==secili)].slice(0,3);S.hedefYedek=v;try{localStorage.setItem(hedefAnahtar(),JSON.stringify(v))}catch(e){}}
@@ -26,19 +33,19 @@ function hedefYonu(haric){const ad=hedefBilgi().secili,h=(S.ilce||[]).find(i=>i.
       if(!icinde&&!(kalanKm<=3&&kusKm(a,hn)>kalanKm+2))return null;
       if(S.konum&&cizgiye(a,[sayiNokta(S.konum),hn]).u>5)return null;
       return{o,etiket:icinde?'Hedefine gider':'Hedefine yakın',uzak:S.konum?kusKm(S.konum,a):0}}).filter(Boolean).sort((a,b)=>a.uzak-b.uzak)}
-function oneriler(){const yol=S.me.musait?yolUstu():[];return{yol,hedef:S.me.musait?hedefYonu(new Set(yol.map(x=>x.o.id))):[]}}
-const oneriSayisi=()=>{const r=oneriler();return r.yol.length+r.hedef.length};
+function oneriler(){const yol=S.me.musait?yolUstu():[],var_=new Set(yol.map(x=>x.o.id)),yakin=S.me.musait?isineYakin(var_):[];yakin.forEach(x=>var_.add(x.o.id));return{yol,yakin,hedef:S.me.musait?hedefYonu(var_):[]}}
+const oneriSayisi=()=>{const r=oneriler();return r.yol.length+r.yakin.length+r.hedef.length};
 
 const hedefKart=()=>{const h=hedefBilgi().secili;return`<button class="hedef-kart ${h?'on':''}" data-a="hedefac"><span><small>Nereye gidiyorsun?</small><b>${h?esc(h):'İlçe seç'}</b></span><em>${h?'Değiştir':'Seç'}</em></button>`};
 const oneriBaslik=(ad,not)=>`<div class="oneri-bas"><b>${ad}</b><small>${not}</small></div>`;
-function oneriListe(){const{yol,hedef}=oneriler(),h=hedefBilgi().secili,satir=x=>isSatiri(x.o,x.etiket);
-  return hedefKart()+(aktifler().length?oneriBaslik('Yol üstünde','rotandan en çok '+YOL_KM+' km')+(yol.map(satir).join('')||'<span class="mut">Şu an yolunun üstünde açık iş yok.</span>'):'<span class="mut">Bir iş alınca yolunun üstündeki işler de burada çıkar.</span>')
+function oneriListe(){const{yol,yakin,hedef}=oneriler(),h=hedefBilgi().secili,satir=x=>isSatiri(x.o,x.etiket);
+  return hedefKart()+(aktifler().length?oneriBaslik('Yol üstünde','rotandan en çok '+YOL_KM+' km')+(yol.map(satir).join('')||'<span class="mut">Şu an yolunun üstünde açık iş yok.</span>')+(yakin.length?oneriBaslik('İşine yakın','teslim yerine doğru')+yakin.map(satir).join(''):''):'<span class="mut">Bir iş alınca yolunun üstündeki işler de burada çıkar.</span>')
     +(h?oneriBaslik(esc(h)+' yönünde','seçtiğin hedef')+(hedef.map(satir).join('')||'<span class="mut">Bu yönde şu an başka açık iş yok.</span>'):'')}
 // Rotam ekranı: haritada harfle işaretli yol üstü işler
 const HARF='ABCDE';
-const rotaOnerileri=()=>(S.me.musait?yolUstu():[]).slice(0,HARF.length);
+const rotaOnerileri=()=>{const r=oneriler();return[...r.yol,...r.yakin].slice(0,HARF.length)};
 function rotaOneriKutu(){const l=rotaOnerileri();if(!l.length)return'';
-  return`<div class="rota-oneri">${oneriBaslik('Yol üstünde '+l.length+' iş','haritada harfle')}${l.slice(0,2).map((x,i)=>isSatiri(x.o,HARF[i]+' · '+x.etiket)).join('')}<button class="btn" data-a="anagit" data-id="onerilen">Tüm önerileri gör</button></div>`}
+  return`<div class="rota-oneri">${oneriBaslik('İşine uygun '+l.length+' iş','haritada harfle')}${l.slice(0,2).map((x,i)=>isSatiri(x.o,HARF[i]+' · '+x.etiket)).join('')}<button class="btn" data-a="anagit" data-id="onerilen">Tüm önerileri gör</button></div>`}
 const oneriIsaretleri=()=>rotaOnerileri().map((x,i)=>{const d=noktalar(x.o)[0];return{lat:+d.lat,lon:+d.lon,yazi:HARF[i],oneri:x.o.id}});
 
 // hedef seçme penceresi: arama, son üç seçim, iki yaka
