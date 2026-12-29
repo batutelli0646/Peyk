@@ -30,6 +30,10 @@ const geri_k=t=>`<header><button class="ikon" data-a="k-kapat" aria-label="Geri"
 // bir kez onay vermemiş hesaplar için
 let sartKapisi=()=>S.sartGor?geri_k('Şartlar ve KVKK')+`<main>${sartMetni()}</main>`:`<div class="welcome"><h1>${S.me?.sartlar?'Sözleşme güncellendi':'Devam etmeden önce'}</h1>${sartOnayKutusu()}${btn('k-onayla','Onayla ve devam et',1)}${btn('cikis','Çıkış yap')}</div>`;
 
+// 6 haneli kodla giriş: e-posta şablonuna {{ .Token }} eklenince true yapılır
+let KOD_GIRIS=false;
+const kodKutu=()=>KOD_GIRIS&&S.kodEposta?`${field('kod','E-postadaki kod','','inputmode="numeric" autocomplete="one-time-code" maxlength="8"')}<button class="btn p" data-a="k-kod">Kodla gir</button>`:'';
+
 async function kayitIslem(a){
   S.hata='';
   if(a.startsWith('k-sek'))S.sartSekme=+a.slice(5);
@@ -56,6 +60,12 @@ async function kayitIslem(a){
     const email=val('eposta').trim();if(!/^\S+@\S+\.\S+$/.test(email))return S.hata='Geçerli bir e-posta yaz';
     const{error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.href.split(/[?#]/)[0]}});
     if(error)return S.hata=/not allowed|not found/i.test(error.message)?'Bu e-postayla kayıt yok.':/not authorized|rate limit|sending/i.test(error.message)?'Bağlantı şu an gönderilemiyor: e-posta servisi henüz bağlanmadı.':cevir(error);
-    S.bilgiNotu='Bağlantı gönderildi. E-postandaki bağlantıya bu telefonda dokun.';
+    S.kodEposta=email;S.bilgiNotu=KOD_GIRIS?'E-posta gönderildi. İçindeki kodu aşağıya yaz ya da bağlantıya bu telefonda dokun.':'Bağlantı gönderildi. E-postandaki bağlantıya bu telefonda dokun.';
+  }
+  else if(a==='k-kod'){
+    const token=String(val('kod')).replace(/\D/g,'');if(token.length<6)return S.hata='Koddaki rakamların hepsini yaz';
+    const{data,error}=await sb.auth.verifyOtp({email:S.kodEposta,token,type:'email'});
+    if(error||!data.session)return S.hata='Kod yanlış ya da süresi dolmuş. Yeniden iste.';
+    S.oturum=data.session;S.draft={};S.ekranK='';S.kodEposta='';S.bilgiNotu='';draw(true);await yukle();
   }
 }

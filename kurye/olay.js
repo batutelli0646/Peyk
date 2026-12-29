@@ -11,8 +11,14 @@ setInterval(()=>{if(!document.hidden)for(const e of document.querySelectorAll('[
 const konumOku=()=>new Promise(ok=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>ok(p.coords),()=>ok(null),{enableHighAccuracy:true,maximumAge:10000,timeout:10000}):ok(null));
 async function geldim(id){const k=await konumOku();
   const r=await cagir('vardim_konum',{p_durak:+id,p_lat:k?.latitude??null,p_lon:k?.longitude??null,p_hata:k?.accuracy??0});
-  S.draft.uzak=r.error&&/uzaktasınız|Konum alınamadı/.test(r.error.message)?{id:+id,neden:r.error.message.split(':')[0]}:null;draw(true);return r}
-const uzakKart=d=>S.draft.uzak?.id===d.id&&!d.varis?`<div class="card"><span class="err">${esc(S.draft.uzak.neden)}</span><span class="mut">Adresteysen ve konum yanlışsa desteğe yaz.</span>${btn('uzakyaz','Desteğe yaz',0,d.id)}</div>`:'';
+  S.draft.uzak=r.error&&UZAK.test(r.error.message)?{id:+id,neden:r.error.message.split(':')[0]}:null;draw(true);return r}
+const UZAK=/uzaktasınız|Konum alınamadı/;
+// teslim alma ve teslimat da konumla gönderilir
+async function bitir(id){const d=S.durak.find(x=>x.id===+id),k=d?.lat&&!d.elle?await konumOku():null;
+  const r=await cagir('durak_tamamla',{p_durak:+id,p_ad:String(val('alan'+id)),p_foto:S.draft['foto'+id]||'',p_lat:k?.latitude??null,p_lon:k?.longitude??null,p_hata:k?.accuracy??0},'Kaydedildi');
+  if(!r.error){S.draft.uzak=null;delete S.draft['alan'+id];delete S.draft['foto'+id];kanitSakla()}
+  else if(UZAK.test(r.error.message)){S.draft.uzak={id:+id,neden:r.error.message.split(':')[0]};draw(true)}}
+const uzakKart=d=>S.draft.uzak?.id===d.id&&!d.elle&&!d.bitis?`<div class="card"><span class="err">${esc(S.draft.uzak.neden)}</span><span class="mut">Adresteysen ve konum yanlışsa desteğe yaz.</span>${btn('uzakyaz','Desteğe yaz',0,d.id)}</div>`:'';
 const ulasTus=d=>d?uzakKart(d)+`<button class="btn" data-a="ulasamiyorum" data-id="${d.id}">${d.sira?'Alıcıya':'Göndericiye'} ulaşamıyorum</button>`:'';
 const birakTus=o=>o.durum==='kabul'?`<button class="btn sil" data-a="birakac" data-id="${o.id}">İşi bırak</button>`:'';
 

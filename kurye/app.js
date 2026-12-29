@@ -39,9 +39,7 @@ ekran(){kanitOku();S.sekme??='bekleyen';const a=S.alt;
   if(a.startsWith('is:'))return ayrinti(+a.slice(3));
   if(a.startsWith('birak:'))return birakEkran(+a.slice(6));
   if(a==='destek'||a==='mesajlar')return destekEkran();
-  if(a==='istatistik')return istatistik();
   if(a==='cuzdan')return cuzdan();
-  if(a==='kimlik')return kimlik();
   if(a)return ayarEkran(a)||'';
   return {ana:()=>surusAnda()?surusEkran(surusIsi()):kuryeAna(),isler:gonderiEkran,rotam:rotamEkran,kazanc:kazancEkran,profil:profilEkran}[S.tab]()},
 async islem(a,id){
@@ -66,7 +64,7 @@ async islem(a,id){
   else if(a==='basvur'){const r=await cagir('basvur',{p_id:+id},'İş senin');if(!r.error){S.adimHarita=false;S.isAcik=+id;S.panelKucuk=false;S.sekme='aktif';S.alt='';S.harita=false;S.secili=0}else await yukle()}
   else if(['vardim','uzakyaz','birakac','bneden','birak','ulasamiyorum'].includes(a))await olayIslem(a,id);
   else if(a==='cek')fotoCek(id);
-  else if(a==='bitir'){const r=await cagir('durak_tamamla',{p_durak:+id,p_ad:String(val('alan'+id)),p_foto:S.draft['foto'+id]||''},'Kaydedildi');if(!r.error){delete S.draft['alan'+id];delete S.draft['foto'+id];kanitSakla()}}
+  else if(a==='bitir')await bitir(id);
   else if(a==='kaydet'){const r=await cagir('profil_guncelle',{p_ad:val('p_ad',S.me.ad),p_tel:val('p_tel',S.me.tel)},'Kaydedildi');if(!r.error){delete S.draft.p_ad;delete S.draft.p_tel}}
   else if(a==='bilgikaydet'){const eski=S.bilgi.find(x=>x.kullanici===S.me.id)||{};const r=await cagir('kurye_bilgi_kaydet',{p:{...eski,...S.draft.b}},'Kaydedildi');if(!r.error)delete S.draft.b}
   else if(a==='adressec')haritaAc({},'Adresin',r=>{koy('b.adres',[r.mahalle&&r.mahalle+' Mah.',r.adres,r.bina&&'No '+r.bina,r.kat&&'Kat '+r.kat,r.daire&&'Daire '+r.daire,r.ilce&&r.ilce+'/İstanbul'].filter(Boolean).join(', '));draw(true)});

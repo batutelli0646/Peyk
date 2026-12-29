@@ -13,7 +13,7 @@ function olayKart(o){const l=duraklar(o),ad=d=>d.sira?'Teslim adresi':'Alım adr
     if(d.varis&&!d.bitis)satir.push(row(ad(d)+' · kurye bekliyor',beklemeSuresi(d)));
     else if(d.varis&&d.bitis)satir.push(row(ad(d)+' · adreste kalma',Math.max(0,Math.round((Date.parse(d.bitis)-Date.parse(d.varis))/60000))+' dk'+(d.bekleme?' · +'+tl(d.bekleme):'')))}
   const sira=['kabul','alindi'].includes(o.durum)&&l.find(d=>!d.bitis);
-  if(sira&&!sira.varis)satir.push(`<span class="mut">${ad(sira)}: kurye “geldim” demedi. Konum hatası bildirirse buradan işaretle.</span>`+btn('gelsay',S.draft.gelsay===sira.id?'Emin misin?':'Adrese geldi say',0,sira.id));
+  if(sira&&!sira.elle)satir.push(`<span class="mut">${ad(sira)}: kurye adresten uzakta görünürse ${sira.varis?'teslimi':'“geldim” ve teslimi'} yapamaz. Konum hatası bildirirse buradan izin ver.</span>`+btn('gelsay',S.draft.gelsay===sira.id?'Emin misin?':sira.varis?'Konumsuz tamamlamaya izin ver':'Adrese geldi say',0,sira.id));
   if(o.bekleme)satir.push(row('Bekleme ücreti (ücrete dahil, kuryeye)',tl(o.bekleme)));
   const br=(S.birakma||[]).filter(b=>b.siparis_id===o.id).map(b=>{const c=b.ceza_aday,onay=k=>S.draft.bk===b.id+':'+k;
     return `<div class="card"><b>İş bırakıldı · ${NEDEN[b.neden]||'Diğer'}</b><span class="mut">${esc(kuryeAdi(b.kurye))} · ${zaman(b.zaman)}</span>${b.aciklama?`<span>${esc(b.aciklama)}</span>`:''}${b.neden==='ariza'||b.neden==='kaza'?btn('bfoto','Fotoğrafı gör',0,b.id):''}

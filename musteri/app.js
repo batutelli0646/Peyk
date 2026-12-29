@@ -37,10 +37,10 @@ return ust('Yeni<br>gönderi','İstanbul içi',{sag:`<button class="temizle" dat
 <h2>Ne zaman?</h2>${zamanKartlari()}
 <h2>Nereden nereye?</h2>${f.duraklar.map((d,i)=>durakSatir(d,i,n)).join('')}
 <div class="two">${n<(isletmeli()?51:6)&&f.tur!=='oncelikli'?btn('ekle','+ Adres ekle'):'<span></span>'}${n===2?btn('takas','Yerlerini değiştir'):'<span></span>'}</div>${n>2?rotaAnahtari(f):''}
-<h2>Ne gönderiyorsun?</h2><div class="cipler">${['Evrak','Koli','Yemek','Hediye','Çiçek','Giyim','Elektronik'].map(t=>`<button class="${f.icerik===t?'on':''}" data-a="icerik" data-id="${t}">${t}</button>`).join('')}</div>${field('f.icerik','İçinde ne var?')}
+${ackapa('paket',`<b>Paket</b><small>${esc([f.icerik||'İçerik seçilmedi',f.arac==='araba'?'Araba':'Motor',f.agirlik+' kg’a kadar'].join(' · '))}</small>`,`<div class="cipler">${['Evrak','Koli','Yemek','Hediye','Çiçek','Giyim','Elektronik'].map(t=>`<button class="${f.icerik===t?'on':''}" data-a="icerik" data-id="${t}">${t}</button>`).join('')}</div>${field('f.icerik','İçinde ne var?')}
 ${field('f.deger','Ürünün değeri (₺)','','inputmode="numeric"')}<span class="mut">Güvence bedeli değerin %${String((y.guvence_binde??16)/10).replace('.',',')}’sı. En çok ${tl(y.guvence_ust??20000)} güvenceye alınır; değer yazmazsan güvence olmaz.</span>
-${secim('arac',[['motor','Motor','20 kg, 40×40×40 cm','box'],...(f.tur==='oncelikli'?[]:[['araba','Araba','200 kg’a kadar','isyeri']])])}${sec('f.agirlik','Ağırlık',(f.arac==='motor'?[2,5,10,15,20]:[20,50,100,200]).map(k=>[k,k+' kg’a kadar']),2)}<button class="yasak-bag" data-a="alt" data-id="yasak">${ikon('yasak')}Gönderilemeyecek ürünler</button>${f.arac==='araba'?onay('f.yukleme','Yükleme / boşaltma gerekiyor'):''}
-<h2>Ödeme</h2>${isletmeli()?'<div class="card mut">İşletme hesabı: nakit ödemezsin, ücret haftalık hesabına yazılır.</div>':secim('odeyen',[['gonderen','Gönderen','Alımda nakit','box'],['alici','Alıcı','Teslimde nakit','home']],'gonderen')}${field('f.kod','İndirim kodu','','autocapitalize="characters"')}
+${secim('arac',[['motor','Motor','20 kg, 40×40×40 cm','box'],...(f.tur==='oncelikli'?[]:[['araba','Araba','200 kg’a kadar','isyeri']])])}${sec('f.agirlik','Ağırlık',(f.arac==='motor'?[2,5,10,15,20]:[20,50,100,200]).map(k=>[k,k+' kg’a kadar']),2)}<button class="yasak-bag" data-a="alt" data-id="yasak">${ikon('yasak')}Gönderilemeyecek ürünler</button>${f.arac==='araba'?onay('f.yukleme','Yükleme / boşaltma gerekiyor'):''}`,'card katli')}
+${ackapa('odeme',`<b>Ödeme ve indirim</b><small>${esc((isletmeli()?'İşletme hesabı':f.odeyen==='alici'?'Alıcı nakit öder':'Gönderen nakit öder')+' · '+(f.kod?'kod: '+f.kod:'indirim kodu yok'))}</small>`,`${isletmeli()?'<div class="card mut">İşletme hesabı: nakit ödemezsin, ücret haftalık hesabına yazılır.</div>':secim('odeyen',[['gonderen','Gönderen','Alımda nakit','box'],['alici','Alıcı','Teslimde nakit','home']],'gonderen')}${field('f.kod','İndirim kodu','','autocapitalize="characters"')}`,'card katli')}
 <div class="alt tutar"><div id="fiyat">${fiyatHtml()}</div>${btn('olustur','Kurye çağır',1)}</div></main>`}
 
 const durumAdi=o=>['bekliyor','teklif'].includes(o.durum)?'Kurye aranıyor':DURUM[o.durum];
@@ -96,7 +96,6 @@ function profil(){const ad=String(S.me.ad||'');return ust('Profil','')+`<main><d
 const APP={ad:'musteri',
 async ek(){const r=await Promise.all([hepsi('adres','id'),hepsi('puan','siparis_id'),sb.rpc('kurye_telleri'),sb.rpc('gizli_teller'),hepsi('tekrar','id')]);const h=r.find(x=>x.error);if(h)throw h.error;const[a,p,t,g,tk]=r.map(x=>x.data);Object.assign(S,{adresler:a,puanlar:p,tel:t,gizli:g,tekrarlar:tk.filter(x=>x.musteri===S.oturum.user.id)})},
 tab:'ana',renk:'#12372A',logo:['#12372A','#9ACD32'],hos:['#12372A','#9ACD32'],slogan:'Paketin yola çıksın.',nav:[['ana','home','Ana sayfa'],['liste','box','Gönderiler'],['yeni','plus','Yeni'],['destek','chat','Destek'],['profil','user','Profil']],
-sonra(){zamanKaydir()},
 degisti(){if(S.tab==='yeni'){taslakSakla();fiyatla()}else if(S.alt==='biten'&&$('gliste')){const d=document.createElement('div');d.innerHTML=liste();$('gliste').innerHTML=d.querySelector('#gliste').innerHTML}},
 ekran(){if(S.alt&&S.alt!=='biten'){const h=profilAlt();if(h)return h}
 if(S.tab==='yeni'){fiyatla();return yeniEkran()}
