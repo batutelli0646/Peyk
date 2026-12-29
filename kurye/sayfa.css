@@ -7,8 +7,6 @@ main{gap:10px;padding:4px 16px 120px}
 body.anasayfa header.mbas.koyu{background:var(--k)}
 .anahtar,nav .anahtar{display:flex;flex-direction:row;align-items:center;gap:8px;min-height:44px;border:0;border-radius:22px;background:#fff;color:var(--k);padding:0 8px 0 14px;font-size:13px;font-weight:800;box-shadow:0 2px 8px rgba(18,55,42,.1)}
 .anahtar i{width:42px;height:24px;background:#C9D3C4}.anahtar.on i{background:var(--y)}.anahtar.on i::after{left:21px}
-.mbas-ust>.anahtar{margin-left:auto}
-body.anasayfa .mbas-ust>.anahtar{margin-right:52px}
 .kazanc-ozet{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;background:none;color:#fff;padding:6px 0 0;text-align:left}
 .kazanc-ozet span{color:#C5E38A;font-weight:700;font-size:14px}.kazanc-ozet b{font-size:52px;font-weight:800;letter-spacing:-1.5px;line-height:1.05}.kazanc-ozet small{color:#C5E38A;font-size:13px}
 .akart{display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:24px;background:#fff;color:var(--k);padding:16px;text-align:left;min-height:88px}

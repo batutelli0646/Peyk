@@ -7,7 +7,7 @@ body.surus nav button svg{width:46px;height:30px;padding:3px 0;border-radius:14p
 /* seçili sekme: açık yeşil zeminde koyu simge (yoksa görünmüyor) */
 body.surus nav button[style] svg{color:#12372A}
 body.surus nav .anahtar{display:none}
-.sekran{box-sizing:border-box;width:100%;min-width:0;max-width:480px;margin:0 auto;min-height:calc(100dvh - 82px - env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;padding:calc(14px + env(safe-area-inset-top)) 18px 18px;color:#fff;font-family:Figtree,system-ui,sans-serif}
+.sekran{box-sizing:border-box;width:100%;min-width:0;max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;gap:14px;padding:calc(14px + env(safe-area-inset-top)) 18px calc(92px + env(safe-area-inset-bottom));color:#fff;font-family:Figtree,system-ui,sans-serif}
 .sbas{display:flex;justify-content:space-between;align-items:center;font-size:22px;font-weight:800;color:#9ACD32}
 .sekran .skapat{flex-shrink:0;align-self:center;width:76px;height:76px;padding:0;border:0;border-radius:50%;background:#1C4433;color:#fff;display:flex;align-items:center;justify-content:center}
 .sekran .sayac{font-size:22px;color:#9ACD32}.sekran .sayac.gec{color:#FF9B8A}
@@ -23,3 +23,7 @@ body.surus nav .anahtar{display:none}
 .kaydir i{position:absolute;left:6px;top:6px;width:74px;height:74px;border-radius:50%;background:#9ACD32;color:#0B1F17;display:flex;align-items:center;justify-content:center;font-size:48px;font-style:normal;cursor:grab}
 
 .sekran .bekle-sure{text-align:center;color:inherit}
+
+/* kısa ekranlarda kapatma çarpısı alt menünün arkasında kalmasın: aralıklar sıkışır, yazılar aynı kalır */
+@media (max-height:900px){.sekran{gap:8px;padding-top:calc(8px + env(safe-area-inset-top))}.sekran .stus{height:62px}.kaydir{height:84px}.kaydir i{width:66px;height:66px}.sekran .skapat{width:68px;height:68px}}
+.kaydir span{font-size:24px;line-height:1.15;padding:0 8px;text-align:center}
