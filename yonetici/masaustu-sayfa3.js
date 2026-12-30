@@ -67,10 +67,10 @@ function pcEkran(){
   if(a.startsWith('s:'))return pcKabuk(pcDestek(),'Destek','Gelen mesajlar','destek');
   if(a==='ara')return pcKabuk(pcArama(),'Arama',esc(val('pcq')),'');
   if(a==='gecmis')return pcKabuk(pcGecmis(),'Canlı akış','Olanlar ve yaptığın işlemler','gecmis');
-  if(a==='gizlilik')return pcKabuk(pcGizlilik(),'Gizlilik ve veri güvenliği','Taslak metin · yönetici panelini kullananlar için','gizlilik');
+  if(a==='gizlilik')return pcKabuk(pcGizlilik(),'Gizlilik ve veri güvenliği','Taslak metin · yönetici panelini kullananlar için','ayar');
   if(a)S.alt='';
   const s={ozet:[pcOzet,'Operasyon özeti'],siparisler:[pcPano,'İş panosu','Satıra tıkla, sağda açılır'],atama:[pcYeni,'Yeni iş'],operasyon:[pcHarita,'Harita','Canlı kurye konumları'],kurye:[pcKuryeler,'Kurye çizelgesi','Kim, ne zaman, hangi işte'],karne:[()=>`<div class="suz"><button data-tab="kurye">← Kuryeler</button></div>${pcKarne()}`,'Kurye raporu','Sana kazandırdığına göre sıralı'],
-    musteri:[pcMusteri,'Müşteriler'],komisyon:[pcPara,'Para ve cari'],destek:[pcDestek,'Destek','Gelen mesajlar'],duyuru:[pcDuyuru,'Duyurular','Mesaj ve üst bant'],ayar:[pcAyar,'Fiyat ayarları','Örnek: 10 km, aynı yaka'],rapor:[pcRapor,'Rapor','Rakamlarla']}[S.tab];
+    musteri:[pcMusteri,'Müşteriler'],komisyon:[pcPara,'Para ve cari'],destek:[pcDestek,'Destek','Gelen mesajlar'],duyuru:[pcDuyuru,'Duyurular','Mesaj ve üst bant'],ayar:[pcAyar,'Ayarlar','Örnek: 10 km, aynı yaka'],rapor:[pcRapor,'Rapor','Rakamlarla']}[S.tab];
   if(!s){S.tab='ozet';return pcEkran()}
   return pcKabuk((S.tab==='ozet'&&sonIslem()?`<div class="serit">${sonIslem()}</div>`:'')+s[0](),s[1],s[2]||'',S.tab==='atama'?'siparisler':S.tab==='karne'?'kurye':S.tab,S.tab==='operasyon'?'genis':'')}
 const telEkran=APP.ekran,telIslem=APP.islem;

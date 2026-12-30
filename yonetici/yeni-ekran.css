@@ -29,3 +29,6 @@ body:not(.pc) .hmain #cyer{height:42vh;min-height:250px}
 .mud:disabled{opacity:.35}
 #duzalan{display:flex;flex-direction:column;gap:8px}
 }
+.sifre-unut{background:none;border:0;padding:12px;min-height:44px;font:inherit;font-weight:700;color:#12372A;text-decoration:underline;cursor:pointer}
+.card.hesap{display:flex;flex-direction:column;gap:10px}
+.ygiris .sifre-unut,.pk .sifre-unut{color:#B7CBC0}.ygiris .card{color:#12372A}

@@ -15,8 +15,7 @@ anaEkran=function(){const l=S.siparis,bugun=donemOzeti(l,g=>g===gunu(Date.now())
   return `<header class="yana">${logo('#12372A','#9ACD32',30)}<h1>Yönetim</h1></header><main><div class="ince-ara">${field('ara','İş no, isim ya da telefon','','type="search" placeholder="Ara: iş no, isim ya da telefon" aria-label="Ara"')}</div><div id="asonuc">${aramaSonuc()}</div><div class="evici" ${ara?'hidden':''}>
   <div class="yozet"><div class="row"><div><small>Bugün komisyon</small><strong>${tl(bugun.komisyon)}</strong></div><span class="chip">${new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'short',timeZone:'Europe/Istanbul'})}</span></div><div class="dort">${say(l.filter(o=>o.durum==='bekliyor').length,'bekliyor')}${say(l.filter(suren).length,'yolda')}${say(kur.filter(k=>k.musait).length+'/'+kur.length,'müsait kurye')}${say(bugun.teslim,'teslim')}</div></div>
   <button class="yserit" data-a="alt" data-id="bekleyen">${ycizgi(ZIL).replace(/66/g,'22').replace('#12372A','#9ACD32')}<b>${n?n+' iş seni bekliyor':'Seni bekleyen iş yok'}</b><i>›</i></button>
-  ${bildirimKutu()}<div class="bento uclu3">${menuKutulari()}<button class="yeni-kutu" style="order:99" data-a="alt" data-id="yeni"><b>+</b>Yeni iş</button></div><span class="mut menu-ipucu">Yerini değiştirmek için kutuya basılı tut, sonra sürükle.</span>
-  <div class="two"><button class="btn" data-a="alt" data-id="gizlilik">Gizlilik notu</button>${btn('cikis','Çıkış yap')}</div></div></main>`};
+  ${bildirimKutu()}<div class="bento uclu3">${menuKutulari()}<button class="yeni-kutu" style="order:99" data-a="alt" data-id="yeni"><b>+</b>Yeni iş</button></div><span class="mut menu-ipucu">Yerini değiştirmek için kutuya basılı tut, sonra sürükle.</span></div></main>`};
 
 // bekleyen işler: iki grup, büyük kartlar, en altta son işlemi geri alma
 function bekleyenEkran(){const l=bekleyenListe(),

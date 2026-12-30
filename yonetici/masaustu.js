@@ -4,7 +4,7 @@ const pcSinif=()=>document.body.classList.toggle('pc',PC.matches);
 pcSinif();PC.addEventListener('change',()=>{pcSinif();draw(true)});
 const TEL_SEKME=['duyuru','ozet','atama','kurye','destek','ayar','harita','para','rakam','menu','ara'];
 const MENU=[['ozet','home','Özet'],['siparisler','box','İş panosu'],['operasyon','map','Harita'],['kurye','user','Kuryeler'],['musteri','isyeri','Müşteriler'],
-  ['komisyon','wallet','Para'],['destek','chat','Destek'],['duyuru','duyuru','Duyurular'],['ayar','ayar','Fiyat ayarları'],['rapor','grafik','Rapor']];
+  ['komisyon','wallet','Para'],['destek','chat','Destek'],['duyuru','duyuru','Duyurular'],['ayar','ayar','Ayarlar'],['rapor','grafik','Rapor']];
 const kisiAd=id=>S.profil.find(p=>p.id===id)?.ad||'?';
 const kuryeler=()=>S.profil.filter(p=>p.rol==='kurye'&&!p.silindi);
 const pcGun=t=>new Date(t).toLocaleDateString('tr-TR',{day:'numeric',month:'short',timeZone:'Europe/Istanbul'});
@@ -54,7 +54,7 @@ function pcPano(){const f=S.draft.suz||'hepsi',l=S.siparis.slice().reverse(),sec
 
 // kabuk: yan menü, başlık, arama
 function pcKabuk(govde,baslik,alt='',secili=S.tab,sinif=''){const say={siparisler:S.siparis.filter(o=>o.durum==='bekliyor').length,kurye:kuryeler().filter(x=>!x.onay&&belgeTamam(x)).length};
-  return `<div class="pk"><aside><div class="marka">${logo('#fff','#9ACD32',30)}<span class="pyk">Peyk</span></div>${MENU.map(([a,i,t])=>`<button data-tab="${a}" class="${a===secili?'on':''}">${ikon(i)}${t}${say[a]?`<span class="say">${say[a]}</span>`:''}</button>`).join('')}<button class="alta ${secili==='gecmis'?'on':''}" data-a="alt" data-id="gecmis">${ikon('list')}Canlı akış</button><button class="${secili==='gizlilik'?'on':''}" data-a="alt" data-id="gizlilik">${ikon('bilgi')}Gizlilik notu</button><button data-a="cikis">${ikon('yasak')}Çıkış yap</button></aside>
+  return `<div class="pk"><aside><div class="marka">${logo('#fff','#9ACD32',30)}<span class="pyk">Peyk</span></div>${MENU.map(([a,i,t])=>`<button data-tab="${a}" class="${a===secili?'on':''}">${ikon(i)}${t}${say[a]?`<span class="say">${say[a]}</span>`:''}</button>`).join('')}<button class="alta ${secili==='gecmis'?'on':''}" data-a="alt" data-id="gecmis">${ikon('list')}Canlı akış</button></aside>
   <div class="sag-t"><div class="ust"><div><h1>${baslik}</h1><span>${alt||new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long',timeZone:'Europe/Istanbul'})}</span></div><div class="ara"><input data-k="pcq" placeholder="İş no, isim ya da telefon" value="${esc(val('pcq'))}" aria-label="Ara" autocomplete="peyk-kapali">${dg('pcara','Ara','cerceve')}${dg('alt','Yeni iş +','p','yeni')}</div></div>
   <div class="govde ${sinif}">${govde}</div></div></div>`}
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.dataset?.k==='pcq'){e.target.blur();document.querySelector('[data-a=pcara]').click()}else if(e.target.matches?.('tr.tik'))e.target.click()});

@@ -38,7 +38,7 @@ APP.ekran=()=>{if(!PC.matches){const a=S.alt;
     if(a.startsWith('k:'))return kuryeSayfa(a.slice(2));
     if(a==='gecmis')return akisEkran();
     if(a==='gizlilik')return gizlilikEkran()}
-  const h=telYeniEkran();return !PC.matches&&S.tab==='ayar'&&!S.alt?h.replace('<h1>Ayarlar</h1>','<h1>Fiyat ayarları</h1>'):h};
+  return telYeniEkran()};
 APP.islem=async(a,id)=>{
   if(a==='pano'){S.draft.pano=id;return}
   if(a==='akisdaha'){S.draft.akis=(S.draft.akis||40)+40;return}
