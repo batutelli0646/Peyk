@@ -157,5 +157,5 @@ document.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k||otomati
 setInterval(()=>{if(!document.hidden)yukle()},4000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)yukle()});
 const sohbet=(kim,kime)=>`<div class="sohbet">${S.mesaj.filter(m=>m.kullanici===kim).map(m=>`<div class="${m.destekten!==!!kime?'o':'ben'}">${esc(m.metin)}<small>${zaman(m.olusturma)}</small></div>`).join('')||'<span class="mut">Henüz mesaj yok.</span>'}</div>${field('mesaj','Mesajın')}${btn('mesaj','Gönder',1,kime||'')}`;
-// Instagram sayfamız (profil ekranlarının altında). Simge geçici: resmi logo gelince değişecek.
-const instaBag=()=>'<a class="insta" href="https://www.instagram.com/peykkurye/" target="_blank" rel="noopener" aria-label="Peyk Instagram sayfası"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="4"/><path d="M8 7l1.5-3h5L16 7"/><circle cx="12" cy="13.5" r="3.5"/></svg></span><b>Peyk</b></a>';
+// Instagram sayfamız (profil ekranlarının altında). Simge kullanıcının gönderdiği görselden kesildi.
+const instaBag=()=>'<a class="insta" href="https://www.instagram.com/peykkurye/" target="_blank" rel="noopener" aria-label="Peyk Instagram sayfası"><img src="../instagram.png" alt="" width="52" height="52"><b>Peyk</b></a>';
