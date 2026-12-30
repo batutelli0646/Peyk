@@ -23,23 +23,22 @@ function kayitEkran(){
   const tus=(a,t)=>`<button class="btn" ${koyu} data-a="${a}">${t}</button>`,ep=field('eposta','E-posta','','type="email" autocomplete="email"');
   let ic;
   if(S.ekranK==='kayit')ic=ust+field('ad','Ad','','autocomplete="given-name" autocapitalize="words"')+field('soyad','Soyad','','autocomplete="family-name" autocapitalize="words"')+field('tel','Telefon','','inputmode="tel"')+ep+sartOnayKutusu()+hata+tus('k-gonder',kuryeMi()?'Başvur':'Kayıt ol')+btn('k-geri','Geri');
-  else if(S.ekranK==='baglanti')ic=ust+'<b>Kayıtlı e-postanı yaz, giriş bağlantısı gönderelim.</b>'+ep+hata+bilgi+tus('k-baglanti-gonder','Bağlantı gönder')+btn('k-geri','Geri');
+  else if(S.ekranK==='baglanti')ic=ust+'<b>Kayıtlı e-postanı yaz, giriş kodu gönderelim.</b>'+ep+hata+bilgi+kodAlani()+btn('k-geri','Geri');
   else ic=ust+`<div style="display:flex;justify-content:center">${logo(APP.hos[0],APP.hos[1],130)}</div><h1>${APP.slogan}</h1>${tus('k-kayit',kuryeMi()?'Kurye olarak başvur':'Kayıt ol')}${btn('k-zaten','Zaten kaydım var')}`;
   return`<div class="welcome" style="${APP.zemin||''}">${ic}</div>`}
 const geri_k=t=>`<header><button class="ikon" data-a="k-kapat" aria-label="Geri">←</button><h1 style="flex:1">${t}</h1></header>`;
 // bir kez onay vermemiş hesaplar için
 let sartKapisi=()=>S.sartGor?geri_k('Şartlar ve KVKK')+`<main>${sartMetni()}</main>`:`<div class="welcome"><h1>${S.me?.sartlar?'Sözleşme güncellendi':'Devam etmeden önce'}</h1>${sartOnayKutusu()}${btn('k-onayla','Onayla ve devam et',1)}${btn('cikis','Çıkış yap')}</div>`;
 
-// 6 haneli kodla giriş: e-posta şablonuna {{ .Token }} eklenince true yapılır
-let KOD_GIRIS=true;
-const kodKutu=()=>KOD_GIRIS&&S.kodEposta?`${field('kod','E-postadaki kod','','inputmode="numeric" autocomplete="one-time-code" maxlength="8"')}<button class="btn p" data-a="k-kod">Kodla gir</button>`:'';
+// 6 haneli kodla giriş (e-posta şablonunda {{ .Token }} var): kod istenmeden tek düğme, istendikten sonra kutu
+const kodAlani=()=>S.kodEposta?`${field('kod','E-postadaki kod','','inputmode="numeric" autocomplete="one-time-code" maxlength="8"')}<button class="btn p" data-a="k-kod">Kodla gir</button><button data-a="k-baglanti-gonder" style="background:none;border:0;min-height:44px;color:inherit;font:inherit;font-weight:700;text-decoration:underline">Kodu tekrar gönder</button>`:'<button class="btn p" data-a="k-baglanti-gonder">Kod gönder</button>';
 
 async function kayitIslem(a){
   S.hata='';
   if(a.startsWith('k-sek'))S.sartSekme=+a.slice(5);
   else if(a==='k-kayit'){S.ekranK='kayit';S.bilgiNotu=''}
-  else if(a==='k-zaten'){S.ekranK='baglanti';S.bilgiNotu=''}
-  else if(a==='k-geri'){S.ekranK='';S.bilgiNotu=''}
+  else if(a==='k-zaten'){S.ekranK='baglanti';S.bilgiNotu='';S.kodEposta=''}
+  else if(a==='k-geri'){S.ekranK='';S.bilgiNotu='';S.kodEposta=''}
   else if(a==='k-oku'){S.sartGor=true;scrollTo(0,0)}
   else if(a==='k-kapat')S.sartGor=false;
   else if(a==='k-onayla'){if(!val('sartlar'))return toast('Onay kutusunu işaretle');await cagir('sartlar_onayla',{})}
@@ -53,14 +52,14 @@ async function kayitIslem(a){
     const password=crypto.randomUUID()+'Aa1!';
     const{data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.href.split(/[?#]/)[0],data:{ad:ad+' '+soyad,tel,sartlar:true,rol:kuryeMi()?'kurye':'musteri'}}});
     if(error)return S.hata=error.message==='User already registered'?'Bu e-posta zaten kayıtlı. Geri dönüp “Zaten kaydım var” de.':cevir(error);
-    if(!data.session){S.ekranK='baglanti';S.bilgiNotu='E-postana onay bağlantısı gönderdik. Bu telefonda dokun. Daha önce kayıt olduysan aşağıdan giriş bağlantısı iste.';return}
+    if(!data.session){S.ekranK='baglanti';S.bilgiNotu='E-postana onay bağlantısı gönderdik. Bu telefonda dokun. Daha önce kayıt olduysan aşağıdan giriş kodu iste.';return}
     S.oturum=data.session;S.draft={};S.ekranK='';draw(true);await yukle();
   }
   else if(a==='k-baglanti-gonder'){
     const email=val('eposta').trim();if(!/^\S+@\S+\.\S+$/.test(email))return S.hata='Geçerli bir e-posta yaz';
     const{error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.href.split(/[?#]/)[0]}});
-    if(error)return S.hata=/not allowed|not found/i.test(error.message)?'Bu e-postayla kayıt yok.':/not authorized|rate limit|sending/i.test(error.message)?'Bağlantı şu an gönderilemiyor: e-posta servisi henüz bağlanmadı.':cevir(error);
-    S.kodEposta=email;S.bilgiNotu=KOD_GIRIS?'E-posta gönderildi. İçindeki kodu aşağıya yaz ya da bağlantıya bu telefonda dokun.':'Bağlantı gönderildi. E-postandaki bağlantıya bu telefonda dokun.';
+    if(error)return S.hata=/not allowed|not found/i.test(error.message)?'Bu e-postayla kayıt yok.':/not authorized|rate limit|sending/i.test(error.message)?'Kod şu an gönderilemiyor. Bir dakika bekleyip tekrar dene.':cevir(error);
+    S.kodEposta=email;S.bilgiNotu='E-posta gönderildi. İçindeki kodu aşağıya yaz.';
   }
   else if(a==='k-kod'){
     const token=String(val('kod')).replace(/\D/g,'');if(token.length<6)return S.hata='Koddaki rakamların hepsini yaz';

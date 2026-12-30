@@ -134,7 +134,7 @@ document.addEventListener('click',async ev=>{
       if(!data.session){S.hata='E-posta onayı açık: Supabase’de "Confirm email" ayarını kapatıp giriş yap.';S.kayit=false;return}
       S.oturum=data.session;S.hata='';S.draft={};draw(true);await yukle();
     }
-    else if(d.a==='cikis'&&!APP.tekGiris&&!S.cikisOnay){S.cikisOnay=true;toast('Geri girmek için e-posta bağlantısı gerekir. Çıkmak için tekrar dokun');setTimeout(()=>S.cikisOnay=false,5000)}
+    else if(d.a==='cikis'&&!APP.tekGiris&&!S.cikisOnay){S.cikisOnay=true;toast('Geri girmek için e-postana kod gelir. Çıkmak için tekrar dokun');setTimeout(()=>S.cikisOnay=false,5000)}
     else if(d.a==='cikis'){if(window.bildirimKapat)await bildirimKapat();S.cikisOnay=false;S.ekranK='';await sb.auth.signOut();Object.assign(S,{oturum:null,me:null,draft:{},tab:APP.tab,alt:'',hata:''},BOS)}
     else if(d.a==='yenile'){toast('Yenileniyor…');while(yukluyor)await new Promise(r=>setTimeout(r,200));
       const onceki=sonTam;await yukle(true);if(sonTam!==onceki)toast(APP.yenilendi?APP.yenilendi():'Yenilendi')}
