@@ -1,7 +1,8 @@
 // Telefon: Özet (Y01), Harita (Y02), Menü (Y10) ve iş ekranı (Y16). Yardımcılar mobil.js'te.
-const YSEKIL={uyari:'M12 3l10 18H2zM12 10v5M12 18h.1',mesaj:'M4 4h16v12H9l-5 4z',belge:'M6 3h9l4 4v14H6zM9 12h7M9 16h7',isyeri:'M4 21V8l8-5 8 5v13zM9 21v-6h6v6',para:'M3 7h18v13H3zM3 7V4h13v3M16 13.5h.1',
-  tel:'M5 3h4l2 5-3 2c1 3 3 5 6 6l2-3 5 2v4c0 1-1 2-2 2C10 21 3 14 3 5c0-1 1-2 2-2z',harita:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15',adres:'M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',tik:'M4 12l5 5L20 6',iptal:'M6 6l12 12M18 6L6 18'};
-const ysim=(k,s=24)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="${YSEKIL[k]}"/></svg>`;
+const YSEKIL={uyari:'M12 3l10 18H2zM12 10v5M12 18h.1',belge:'M6 3h9l4 4v14H6zM9 12h7M9 16h7',
+  tel:'M5 3h4l2 5-3 2c1 3 3 5 6 6l2-3 5 2v4c0 1-1 2-2 2C10 21 3 14 3 5c0-1 1-2 2-2z',adres:'M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',tik:'M4 12l5 5L20 6',iptal:'M6 6l12 12M18 6L6 18'};
+const YAYNI={mesaj:'chat',isyeri:'isyeri',para:'wallet',harita:'map'};
+const ysim=(k,s=24)=>YAYNI[k]?simgeCiz(YAYNI[k],s,'style="flex:none"'):`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="${YSEKIL[k]}"/></svg>`;
 const telBag=(tel,ic,sinif)=>tel?`<a class="${sinif}" href="tel:${esc(String(tel).replace(/[^\d+]/g,''))}">${ic}</a>`:`<button class="${sinif}" disabled>${ic}</button>`;
 
 // Y02 · harita ve altında geciken iş

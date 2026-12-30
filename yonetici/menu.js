@@ -9,7 +9,7 @@ function menuKutulari(){const l=S.siparis,bek=l.filter(o=>o.durum==='bekliyor').
   // [anahtar, başlık, rakam, ikon, sekme mi]
   const kutular=[['atama','İş panosu',bek+' bekliyor','koli',1],['harita','Harita','','harita',1],['kurye','Kuryeler',kuryeHepsi().filter(x=>x.onay).length,'kask',1],
     ['musteriler','Müşteriler',S.profil.filter(p=>p.rol==='musteri'&&!p.silindi).length,'musteri',0],['destek','Destek',yanit+' yanıtsız','destek',1],['para','Para','','para',1],
-    ['duyuru','Duyurular','','duyuru',1],['ayar','Ayarlar','','fiyat',1],['rakam','Rapor','','rapor',1],['gecmis','Canlı akış','','standart',0]];
+    ['duyuru','Duyurular','','duyuru',1],['ayar','Ayarlar','','ayar',1],['rakam','Rapor','','rapor',1],['gecmis','Canlı akış','','standart',0]];
   const kayit=menuSirasi(),yer=k=>{const i=kayit.indexOf(k);return i<0?99:i};
   return kutular.sort((a,b)=>yer(a[0])-yer(b[0])).map(([k,ad,deger,ik,sekme],i)=>`<button class="karo${k==='atama'?' buyuk':''}" style="order:${i}" data-k="${k}" ${sekme?`data-tab="${k}"`:`data-a="alt" data-id="${k}"`}><b>${ad}</b>${deger!==''?`<strong>${deger}</strong>`:''}<img src="../ikonlar/${ik}.svg" alt="" draggable="false"></button>`).join('')}
 

@@ -1,7 +1,6 @@
 // Açık işler: liste, tam ekran harita ve seçilen işin alt paneli
-const ikonYol={harita:'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14',liste:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
-  yenile:'M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5',konum:'M21 3L3 10.5l7 3 3 7z',kapat:'M6 6l12 12M18 6L6 18'};
-const yIkon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${ikonYol[k]}"/></svg>`;
+const ikonYol={yenile:'M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5',konum:'M21 3L3 10.5l7 3 3 7z',kapat:'M6 6l12 12M18 6L6 18'};
+const yIkon=k=>k==='harita'?simgeCiz('map'):k==='liste'?simgeCiz('list'):`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${ikonYol[k]}"/></svg>`;
 const yuvarlak=(a,k,ad,sinif='')=>`<button class="yuvarlak ${sinif}" data-a="${a}" aria-label="${ad}">${yIkon(k)}</button>`;
 // her adresin altında yol mesafesi
 function mesafeNotu(m,i){const x=i?m.yol?.bacak[i-1]:m.alim;

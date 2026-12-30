@@ -12,8 +12,8 @@ function donem(k){const bugun=gunKey(Date.now()),g=new Date(bugun+'T12:00:00+03:
   const uyar=t=>{const x=gunKey(t);return k==='tum'||(k==='bugun'?x===bugun:k==='hafta'?x>=pzt:x.slice(0,7)===bugun.slice(0,7))};
   return{is:bitenler().filter(o=>uyar(o.teslim_zamani||o.olusturma)),birakilan:(S.birakma||[]).filter(b=>b.kurye===S.me.id&&uyar(b.zaman)).length}}
 const sayaclar=d=>`<div class="card">${row('Tamamlanan gönderiler',d.is.length)}${row('Zamanında teslim',d.is.filter(zamaninda).length)}${row('Bırakılan gönderiler',d.birakilan)}</div>`;
-const SIMGE={ayarlar:'ayar',destek:'chat',kisisel:'user',adres:'map',vergi:'isyeri',iban:'wallet',eposta:'mektup',sartlar:'bilgi',calisma:'motor',belge:'foto'};
-const menu=l=>satirlar(l.map(([k,t,a])=>satir(SIMGE[k],t,a,'›',`data-a="alt" data-id="${k}"`)));
+const PROFIL_SIMGE={ayarlar:'ayar',destek:'chat',kisisel:'user',adres:'map',vergi:'isyeri',iban:'wallet',eposta:'mektup',sartlar:'bilgi',calisma:'motor',belge:'foto'};
+const menu=l=>satirlar(l.map(([k,t,a])=>satir(PROFIL_SIMGE[k],t,a,'›',`data-a="alt" data-id="${k}"`)));
 const satir=(s,t,a,sag='›',x='')=>`<button class="msatir" ${x}><i>${simgeK(s)}</i><span><b>${t}</b>${a?`<small>${a}</small>`:''}</span><em>${sag}</em></button>`;
 const satirlar=l=>`<div class="satirlar">${l.join('')}</div>`;
 const kimNo=()=>'PK-'+String(parseInt(S.me.id.replace(/-/g,'').slice(0,8),16)%1000000).padStart(6,'0');
@@ -50,5 +50,5 @@ function ayarEkran(alt){const b=(S.bilgi||[]).find(x=>x.kullanici===S.me.id)||{}
   if(alt==='iban')return bas('IBAN','Ödemelerin bu hesaba yapılır')+`<main>${field('b.iban','IBAN',b.iban,'placeholder="TR…" autocapitalize="characters" maxlength="32"')}${kaydet}</main>`;
   if(alt==='eposta')return bas('E-posta')+`<main><div class="card">${row('E-posta',esc(S.oturum.user.email||''))}</div><span class="mut">Şifre yok: bu telefonda oturumun açık kalır. Telefon değişirse bu e-postaya giriş bağlantısı istersin.</span></main>`;
   if(alt==='sartlar')return bas('Şartlar<br>ve KVKK','Taslak metin · avukat incelemesinden geçecek')+`<main class="ayar-sart">${sartMetni()}</main>`;
-  if(alt==='calisma')return bas('Çalışma<br>şekli')+`<main>${[['motor','Moto kurye','Motor işlerini görür','motor'],['araba','Arabalı kurye','Araba ve motor işlerini görür','aynigun']].map(([v,t,a,s])=>`<button class="calis ${S.me.arac===v?'on':''}" data-a="aracsec" data-id="${v}"><i>${simgeK(s)}</i><span><b>${t}${S.me.arac===v?' ✓':''}</b><small>${a}</small></span></button>`).join('')}<span class="mut">Açık işin varken değiştirilemez.</span></main>`;
+  if(alt==='calisma')return bas('Çalışma<br>şekli')+`<main>${[['motor','Moto kurye','Motor işlerini görür','motor'],['araba','Arabalı kurye','Araba ve motor işlerini görür','araba']].map(([v,t,a,s])=>`<button class="calis ${S.me.arac===v?'on':''}" data-a="aracsec" data-id="${v}"><i>${simgeK(s)}</i><span><b>${t}${S.me.arac===v?' ✓':''}</b><small>${a}</small></span></button>`).join('')}<span class="mut">Açık işin varken değiştirilemez.</span></main>`;
   if(alt==='belge')return bas('Belgelerim',BELGELER.filter(([t])=>belgem(t)).length+' belge · '+(S.me.onay?'onaylı':'onay bekliyor'))+`<main>${belgeListe()}</main>`}
