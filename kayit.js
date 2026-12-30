@@ -31,7 +31,7 @@ const geri_k=t=>`<header><button class="ikon" data-a="k-kapat" aria-label="Geri"
 let sartKapisi=()=>S.sartGor?geri_k('Şartlar ve KVKK')+`<main>${sartMetni()}</main>`:`<div class="welcome"><h1>${S.me?.sartlar?'Sözleşme güncellendi':'Devam etmeden önce'}</h1>${sartOnayKutusu()}${btn('k-onayla','Onayla ve devam et',1)}${btn('cikis','Çıkış yap')}</div>`;
 
 // 6 haneli kodla giriş: e-posta şablonuna {{ .Token }} eklenince true yapılır
-let KOD_GIRIS=false;
+let KOD_GIRIS=true;
 const kodKutu=()=>KOD_GIRIS&&S.kodEposta?`${field('kod','E-postadaki kod','','inputmode="numeric" autocomplete="one-time-code" maxlength="8"')}<button class="btn p" data-a="k-kod">Kodla gir</button>`:'';
 
 async function kayitIslem(a){
