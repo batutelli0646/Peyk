@@ -1,13 +1,9 @@
 /* Ekranlar: karşılama, giriş, ana sayfa, form, gönderiler, profil, canlı takip */
-.karsilama{position:relative;height:100vh;height:100dvh;min-height:560px;overflow:hidden;background:#070F0B url(karsilama.jpg) center top/cover no-repeat;display:flex;flex-direction:column;justify-content:space-between}
-.karsilama::before{content:'';position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.45),transparent 18%,transparent 50%,rgba(7,15,11,.82) 72%,#070F0B)}
-.karsilama>*{position:relative}
+.karsilama{box-sizing:border-box;height:100vh;height:100dvh;min-height:480px;display:flex;flex-direction:column;gap:10px;padding:env(safe-area-inset-top) 20px calc(22px + env(safe-area-inset-bottom));background:#F4F4F0;color:#12372A}
+.korta{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.korta b{font-size:72px;line-height:1.1}.korta small{font-size:14px;font-weight:600;letter-spacing:5px;text-transform:uppercase;text-align:center}
+.btn.cerceve{background:transparent;border:2px solid rgba(18,55,42,.3);color:#12372A}
 .marka{display:flex;align-items:center;gap:8px;font-size:28px;font-style:italic;letter-spacing:1px}
-.karsilama>.marka{color:#fff;padding:calc(30px + env(safe-area-inset-top)) 24px}
-.kalt{display:flex;flex-direction:column;gap:10px;padding:0 20px calc(22px + env(safe-area-inset-bottom));color:#fff}
-.kalt h1{margin:0;font-size:clamp(26px,7.8vw,31px);line-height:1.12;letter-spacing:-.8px;text-shadow:0 2px 14px #000a}
-.kalt h1 em{font-style:normal;color:var(--y)}.kalt p{margin:0 0 4px;color:#D7E3DA}
-.btn.cam{background:rgba(7,15,11,.45);border-color:rgba(255,255,255,.4);color:#fff}
 .giris{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--k)}
 .giris-ust{padding:calc(16px + env(safe-area-inset-top)) 20px 36px;color:var(--z)}
 .giris-ust h1{margin:14px 0 0;font-size:40px;line-height:1.08;letter-spacing:-1.2px}
