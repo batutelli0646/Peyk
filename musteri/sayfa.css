@@ -139,3 +139,5 @@
 /* açılır kartlar: paket, ödeme */
 details.katli{display:block}details.katli>summary{cursor:pointer}details.katli>summary b{display:inline}details.katli>summary small{display:block;color:var(--s);font-size:13px}details.katli>*+*{margin-top:10px}details.katli>label,details.katli>button.yasak-bag{display:block}
 details.katli .cipler button:not(.on),details.katli .secim button:not(.on){background:var(--z)}
+.insta{display:flex;flex-direction:column;align-items:center;gap:6px;margin:18px auto 0;width:max-content;color:#12372A;text-decoration:none}
+.insta span{width:56px;height:56px;border-radius:50%;background:#12372A;color:#9ACD32;display:flex;align-items:center;justify-content:center}.insta b{font-size:14px}

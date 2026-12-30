@@ -22,7 +22,7 @@ const cezalar=()=>(S.birakma||[]).filter(b=>b.kurye===S.me.id&&b.ceza>0);
 
 function profilEkran(){return ust('Profil','')+`<main class="is">
 <div class="koyu-kart kim">${basHarf()}<div><b>${esc(S.me.ad)}</b><span class="soluk">${S.me.arac==='araba'?'Arabalı':'Motorlu'} kurye · ${kimNo()}</span>${S.puan?.adet?`<b>★ ${S.puan.ort} (${S.puan.adet})</b>`:''}</div></div>
-${bildirimKutu()}${surusMod?'<button class="btn" data-tab="kazanc">Kazanç</button>':''}${satirlar([satir('chat','Destek','Mesajlar ve sık sorulan sorular','›','data-a="alt" data-id="destek"'),satir('ayar','Ayarlar','Bilgiler, sürüş modu, belgeler','›','data-a="alt" data-id="ayarlar"')])}</main>`}
+${bildirimKutu()}${surusMod?'<button class="btn" data-tab="kazanc">Kazanç</button>':''}${satirlar([satir('chat','Destek','Mesajlar ve sık sorulan sorular','›','data-a="alt" data-id="destek"'),satir('ayar','Ayarlar','Bilgiler, sürüş modu, belgeler','›','data-a="alt" data-id="ayarlar"')])}${instaBag()}</main>`}
 function istatistik(){const k=S.donem||'ay',d=donem(k),gun=Math.max(0,Math.floor((Date.now()-new Date(S.me.olusturma))/864e5));
   const aylar=[...Array(6)].map((_,i)=>{const t=new Date(gunKey(Date.now()).slice(0,7)+'-15T12:00:00+03:00');t.setUTCMonth(t.getUTCMonth()-5+i);const a=gunKey(t).slice(0,7);return{ad:t.toLocaleDateString('tr-TR',{month:'short'}),v:toplam(bitenler().filter(o=>gunKey(o.teslim_zamani||o.olusturma).startsWith(a)),o=>o.ucret)}}),en=Math.max(1,...aylar.map(a=>a.v));
   return `<span class="mut">Peyk ile ${gun} gündür</span><div class="cipler">${[['bugun','Bugün'],['hafta','Hafta'],['ay','Ay'],['tum','Tüm zamanlar']].map(([v,t])=>`<button class="${k===v?'on':''}" data-a="donem" data-id="${v}">${t}</button>`).join('')}</div>
