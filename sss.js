@@ -25,7 +25,7 @@ musteri:()=>[
 ['Paket alındıktan sonra iptal olur mu?','Hayır. Paket alındıktan sonra gönderi iptal edilemez; sorun için destekle yazışınız.'],
 ['Adresi sonradan değiştirebilir miyim?','Destekten yazınız. Değişiklik ücreti etkileyebilir.'],
 ['Kurye işi bırakırsa ne olur?','Gönderiniz yeniden açık işlere düşer ve başka bir kurye alabilir.'],
-['Aynı gönderiyi tekrar verebilir miyim?','Evet. Tamamlanan gönderide “Aynısını tekrar gönder” seçeneğini kullanabilirsiniz.']]],
+['Aynı gönderiyi tekrar verebilir miyim?','Evet. “Yeni” ekranının en üstündeki “Son gönderi” satırına ya da “Diğerleri”ne dokunun.']]],
 ['İşletme hesabı',[
 ['İşletme hesabı nasıl açılır?','Profil sayfasında “İşletme hesabı”na gir; unvan, vergi numarası ve vergi dairesiyle başvur. Onaylanınca açılır.'],
 ['Her gönderide nakit ödenir mi?','Hayır. Onaylı işletmede ücretler hesaba yazılır ve haftalık toplu ödenir.'],

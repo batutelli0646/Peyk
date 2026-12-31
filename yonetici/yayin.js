@@ -6,7 +6,7 @@ const RENKLER=[['Fıstık','#9ACD32','#12372A'],['Koyu yeşil','#12372A','#F4F4F
 const sablonSatiri=(u,a)=>`<div class="sablonlar">${(S.sablon||[]).filter(x=>!x.uygulama||x.uygulama===u).map(x=>`<button data-a="${a}" data-id="${x.id}">${esc(x.baslik)}</button>`).join('')}</div>`;
 const dUyg=()=>S.draft.dapp||'musteri';
 const panoTaslak=u=>{const p=(S.panolar||[]).find(x=>x.uygulama===u)||{},d=S.draft.pn?.[u]||{};return{uygulama:u,metin:d.metin??p.metin??'',acik:d.acik??p.acik??false,boyut:+(d.boyut??p.boyut??15),yazi:d.yazi??p.yazi??'#12372A',zemin:d.zemin??p.zemin??'#9ACD32'}};
-function duyuruEkran(){const u=dUyg(),p=panoTaslak(u),k='pn.'+u+'.',m='du.'+u+'.',kisiler=S.profil.filter(x=>x.rol===u&&!x.silindi),
+function duyuruEkran(){const u=dUyg(),p=panoTaslak(u),k='pn.'+u+'.',m='du.'+u+'.',kisiler=S.profil.filter(x=>(u==='musteri'?musteriMi(x):x.rol===u)&&!x.silindi),
   l=(S.duyurular||[]).filter(d=>d.uygulama===u).slice().reverse(),bekleyen=l.filter(d=>!d.gonderildi).sort((a,b)=>Date.parse(a.planli)-Date.parse(b.planli)),giden=l.filter(d=>d.gonderildi).slice(0,10),
   kime=d=>d.kime?esc(S.profil.find(x=>x.id===d.kime)?.ad||'?'):'Herkese',
   kart=(d,zm,yazi)=>`<div class="card"><div class="row"><b>${esc(d.baslik)}</b><span class="mut">${kime(d)}</span></div><span class="mut">${esc(d.metin)}</span><span class="mut">${zm}</span>${btn('dsil',S.draft.dsil===d.id?'Emin misin?':yazi,0,d.id)}</div>`;

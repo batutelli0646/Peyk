@@ -42,6 +42,7 @@ async function kayitIslem(a){
   else if(a==='k-oku'){S.sartGor=true;scrollTo(0,0)}
   else if(a==='k-kapat')S.sartGor=false;
   else if(a==='k-onayla'){if(!val('sartlar'))return toast('Onay kutusunu işaretle');await cagir('sartlar_onayla',{})}
+  else if(a==='k-kuryeol'){if(!val('sartlar'))return toast('Onay kutusunu işaretle');await cagir('kurye_ol',{},'Başvurun alındı')}
   else if(a==='k-gonder'){
     const email=val('eposta').trim(),ad=val('ad').trim(),soyad=val('soyad').trim(),tel=val('tel');
     if(!ad||!soyad)return S.hata='Adını ve soyadını yaz';
@@ -51,7 +52,9 @@ async function kayitIslem(a){
     // kullanıcı şifre görmez ve yazmaz: sunucu istediği için rastgele üretilip atılır
     const password=crypto.randomUUID()+'Aa1!';
     const{data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.href.split(/[?#]/)[0],data:{ad:ad+' '+soyad,tel,sartlar:true,rol:kuryeMi()?'kurye':'musteri'}}});
-    if(error)return S.hata=error.message==='User already registered'?'Bu e-posta zaten kayıtlı. Geri dönüp “Zaten kaydım var” de.':cevir(error);
+    // sunucu kayıtlı adreste hata vermeden boş kimlik döndürür
+    if(error?.message==='User already registered'||data?.user?.identities?.length===0)return S.hata='Bu e-posta zaten kayıtlı. Geri dönüp “Zaten kaydım var” de.'+(kuryeMi()?' Müşteri hesabınsa girince kurye başvurusu yapabilirsin.':'');
+    if(error)return S.hata=cevir(error);
     if(!data.session){S.ekranK='baglanti';S.bilgiNotu='E-postana onay bağlantısı gönderdik. Bu telefonda dokun. Daha önce kayıt olduysan aşağıdan giriş kodu iste.';return}
     S.oturum=data.session;S.draft={};S.ekranK='';draw(true);await yukle();
   }

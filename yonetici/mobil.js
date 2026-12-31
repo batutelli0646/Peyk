@@ -26,9 +26,7 @@ function bekleyenListe(){const son={};for(const m of S.mesaj)son[m.kullanici]=m;
   for(const p of (S.puan||[]).filter(p=>p.yildiz<=2&&Date.now()-Date.parse(p.zaman)<3*864e5))l.push(['k','Düşük puan · '+p.yildiz+'★',esc((S.profil.find(x=>x.id===p.kurye)?.ad||'?')+(p.yorum?': '+p.yorum.slice(0,40):'')),'alt','k:'+p.kurye,'Gör']);
   const a=alacakli();if(a.length)l.push(['y','İşletme tahsilatı',a.length+' işletme · '+tl(a.reduce((t,x)=>t+x.tutar,0)),'sekme','para','Gör']);
   return l}
-function yapilacaklar(){return bekleyenListe().map(([r,a,b,tur,hedef,yazi])=>`<div class="yap ${r}"><div><b>${a}</b><span class="mut">${b}</span></div><button ${tur==='alt'?`data-a="alt" data-id="${hedef}"`:`data-tab="${hedef}"`}>${yazi}</button></div>`).join('')}
 
-const icNot=()=>`<details class="card"><summary>Gizlilik ve veri güvenliği notu</summary>${metinKarti(METIN.yonetici)}</details>`;
 // 3 · rakam paneli
 function rakamEkran(){const l=S.siparis,tur=S.draft.donem||'gun',[[buAd,buUy],[onAd,onUy]]=donemler(tur),bu=donemOzeti(l,buUy),once=donemOzeti(l,onUy),fark=bu.komisyon-once.komisyon,
   bugunku=l.filter(o=>buUy(gunu(o.olusturma))),saatler=Array.from({length:24},(_,h)=>bugunku.filter(o=>+new Date(o.olusturma).toLocaleString('en-GB',{hour:'2-digit',hourCycle:'h23',timeZone:'Europe/Istanbul'})===h).length),en=Math.max(1,...saatler),
@@ -49,7 +47,6 @@ function aramaSonuc(){const q=String(val('ara')).trim().toLocaleLowerCase('tr');
   return (isler.length?`<b>İşler · ${isler.length}</b>`+isler.slice(0,30).map(o=>satir('#'+o.id+' · '+ilceler(o),DURUM[o.durum]+' · '+tl(o.ucret)+' · '+esc(o.gonderen||duraklar(o)[0]?.ad||''),'is:'+o.id)).join(''):'')
     +(kisi.length?`<b>Kişiler · ${kisi.length}</b>`+kisi.slice(0,20).map(p=>satir(esc(p.ad),(p.rol==='kurye'?'Kurye':'Müşteri')+' · '+esc(p.tel||'-'),(p.rol==='kurye'?'k:':'mk:')+p.id)).join(''):'')
     ||(PC.matches?bos('Sonuç yok.'):ybos('ara','Sonuç bulunamadı','İş numarasını, adı ya da telefonu kontrol et.',btn('aratemizle','Aramayı temizle',1)))}
-const aramaKutu=()=>field('ara','İş no, isim ya da telefon','','type="search"');
 
 // 4 · iş panosu
 function panoEkran(){const l=S.siparis.slice().reverse(),sut=(ad,liste)=>`<section class="sutun-m"><div class="row"><b>${ad}</b>${chip(liste.length)}</div>${liste.slice(0,S.draft.adet||20).map(isSatiri).join('')||'<span class="mut">İş yok.</span>'}${liste.length>(S.draft.adet||20)?btn('dahafazla','Daha fazla'):''}</section>`;

@@ -85,10 +85,11 @@ main.harita{padding:0;gap:0}
 .card.soru,details.card{display:block}
 /* karşılama ve giriş */
 .welcome{gap:12px;padding-left:18px;padding-right:18px}.welcome h1{margin:6px 0 0;font-size:36px;line-height:1.06;letter-spacing:-1px}
-.kkarsi{min-height:100vh;min-height:100dvh;background:var(--y);display:flex;flex-direction:column;gap:12px;padding:calc(24px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom))}
-.kkarsi .marka{font-style:normal;letter-spacing:0}.kkarsi .marka .chip{background:var(--k);color:var(--y);align-self:center}
-.kkarsi h1{margin:18px 0 0;font-size:42px;line-height:1.02;letter-spacing:-1.5px}
-.kkarsi img{width:100%;max-width:340px;margin:auto}
+.kkarsi{box-sizing:border-box;height:100vh;height:100dvh;min-height:480px;display:flex;flex-direction:column;gap:10px;padding:env(safe-area-inset-top) 20px calc(22px + env(safe-area-inset-bottom));background:var(--y);color:var(--k)}
+.kkarsi .korta{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.kkarsi .korta b{font-size:72px;line-height:1.1}.kkarsi .korta small{font-size:14px;font-weight:600;letter-spacing:5px;text-transform:uppercase;text-align:center}
+.kkarsi .korta .chip{align-self:center;background:var(--k);color:var(--y);margin-top:12px;letter-spacing:2px;font-size:14px;padding:6px 18px}
+.kkarsi .btn.p{background:var(--k);border-color:var(--k);color:var(--y)}.kkarsi .btn.cerceve{background:transparent;border:2px solid var(--k);color:var(--k)}
 
 /* İşler: harita sol altta, çevrimiçi anahtarı sağ altta */
 .yuzen{position:fixed;left:0;right:0;bottom:calc(78px + env(safe-area-inset-bottom));max-width:480px;margin:auto;padding:0 14px;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:6}
@@ -104,3 +105,4 @@ main.is{padding-bottom:150px}
 details.katli{display:block}details.katli>summary b{display:inline}details.katli>summary small{display:block;color:var(--s);font-size:13px;font-weight:600}details.katli>*+*{margin-top:8px}details.katli>.satirlar{padding:0}
 .ayar-sart>span.mut{display:none}
 details.katli .cipler button:not(.on){background:var(--z)}
+.welcome:has([data-a=k-kuryeol]) [data-a=yenile]{display:none}

@@ -137,3 +137,23 @@ details.katli{display:block}details.katli>summary{cursor:pointer}details.katli>s
 details.katli .cipler button:not(.on),details.katli .secim button:not(.on){background:var(--z)}
 .insta{display:flex;flex-direction:column;align-items:center;gap:6px;margin:18px auto 0;width:max-content;color:#12372A;text-decoration:none}
 .insta img{display:block}.insta b{font-size:14px}
+
+.yform .ykart,.ykart{background:#fff;border-radius:22px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;flex-shrink:0}
+.ysatir,details.ysat>summary{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;border:0;background:none;color:var(--k);text-align:left;padding:0;cursor:pointer;list-style:none}
+details.ysat>summary::-webkit-details-marker{display:none}
+.ysatir>i,details.ysat>summary>i{display:flex;flex:none;font-style:normal}
+.ysatir>span,details.ysat>summary>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ysatir b,details.ysat>summary b{font-size:15px}.ysatir small,details.ysat>summary small{font-size:12px;color:var(--s)}
+.ysatir em,details.ysat>summary em{font-style:normal;font-size:22px;color:var(--s)}
+details.ysat[open]>summary em{transform:rotate(90deg)}
+details.ysat{display:block}details.ysat>*+*{margin-top:10px}details.ysat>label,details.ysat>button.yasak-bag{display:flex}details.ysat>label{flex-direction:column}
+details.ysat+details.ysat{border-top:1px solid var(--z);padding-top:8px}
+details.ysat .zaman button:not(.on),details.ysat .cipler button:not(.on),details.ysat .secim button:not(.on){background:var(--z)}
+.ylinkler{display:flex;justify-content:space-between;gap:8px}
+.ylink{background:none;border:0;min-height:44px;color:var(--k);font:inherit;font-size:13px;font-weight:700;padding:0 4px}.ylink.sag{align-self:flex-end}
+.ykart .adres-satir{border:1.5px solid #E1E4DC;border-radius:14px;min-height:54px;padding:8px 12px}
+.ykart .row>span{display:flex;flex-direction:column}
+.msatir.yasak>i,.msatir.yasak u{color:#8E1B2C}.msatir.yasak b{font-size:14px}
+.sokak-sec{display:flex;flex-direction:column;gap:6px;flex-shrink:0}.sokak-sec:empty{display:none}.sokak-sec small{font-size:12px;color:var(--s)}
+.sokak-sec button{min-height:44px;border:0;border-radius:14px;background:#fff;color:var(--k);font:inherit;font-size:14px;font-weight:600;text-align:left;padding:8px 14px;flex-shrink:0}
+.sokaklar{display:flex;flex-direction:column;gap:4px;max-height:280px;overflow:auto}

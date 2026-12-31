@@ -1,7 +1,7 @@
 // Bilgisayar görünümü: müşteriler, işletme carisi, para, destek, duyurular.
 
 // 10 · müşteriler, 18 · işletmeler
-function pcMusteri(){const sekme=S.draft.mtab||'m',q=String(val('mara')).toLocaleLowerCase('tr'),kisiler=S.profil.filter(p=>p.rol==='musteri'&&!p.silindi),
+function pcMusteri(){const sekme=S.draft.mtab||'m',q=String(val('mara')).toLocaleLowerCase('tr'),kisiler=S.profil.filter(p=>musteriMi(p)&&!p.silindi),
     sekmeler=`<div class="suz">${[['m','Müşteriler · '+kisiler.length],['i','İşletmeler · '+S.isletme.length]].map(([k,t])=>`<button class="${k===sekme?'on':''}" data-a="mtab" data-id="${k}">${t}</button>`).join('')}<span class="araya"></span>${field('mara',sekme==='i'?'Unvan, ad veya telefon':'Ad veya telefon')}${dg('ara','Süz','cerceve')}</div>`;
   if(sekme==='i'){if(!S.isletme.length)return sekmeler+pcBos('musteri','Henüz işletme yok','Bir müşteri işletme başvurusu yapınca onayın için burada görünür.');
     const l=S.isletme.filter(i=>{const p=S.profil.find(x=>x.id===i.kullanici)||{};return !q||(i.unvan+' '+p.ad+' '+p.tel).toLocaleLowerCase('tr').includes(q)}).sort((a,b)=>a.unvan.localeCompare(b.unvan,'tr')),kisi_=i=>S.profil.find(x=>x.id===i.kullanici)||{};
@@ -51,7 +51,7 @@ function pcDestek(){const son={};for(const m of S.mesaj)son[m.kullanici]=m;
     <div class="card">${kur&&kur.id!==p.id?telBag(kur.tel,'Kuryeyi ara','btn p'):''}${mus&&mus.id!==p.id?telBag(mus.tel,'Müşteriyi ara','btn'):''}${telBag(p.tel,p.rol==='kurye'?'Kuryeyi ara':'Müşteriyi ara','btn p')}${p.rol==='kurye'?ac('k:'+p.id,'Kurye kartı','btn'):''}</div></div></div>`}
 
 // 14 · duyurular: mesaj, bant ve zamanlananlar, telefon önizlemesi
-function pcDuyuru(){const u=dUyg(),p=panoTaslak(u),k='pn.'+u+'.',m='du.'+u+'.',kisiler=S.profil.filter(x=>x.rol===u&&!x.silindi),
+function pcDuyuru(){const u=dUyg(),p=panoTaslak(u),k='pn.'+u+'.',m='du.'+u+'.',kisiler=S.profil.filter(x=>(u==='musteri'?musteriMi(x):x.rol===u)&&!x.silindi),
     l=(S.duyurular||[]).filter(d=>d.uygulama===u).slice().reverse(),bekleyen=l.filter(d=>!d.gonderildi).sort((a,b)=>Date.parse(a.planli)-Date.parse(b.planli)),giden=l.filter(d=>d.gonderildi).slice(0,10),
     kime=d=>d.kime?esc(kisiAd(d.kime)):'Herkese',
     kart=(d,zm,yazi)=>`<div class="bsat"><div><b>${esc(d.baslik)} · ${kime(d)}</b><span class="mut">${esc(d.metin)}</span><span class="mut">${zm}</span></div>${dg('dsil',S.draft.dsil===d.id?'Emin misin?':yazi,'kucuk kirmizi',d.id)}</div>`,

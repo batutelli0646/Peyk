@@ -6,6 +6,8 @@ const TEL_SEKME=['duyuru','ozet','atama','kurye','destek','ayar','harita','para'
 const MENU=[['ozet','home','Özet'],['siparisler','box','İş panosu'],['operasyon','map','Harita'],['kurye','user','Kuryeler'],['musteri','isyeri','Müşteriler'],
   ['komisyon','wallet','Para'],['destek','chat','Destek'],['duyuru','duyuru','Duyurular'],['ayar','ayar','Ayarlar'],['rapor','grafik','Rapor']];
 const kisiAd=id=>S.profil.find(p=>p.id===id)?.ad||'?';
+// müşteri hesapları ve gönderi vermiş kuryeler
+const musteriMi=p=>p.rol==='musteri'||p.rol==='kurye'&&S.siparis.some(o=>o.musteri===p.id);
 const kuryeler=()=>S.profil.filter(p=>p.rol==='kurye'&&!p.silindi);
 const pcGun=t=>new Date(t).toLocaleDateString('tr-TR',{day:'numeric',month:'short',timeZone:'Europe/Istanbul'});
 const pcSaat=t=>new Date(t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'});

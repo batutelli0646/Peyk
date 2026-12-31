@@ -1,0 +1,19 @@
+// Yeni gönderi: tek sade sayfa (adres, zaman, paket, ödeme) ve eski gönderiden tekrar
+const eskiler=()=>benim().slice().reverse();
+const yOk='<em>›</em>';
+const ySat=(s,b,k)=>`<i>${simge(s,26)}</i><span><b>${b}</b><small>${k}</small></span>${yOk}`;
+function sonKart(){const l=eskiler(),o=l[0];if(!o)return'';
+return `<div class="ykart"><button class="ysatir" data-a="tekrar" data-id="${o.id}">${ySat('box','Son gönderi: '+esc(kisa(o)),'Dokun, tekrar gönder')}</button>${l.length>1?'<button class="ylink sag" data-a="alt" data-id="eskiler">Diğerleri ›</button>':''}</div>`}
+function eskiListe(){const q=String(val('eara')).toLocaleLowerCase('tr');
+return eskiler().filter(o=>!q||(o.id+' '+duraklar(o).map(tamAdres).join(' ')+' '+o.icerik).toLocaleLowerCase('tr').includes(q)).slice(0,30).map(o=>`<div class="ykart"><div class="row"><span><b>${esc(kisa(o))}</b><small class="mut">${zaman(o.olusturma)}${o.icerik?' · '+esc(o.icerik):''}${o.durum==='iptal'?' · iptal':''}</small></span><b>${tl(o.ucret)}</b></div><button class="btn p" data-a="tekrar" data-id="${o.id}">Tekrar gönder</button></div>`).join('')||'<span class="mut">Kayıt yok.</span>'}
+const eskiEkran=()=>ust('Eski<br>gönderiler','Birine dokun, form dolu gelsin',{geri:'data-a="geri"'})+`<main>${field('eara','Gönderi ara')}<div id="eliste">${eskiListe()}</div></main>`;
+function yeniEkran(){const f=form();if(f.tur==='oncelikli'&&f.arac!=='motor'){f.arac='motor';f.agirlik=2}const n=f.duraklar.length,y=S.ayar;
+const acik=f.duraklar.findIndex((d,i)=>acikMi(i));if(acik>=0)return adresSayfa(acik);
+return ust('Yeni gönderi','',{sag:`<button class="temizle" data-a="temizle">${S.draft.temizOnay?'Silinsin mi? Tekrar dokun':'Formu temizle'}</button>`})+`<main class="yform">${sonKart()}
+<div class="ykart">${f.duraklar.map((d,i)=>durakSatir(d,i,n)).join('')}<div class="ylinkler">${n<(isletmeli()?51:6)&&f.tur!=='oncelikli'?'<button class="ylink" data-a="ekle">+ Durak ekle</button>':'<span></span>'}${n===2?'<button class="ylink" data-a="takas">⇅ Yerlerini değiştir</button>':''}</div>${n>2?rotaAnahtari(f):''}</div>
+<div class="ykart">${ackapa('zaman',ySat(f.tur,HIZMET.find(h=>h[0]===f.tur)?.[1]||'','Zaman'),zamanKartlari(),'ysat')}
+${ackapa('paket',ySat(f.arac==='araba'?'araba':'motor',esc([f.arac==='araba'?'Araba':'Motor',f.icerik||'İçerik seçilmedi',f.agirlik+' kg'].join(' · ')),'Paket'),`<div class="cipler">${['Evrak','Koli','Yemek','Hediye','Çiçek','Giyim','Elektronik'].map(t=>`<button class="${f.icerik===t?'on':''}" data-a="icerik" data-id="${t}">${t}</button>`).join('')}</div>${field('f.icerik','İçinde ne var?')}
+${field('f.deger','Ürünün değeri (₺)','','inputmode="numeric"')}<span class="mut">Güvence bedeli değerin %${String((y.guvence_binde??16)/10).replace('.',',')}’sı. En çok ${tl(y.guvence_ust??20000)} güvenceye alınır; değer yazmazsan güvence olmaz.</span>
+${secim('arac',[['motor','Motor','20 kg, 40×40×40 cm','motor'],...(f.tur==='oncelikli'?[]:[['araba','Araba','200 kg’a kadar','araba']])])}${sec('f.agirlik','Ağırlık',(f.arac==='motor'?[2,5,10,15,20]:[20,50,100,200]).map(k=>[k,k+' kg’a kadar']),2)}<button class="yasak-bag" data-a="alt" data-id="yasak">${ikon('yasak')}Gönderilemeyecek ürünler</button>${f.arac==='araba'?onay('f.yukleme','Yükleme / boşaltma gerekiyor'):''}`,'ysat')}
+${ackapa('odeme',ySat('wallet',esc(isletmeli()?'İşletme hesabı':f.odeyen==='alici'?'Alıcı nakit öder':'Gönderen nakit öder'),esc(f.kod?'Ödeme · kod: '+f.kod:'Ödeme ve indirim')),`${isletmeli()?'<div class="card mut">İşletme hesabı: nakit ödemezsin, ücret haftalık hesabına yazılır.</div>':secim('odeyen',[['gonderen','Gönderen','Alımda nakit','box'],['alici','Alıcı','Teslimde nakit','home']],'gonderen')}${field('f.kod','İndirim kodu','','autocapitalize="characters"')}`,'ysat')}</div>
+<div class="alt tutar"><div id="fiyat">${fiyatHtml()}</div>${btn('olustur','Kurye çağır',1)}</div></main>`}

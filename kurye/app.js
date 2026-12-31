@@ -24,7 +24,7 @@ function gorduBildir(){if(!S.me?.onay||document.visibilityState!=='visible')retu
 document.addEventListener('visibilitychange',()=>{if(typeof S==='object')gorduBildir()});
 const APP={ad:'kurye',tab:'ana',renk:'#3F6212',logo:['#12372A','#fff'],hos:['#12372A','#fff'],zemin:'background:#9ACD32',rozet:'KURYE',slogan:'Kendi işinin kuryesi ol.',
 get nav(){return surusMod?[['ana','home','Ana'],['isler','box','İşler'],['rotam','map','Rotam'],['profil','list','Daha']]:[['ana','home','Ana'],['isler','box','İşler'],['rotam','map','Rotam'],['kazanc','wallet','Kazanç'],['profil','user','Profil']]},
-kapi(){if(S.me.rol!=='kurye')return `<h1>Bu hesap kurye değil.</h1><span class="mut">Çıkış yapıp başka bir e-postayla "Kurye olarak başvur" de.</span>`;if(!S.me.onay)return onayBekle()},
+kapi(){if(S.me.rol!=='kurye')return kuryeOlKapi();if(!S.me.onay)return onayBekle()},
 async ek(){const r=await Promise.all([sb.rpc('havuz'),hepsi('birakma','id'),sb.from('kurye_bilgi').select('*'),sb.rpc('belge_ozet'),hepsi('bakiye_yukleme','id'),sb.rpc('puan_ortalamam')]);const h=r.find(x=>x.error);if(h)throw h.error;
   const[havuz,birakma,bilgi,belge,yukleme,puan]=r.map(x=>x.data);Object.assign(S,{havuz,birakma,bilgi,belge,yukleme,puan});S.sekme??='bekleyen';
   if(!konumDenendi){konumDenendi=true;konumAl()}},
