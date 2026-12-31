@@ -1,0 +1,26 @@
+[
+ {
+  "relation": [
+   "delegate_permission/common.handle_all_urls"
+  ],
+  "target": {
+   "namespace": "android_app",
+   "package_name": "com.peykkurye.musteri",
+   "sha256_cert_fingerprints": [
+    "44:CC:24:FA:89:01:B4:0A:B7:D1:C2:B2:E2:BF:D8:3A:FE:20:05:40:36:BA:A5:87:E7:79:B7:6D:22:F7:6E:64"
+   ]
+  }
+ },
+ {
+  "relation": [
+   "delegate_permission/common.handle_all_urls"
+  ],
+  "target": {
+   "namespace": "android_app",
+   "package_name": "com.peykkurye.kurye",
+   "sha256_cert_fingerprints": [
+    "44:CC:24:FA:89:01:B4:0A:B7:D1:C2:B2:E2:BF:D8:3A:FE:20:05:40:36:BA:A5:87:E7:79:B7:6D:22:F7:6E:64"
+   ]
+  }
+ }
+]
