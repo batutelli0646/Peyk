@@ -1,8 +1,11 @@
-const V='peyk-musteri-v75';
-self.addEventListener('install',()=>self.skipWaiting());
+const V='peyk-musteri-v76';
+// sokak listesi uygulamayla birlikte iner; güncellemelerde yeniden indirilmez (liste değişirse dosya ve SOKAK adı büyür)
+const SOKAK='peyk-sokak-1',SOKAK_DOSYA='../sokak/istanbul-1.json';
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(SOKAK).then(async c=>{if(!await c.match(SOKAK_DOSYA))await c.add(SOKAK_DOSYA)}).catch(()=>{}))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('peyk-musteri-')&&x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 // yalnızca uygulamanın kendi dosyaları önbelleğe alınır; sunucu verisi asla
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
+  if(e.request.url.endsWith('/sokak/istanbul-1.json'))return e.respondWith(caches.open(SOKAK).then(async c=>await c.match(e.request)||fetch(e.request).then(r=>{if(r.ok)c.put(e.request,r.clone());return r})));
   const ag=fetch(e.request,{cache:'no-cache'}).then(async r=>{if(r.ok){const k=r.clone();await(await caches.open(V)).put(e.request,k)}return r});
   e.waitUntil(ag.catch(()=>{}));
   // internet 2 sn'de yanıt vermezse telefondaki kopya açılır, gelen yeni dosya bir sonrakine kalır
