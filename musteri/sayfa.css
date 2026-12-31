@@ -51,7 +51,7 @@
 .secim button b{font-size:16px}.secim button small{font-size:12px;color:var(--s)}
 .secim button.on{background:var(--y);color:var(--k)}.secim button.on small{color:var(--k)}
 .yasak-bag{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:none;border:0;color:var(--k);font-size:13px;font-weight:700}
-.yasak-bag svg{width:18px;height:18px;color:#8E1B2C}.yasak-bag svg [style]{fill:#8E1B2C!important}
+.yasak-bag svg{width:18px;height:18px;color:#8E1B2C}.yasak-bag svg [style]{fill:var(--z)!important}
 .alt.tutar{background:var(--k);color:#fff;border-radius:24px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;bottom:calc(74px + env(safe-area-inset-bottom))}
 .tutar .mut{color:#C5E38A}.tutar .big{font-size:34px;font-weight:800}.tutar .btn.p{background:var(--y);border-color:var(--y);color:var(--k);font-weight:800}
 /* gönderiler */
